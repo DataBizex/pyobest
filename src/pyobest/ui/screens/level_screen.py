@@ -27,6 +27,7 @@ def stage_var_for(level: Level) -> str:
 class LevelScreen(QWidget):
     finished = Signal()
     progress = Signal(object)  # LevelSession, after each change worth saving
+    attempt = Signal(str, str, bool, int)  # level id, challenge id, passed, hint level
 
     def __init__(
         self, level: Level, audio: AudioService | None = None, parent: QWidget | None = None
@@ -201,6 +202,7 @@ class LevelScreen(QWidget):
         error_text = g.explanation.as_text() if g.explanation else ""
         self.workspace.show_result(result, error_text)
         self.session.record_attempt(self._run_code, g.passed)
+        self.attempt.emit(self.level.id, ch.id, g.passed, self.session.current.hint_level)
         if g.passed:
             self.workspace.feedback.show_status("success", g.feedback)
             self.workspace.next_btn.setEnabled(True)

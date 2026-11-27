@@ -128,3 +128,26 @@ def test_hints_and_solution_viewed(qtbot, window):
     assert screen.workspace.use_hint_btn.isVisibleTo(screen.workspace)
     screen.workspace.use_hint_btn.click()
     assert screen.workspace.editor.code() == screen.current_challenge.hints.solution
+
+
+def test_attempts_and_completion_are_saved(qtbot, window):
+    screen = window.open_level("L09")
+    screen.start_challenges()
+    for ch in screen.level.challenges:
+        wait_idle(qtbot, screen)
+        screen.workspace.editor.set_code(ch.solutions[0])
+        screen.run_current()
+        wait_idle(qtbot, screen)
+        assert screen.last_grade.passed
+        screen.next_step()
+    assert screen.phase == "real_python"
+    screen.real_python.continue_btn.click()
+    assert screen.phase == "result"
+    status = window.store.level_status("L09")
+    assert status["completed"] == 1 and status["solution_viewed"] == 0
+    assert window.store.attempt_count("L09") >= 3
+    window.navigate("progress")
+    assert "Completed" in window.progress_page.table.item(0, 1).text() or any(
+        "Completed" in (window.progress_page.table.item(r, 1).text())
+        for r in range(window.progress_page.table.rowCount())
+    )

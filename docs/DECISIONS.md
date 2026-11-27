@@ -50,3 +50,7 @@ Short log of choices made during development.
     service plays a file only if it exists and never raises.
 17. **mypy scope.** mypy runs on `core` and `engine` (as the brief asks). The UI is
     covered by pytest-qt tests instead.
+18. **Progress storage.** SQLite file `progress.db` in `platformdirs.user_data_dir("Pyobest")`.
+    The `PYOBEST_DATA_DIR` environment variable overrides the folder; tests set it to a
+    temporary folder so they never touch real data. A completion is never lost by a later
+    incomplete session; a later clean completion clears "solution viewed".

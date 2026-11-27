@@ -17,9 +17,11 @@ from PySide6.QtWidgets import (
 
 from pyobest.audio.service import AudioService
 from pyobest.content.loader import load_level
+from pyobest.data.progress import ProgressStore
 from pyobest.services.level_session import LevelSession
 from pyobest.ui.screens.learn_screen import LearnScreen
 from pyobest.ui.screens.level_screen import LevelScreen
+from pyobest.ui.screens.progress_screen import ProgressScreen
 from pyobest.ui.widgets.common import SpeakerLine, button, label
 
 NAV_ITEMS = (
@@ -42,8 +44,9 @@ def _placeholder(title: str, text: str) -> QWidget:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self) -> None:
+    def __init__(self, store: ProgressStore | None = None) -> None:
         super().__init__()
+        self.store = store or ProgressStore()
         self.setWindowTitle("Pyobest")
         self.resize(1360, 860)
         self.audio = AudioService()
@@ -89,9 +92,7 @@ class MainWindow(QMainWindow):
             "Practice Lab",
             "⏳ Coming soon: a free editor to try any Python you like, with the same replay stage.",
         )
-        self.progress_page = _placeholder(
-            "Progress", "⏳ Coming soon: your levels, attempts and hints over time."
-        )
+        self.progress_page = ProgressScreen(self.store)
         self.settings = _placeholder(
             "Settings", "⏳ Coming soon: sound volume, replay speed and font size."
         )
@@ -104,6 +105,9 @@ class MainWindow(QMainWindow):
         }
         for page in self._pages.values():
             self.pages.addWidget(page)
+        for row in self.store.all_levels():
+            if row["completed"]:
+                self.learn.mark_completed(row["level_id"], bool(row["solution_viewed"]))
         self.navigate("home")
 
     def _home_page(self) -> QWidget:
@@ -138,6 +142,8 @@ class MainWindow(QMainWindow):
 
     def navigate(self, key: str) -> None:
         self.nav_buttons[key].setChecked(True)
+        if key == "progress":
+            self.progress_page.refresh()
         self.pages.setCurrentWidget(self._pages[key])
 
     def open_level(self, level_id: str) -> LevelScreen:
@@ -145,6 +151,7 @@ class MainWindow(QMainWindow):
         screen = LevelScreen(load_level(level_id), self.audio)
         screen.finished.connect(self.close_level)
         screen.progress.connect(self._on_progress)
+        screen.attempt.connect(self.store.record_attempt)
         self.level_screen = screen
         self.learn_stack.addWidget(screen)
         self.learn_stack.setCurrentWidget(screen)
@@ -162,10 +169,15 @@ class MainWindow(QMainWindow):
         screen.deleteLater()
 
     def _on_progress(self, session: LevelSession) -> None:
+        if session.completed or session.phase == "result":
+            self.store.record_level(
+                session.level.id, session.completed, session.solution_viewed_any, session.xp
+            )
         if session.completed:
             self.learn.mark_completed(session.level.id, session.solution_viewed_any)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
         if self.level_screen is not None:
             self.level_screen.shutdown()
+        self.store.close()
         super().closeEvent(event)
