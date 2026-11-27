@@ -1,0 +1,35 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "crates",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    "A",
+    "B"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "type": "IndexError",
+   "message": "list index out of range",
+   "kind": "exception"
+  }
+ ]
+}

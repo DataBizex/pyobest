@@ -1,0 +1,77 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "crates",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    "C",
+    "A",
+    "B"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "sort",
+   "before": [
+    "C",
+    "A",
+    "B"
+   ],
+   "after": [
+    "A",
+    "B",
+    "C"
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "delete",
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     "insert",
+     3,
+     3,
+     2,
+     3
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "name": "crates",
+   "object_id": "obj_2",
+   "previous_object_id": "obj_1",
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "binding"
+  }
+ ]
+}

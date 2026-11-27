@@ -1,0 +1,173 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "crates",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    "A",
+    "C"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "insert",
+   "before": [
+    "A",
+    "C"
+   ],
+   "after": [
+    "A",
+    "B",
+    "C"
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     1,
+     1,
+     1,
+     2
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "extend",
+   "before": [
+    "A",
+    "B",
+    "C"
+   ],
+   "after": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     3,
+     3,
+     3,
+     5
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "del",
+   "before": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "after": [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "delete",
+     0,
+     1,
+     0,
+     0
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "setitem",
+   "before": [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "after": [
+    "Z",
+    "C",
+    "D",
+    "E"
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "replace",
+     0,
+     1,
+     0,
+     1
+    ]
+   ],
+   "kind": "mutation"
+  }
+ ]
+}

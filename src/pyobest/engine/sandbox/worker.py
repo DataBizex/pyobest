@@ -49,13 +49,13 @@ def check_syntax_and_safety(code: str) -> ErrorInfo | None:
     try:
         tree = ast.parse(code, filename=LEARNER_FILENAME)
     except SyntaxError as exc:
-        return ErrorInfo(type="SyntaxError", message=exc.msg or "invalid syntax",
-                         line=exc.lineno, kind="syntax")
+        return ErrorInfo(
+            type="SyntaxError", message=exc.msg or "invalid syntax", line=exc.lineno, kind="syntax"
+        )
     violations = scan(tree)
     if violations:
         first = violations[0]
-        return ErrorInfo(type="SafetyError", message=first.message, line=first.line,
-                         kind="safety")
+        return ErrorInfo(type="SafetyError", message=first.message, line=first.line, kind="safety")
     return None
 
 
@@ -75,8 +75,10 @@ def execute(request: RunRequest) -> RunResult:
             tracer.record_output(text)
 
     output = OutputBuffer(request.max_output, on_write)
-    namespace: dict[str, Any] = {"__builtins__": make_builtins(output, request.inputs),
-                                 "__name__": "__main__"}
+    namespace: dict[str, Any] = {
+        "__builtins__": make_builtins(output, request.inputs),
+        "__name__": "__main__",
+    }
 
     old_limit = sys.getrecursionlimit()
     try:

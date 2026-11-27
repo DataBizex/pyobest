@@ -77,7 +77,8 @@ def _encode_container(value: Any, t: type, depth: int) -> Any:
         items.append({"t": "more", "n": size - MAX_ITEMS})
     if t is list:
         return items
-    name = {tuple: "tuple", set: "set", frozenset: "set", dict: "dict"}[t]
+    names: dict[type, str] = {tuple: "tuple", set: "set", frozenset: "set", dict: "dict"}
+    name = names[t]
     return {"t": name, "v": items}
 
 

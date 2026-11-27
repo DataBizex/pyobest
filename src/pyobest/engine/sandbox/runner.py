@@ -56,9 +56,7 @@ class _JobObject:
             basic["ActiveProcessLimit"] = 1
             basic["PerProcessUserTimeLimit"] = int(cpu_seconds * 10_000_000)
             info["ProcessMemoryLimit"] = memory_mb * 1024 * 1024
-            win32job.SetInformationJobObject(
-                job, win32job.JobObjectExtendedLimitInformation, info
-            )
+            win32job.SetInformationJobObject(job, win32job.JobObjectExtendedLimitInformation, info)
             access = win32con.PROCESS_SET_QUOTA | win32con.PROCESS_TERMINATE
             proc = win32api.OpenProcess(access, False, pid)
             try:

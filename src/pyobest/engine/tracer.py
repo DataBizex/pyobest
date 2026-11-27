@@ -59,7 +59,9 @@ def line_methods(source: str) -> dict[int, list[tuple[str, str]]]:
         elif isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
             add(node.lineno, node.target.id, "extend")
     for ops in found.values():
-        ops.sort(key=lambda item: ev.LIST_METHODS.index(item[1]) if item[1] in ev.LIST_METHODS else 99)
+        ops.sort(
+            key=lambda item: ev.LIST_METHODS.index(item[1]) if item[1] in ev.LIST_METHODS else 99
+        )
     return found
 
 
@@ -289,20 +291,22 @@ class Tracer:
             self.record_step(self.current_line)
         if self.step >= self.max_steps:
             self.stopped = True
-            self.events.append(
-                ev.to_dict(ev.FallbackEvent(self.step, line, "trace_limit"))
-            )
+            self.events.append(ev.to_dict(ev.FallbackEvent(self.step, line, "trace_limit")))
             sys.settrace(None)
             return
         self.step += 1
         self.current_line = line
 
-    def global_trace(self, frame: types.FrameType, event: str, arg: Any) -> Callable[..., Any] | None:
+    def global_trace(
+        self, frame: types.FrameType, event: str, arg: Any
+    ) -> Callable[..., Any] | None:
         if self.stopped or frame.f_code.co_filename != LEARNER_FILENAME:
             return None
         return self.local_trace
 
-    def local_trace(self, frame: types.FrameType, event: str, arg: Any) -> Callable[..., Any] | None:
+    def local_trace(
+        self, frame: types.FrameType, event: str, arg: Any
+    ) -> Callable[..., Any] | None:
         if self.stopped:
             return None
         if event == "line":

@@ -1,0 +1,137 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "crates",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    "A",
+    "B",
+    "C",
+    "B"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "remove",
+   "before": [
+    "A",
+    "B",
+    "C",
+    "B"
+   ],
+   "after": [
+    "A",
+    "C",
+    "B"
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "delete",
+     1,
+     2,
+     1,
+     1
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "reverse",
+   "before": [
+    "A",
+    "C",
+    "B"
+   ],
+   "after": [
+    "B",
+    "C",
+    "A"
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     0,
+     0,
+     0,
+     2
+    ],
+    [
+     "delete",
+     1,
+     3,
+     3,
+     3
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "clear",
+   "before": [
+    "B",
+    "C",
+    "A"
+   ],
+   "after": [],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "delete",
+     0,
+     3,
+     0,
+     0
+    ]
+   ],
+   "kind": "mutation"
+  }
+ ]
+}

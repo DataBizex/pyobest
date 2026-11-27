@@ -1,0 +1,153 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "crates",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    "A",
+    "B",
+    "C"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "append",
+   "before": [
+    "A",
+    "B",
+    "C"
+   ],
+   "after": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     3,
+     3,
+     3,
+     4
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "pop",
+   "before": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "after": [
+    "A",
+    "B",
+    "C"
+   ],
+   "return_value": "D",
+   "confidence": "exact",
+   "changes": [
+    [
+     "delete",
+     3,
+     4,
+     3,
+     3
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "name": "top",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": "D",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "object_id": "obj_1",
+   "names": [
+    "crates"
+   ],
+   "operation": "pop",
+   "before": [
+    "A",
+    "B",
+    "C"
+   ],
+   "after": [
+    "B",
+    "C"
+   ],
+   "return_value": "A",
+   "confidence": "exact",
+   "changes": [
+    [
+     "delete",
+     0,
+     1,
+     0,
+     0
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "first",
+   "object_id": "obj_3",
+   "previous_object_id": null,
+   "value": "A",
+   "type_name": "str",
+   "kind": "binding"
+  }
+ ]
+}

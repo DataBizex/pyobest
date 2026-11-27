@@ -1,0 +1,133 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "a",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    1,
+    2
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "name": "b",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    1,
+    2
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "object_id": "obj_1",
+   "names": [
+    "a",
+    "b"
+   ],
+   "operation": "append",
+   "before": [
+    1,
+    2
+   ],
+   "after": [
+    1,
+    2,
+    3
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     2,
+     2,
+     2,
+     3
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "c",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": [
+    1,
+    2,
+    3
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "object_id": "obj_2",
+   "names": [
+    "c"
+   ],
+   "operation": "append",
+   "before": [
+    1,
+    2,
+    3
+   ],
+   "after": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     3,
+     3,
+     3,
+     4
+    ]
+   ],
+   "kind": "mutation"
+  }
+ ]
+}
