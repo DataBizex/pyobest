@@ -1,0 +1,206 @@
+"""Level checks and the two-axis evaluation result.
+
+``goal_passed``: did the program produce the right result?
+``concept_passed``: did it use the idea the lesson is about?
+
+Check specs are plain dicts (they come from level JSON):
+
+- ``{"type": "var_equals", "name": "crates", "value": [...]}``           goal axis
+- ``{"type": "stdout_contains", "text": "..."}``                         goal axis
+- ``{"type": "required_methods", "methods": ["remove"]}``                concept axis
+- ``{"type": "forbidden_methods", "methods": ["sort"]}``                 concept axis
+- ``{"type": "max_lines", "count": 3}``                                  concept axis
+- ``{"type": "no_reassign", "name": "crates"}``                          concept axis
+
+Every spec may add ``"message"`` (feedback when it fails) and ``"axis"``.
+"""
+
+from __future__ import annotations
+
+import ast
+from dataclasses import dataclass, field
+from typing import Any
+
+from pyobest.engine.sandbox.models import RunResult
+from pyobest.engine.sandbox.serialize import decode, display, encode
+
+GOAL = "goal"
+CONCEPT = "concept"
+
+DEFAULT_AXIS = {
+    "var_equals": GOAL,
+    "stdout_contains": GOAL,
+    "required_methods": CONCEPT,
+    "forbidden_methods": CONCEPT,
+    "max_lines": CONCEPT,
+    "no_reassign": CONCEPT,
+}
+
+
+@dataclass
+class CheckOutcome:
+    type: str
+    axis: str
+    passed: bool
+    message: str
+
+
+@dataclass
+class Evaluation:
+    goal_passed: bool
+    concept_passed: bool
+    summary: str
+    outcomes: list[CheckOutcome] = field(default_factory=list)
+
+    @property
+    def passed(self) -> bool:
+        return self.goal_passed and self.concept_passed
+
+    @property
+    def failed_messages(self) -> list[str]:
+        return [o.message for o in self.outcomes if not o.passed]
+
+
+def _method_calls(tree: ast.AST) -> set[str]:
+    found = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            found.add(node.func.attr)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            found.add(node.func.id)
+        elif isinstance(node, ast.Delete):
+            found.add("del")
+    return found
+
+
+def _assigned_names(tree: ast.AST) -> set[str]:
+    names: set[str] = set()
+
+    def collect(target: ast.AST) -> None:
+        if isinstance(target, ast.Name):
+            names.add(target.id)
+        elif isinstance(target, (ast.Tuple, ast.List)):
+            for elt in target.elts:
+                collect(elt)
+        elif isinstance(target, ast.Starred):
+            collect(target.value)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                collect(t)
+        elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)):
+            collect(node.target)
+    return names
+
+
+def code_lines(code: str) -> int:
+    count = 0
+    for raw in code.splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#"):
+            count += 1
+    return count
+
+
+def _fmt_methods(methods: list[str]) -> str:
+    parts = [m if m == "del" else f"{m}()" for m in methods]
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return parts[0]
+    return ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
+def run_check(
+    spec: dict[str, Any], code: str, tree: ast.AST | None, result: RunResult
+) -> CheckOutcome:
+    kind = spec["type"]
+    axis = spec.get("axis", DEFAULT_AXIS.get(kind, GOAL))
+    custom = spec.get("message")
+
+    def outcome(passed: bool, default: str) -> CheckOutcome:
+        return CheckOutcome(kind, axis, passed, "" if passed else (custom or default))
+
+    if kind == "var_equals":
+        name = spec["name"]
+        expected = spec["value"]
+        if name not in result.final_variables:
+            return outcome(False, f"I could not find a variable called '{name}' at the end.")
+        actual_encoded = result.final_variables[name]
+        actual = decode(actual_encoded)
+        ok = _equal(actual, expected)
+        return outcome(
+            ok,
+            f"'{name}' should be {display(encode(expected))}, but it is {display(actual_encoded)}.",
+        )
+    if kind == "stdout_contains":
+        text = spec["text"]
+        return outcome(text in result.stdout, f"The output should contain {text!r}.")
+    if tree is None:
+        return outcome(False, "The code could not be read.")
+    if kind == "required_methods":
+        used = _method_calls(tree)
+        missing = [m for m in spec["methods"] if m not in used]
+        return outcome(
+            not missing, f"Now try it with {_fmt_methods(missing)}, the tool from this lesson."
+        )
+    if kind == "forbidden_methods":
+        used = _method_calls(tree)
+        bad = [m for m in spec["methods"] if m in used]
+        return outcome(not bad, f"This time, solve it without {_fmt_methods(bad)}.")
+    if kind == "max_lines":
+        limit = int(spec["count"])
+        n = code_lines(code)
+        return outcome(n <= limit, f"Try to do it in {limit} lines or fewer (you used {n}).")
+    if kind == "no_reassign":
+        name = spec["name"]
+        return outcome(
+            name not in _assigned_names(tree),
+            f"Change '{name}' in place. Do not write '{name} = ...' in this challenge.",
+        )
+    raise ValueError(f"Unknown check type: {kind}")
+
+
+def _equal(actual: Any, expected: Any) -> bool:
+    if isinstance(expected, list) and isinstance(actual, (list, tuple)):
+        return (
+            isinstance(actual, list)
+            and len(actual) == len(expected)
+            and all(_equal(a, e) for a, e in zip(actual, expected))
+        )
+    if isinstance(expected, bool) or isinstance(actual, bool):
+        return type(actual) is type(expected) and actual == expected
+    return bool(actual == expected)
+
+
+def evaluate(
+    checks: list[dict[str, Any]],
+    code: str,
+    result: RunResult,
+    success_text: str = "Correct!",
+) -> Evaluation:
+    try:
+        tree: ast.AST | None = ast.parse(code)
+    except SyntaxError:
+        tree = None
+
+    if not result.ok:
+        return Evaluation(
+            goal_passed=False,
+            concept_passed=False,
+            summary="Your code stopped with a problem. Look at the Errors tab for help.",
+        )
+
+    outcomes = [run_check(spec, code, tree, result) for spec in checks]
+    goal_fails = [o for o in outcomes if o.axis == GOAL and not o.passed]
+    concept_fails = [o for o in outcomes if o.axis == CONCEPT and not o.passed]
+    goal_ok = not goal_fails
+    concept_ok = not concept_fails
+    if goal_ok and concept_ok:
+        summary = success_text
+    elif goal_ok:
+        summary = f"{success_text} {concept_fails[0].message}"
+    else:
+        summary = f"Not yet. {goal_fails[0].message}"
+    return Evaluation(goal_ok, concept_ok, summary, outcomes)

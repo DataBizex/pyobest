@@ -1,0 +1,343 @@
+"""Turn Python errors into easy English.
+
+The real Python message is always kept (``real``). Guesses are labeled
+"Possible cause" so the learner knows they are hints, not facts.
+"""
+
+from __future__ import annotations
+
+import ast
+import difflib
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from pyobest.engine.sandbox.models import ErrorInfo
+from pyobest.engine.sandbox.restricted import SAFE_BUILTIN_NAMES
+from pyobest.engine.sandbox.serialize import decode, display
+
+POSSIBLE_CAUSE = "Possible cause"
+
+GENERIC_VOCAB = {"item": "item", "items": "items", "container": "list"}
+BELT_VOCAB = {"item": "crate", "items": "crates", "container": "belt"}
+
+
+@dataclass
+class Explanation:
+    title: str
+    friendly: str
+    real: str
+    line: int | None = None
+    possible_cause: str | None = None
+
+    def as_text(self) -> str:
+        parts = [self.title, self.friendly]
+        if self.possible_cause:
+            parts.append(f"{POSSIBLE_CAUSE}: {self.possible_cause}")
+        parts.append(f"Python says: {self.real}")
+        return "\n".join(p for p in parts if p)
+
+
+def _line_text(code: str, line: int | None) -> str:
+    lines = code.splitlines()
+    if line is None or not 1 <= line <= len(lines):
+        return ""
+    return lines[line - 1]
+
+
+def _parse_line(text: str) -> ast.AST | None:
+    try:
+        return ast.parse(text.strip())
+    except SyntaxError:
+        return None
+
+
+def translate(
+    error: ErrorInfo,
+    code: str,
+    final_variables: dict[str, Any] | None = None,
+    vocab: dict[str, str] | None = None,
+) -> Explanation:
+    words = {**GENERIC_VOCAB, **(vocab or {})}
+    variables = final_variables or {}
+    real = f"{error.type}: {error.message}" if error.message else error.type
+    where = f" on line {error.line}" if error.line else ""
+    handler = _HANDLERS.get(error.type)
+    if handler is not None:
+        exp = handler(error, code, variables, words)
+        exp.real = real
+        exp.line = error.line
+        return exp
+    if error.kind in ("limit", "safety"):
+        return Explanation("Pyobest stopped your code", error.message, real, error.line)
+    return Explanation(
+        f"Python stopped with a {error.type}{where}.",
+        "Read the line it points to and check each part.",
+        real,
+        error.line,
+    )
+
+
+# ----- SyntaxError ----------------------------------------------------------------
+def _syntax(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    msg = error.message or ""
+    text = _line_text(code, error.line)
+    title = (
+        f"Python could not read line {error.line}."
+        if error.line
+        else "Python could not read your code."
+    )
+    cause = None
+    if "was never closed" in msg or "unexpected EOF" in msg:
+        cause = "A bracket ( [ { or a quote was opened but not closed."
+    elif "unmatched" in msg:
+        cause = "There is a closing bracket without a matching opening bracket."
+    elif "expected ':'" in msg:
+        cause = "Lines that start a block (if, for, while, def) must end with a colon ':'."
+    elif "unterminated string" in msg:
+        cause = "A text value is missing its closing quote."
+    elif "indent" in msg.lower():
+        cause = "The spaces at the start of the line do not match. Use 4 spaces for each level."
+    elif re.match(r"\s*(if|elif|while)\b.*[^=!<>]=[^=]", text):
+        cause = "To compare two values use == (two equals signs). One = stores a value."
+    elif "Perhaps you forgot a comma" in msg:
+        cause = "Items in a list need commas between them."
+    friendly = "Your code has a typing mistake, so it did not run at all."
+    return Explanation(title, friendly, "", possible_cause=cause)
+
+
+# ----- NameError ------------------------------------------------------------------
+def _known_names(code: str, variables: dict[str, Any]) -> list[str]:
+    names = set(variables) | set(SAFE_BUILTIN_NAMES) | {"print", "input"}
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return sorted(names)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.arg):
+            names.add(node.arg)
+    return sorted(names)
+
+
+def _name(
+    error: ErrorInfo, code: str, variables: dict[str, Any], _w: dict[str, str]
+) -> Explanation:
+    match = re.search(r"name '([^']+)' is not defined", error.message or "")
+    missing = match.group(1) if match else "?"
+    candidates = [n for n in _known_names(code, variables) if n != missing]
+    close = difflib.get_close_matches(missing, candidates, n=1, cutoff=0.6)
+    cause = (
+        f"Did you mean '{close[0]}'?"
+        if close
+        else ("The name may be misspelled, or it is used before it gets a value.")
+    )
+    return Explanation(
+        f"Python does not know the name '{missing}'.",
+        "A name must get a value (with =) before you use it. Capital letters matter.",
+        "",
+        possible_cause=cause,
+    )
+
+
+# ----- IndexError -----------------------------------------------------------------
+def _index_target(text: str, variables: dict[str, Any]) -> tuple[str, int, list[Any]] | None:
+    tree = _parse_line(text)
+    if tree is None:
+        return None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
+            name = node.value.id
+            value = decode(variables.get(name)) if name in variables else None
+            if not isinstance(value, list):
+                continue
+            index = _int_value(node.slice, variables)
+            if index is not None and not -len(value) <= index < len(value):
+                return name, index, value
+    return None
+
+
+def _int_value(node: ast.AST, variables: dict[str, Any]) -> int | None:
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        return int(node.value)
+    if (
+        isinstance(node, ast.UnaryOp)
+        and isinstance(node.op, ast.USub)
+        and isinstance(node.operand, ast.Constant)
+        and type(node.operand.value) is int
+    ):
+        return -int(node.operand.value)
+    if isinstance(node, ast.Name) and type(variables.get(node.id)) is int:
+        return int(variables[node.id])
+    return None
+
+
+def _count(n: int, w: dict[str, str]) -> str:
+    return f"{n} {w['item'] if n == 1 else w['items']}"
+
+
+def _index(
+    error: ErrorInfo, code: str, variables: dict[str, Any], w: dict[str, str]
+) -> Explanation:
+    msg = error.message or ""
+    text = _line_text(code, error.line)
+    if "pop from empty list" in msg:
+        return Explanation(
+            f"You tried to pop() a {w['item']}, but the {w['container']} is empty.",
+            f"pop() needs at least one {w['item']}. Check len() first.",
+            "",
+        )
+    if "pop index out of range" in msg:
+        return Explanation(
+            "pop() got a position that does not exist.",
+            f"Positions start at 0. The last {w['item']} is at len(...) - 1.",
+            "",
+        )
+    found = _index_target(text, variables)
+    if found:
+        _target, index, value = found
+        n = len(value)
+        if n == 0:
+            friendly = f"You asked for {w['item']} {index}, but the {w['container']} is empty."
+        elif index >= 0:
+            friendly = (
+                f"You asked for {w['item']} {index}, but the {w['container']} has "
+                f"{_count(n, w)} (numbers 0 to {n - 1})."
+            )
+        else:
+            friendly = (
+                f"You asked for {w['item']} {index}, but the {w['container']} has only "
+                f"{_count(n, w)}, so the smallest negative number is {-n}."
+            )
+        return Explanation(
+            "That position is outside the list.",
+            friendly,
+            "",
+            possible_cause="Positions start at 0, so the last one is the length minus 1.",
+        )
+    return Explanation(
+        "That position is outside the list.",
+        f"Positions start at 0. A {w['container']} with 3 {w['items']} has positions 0, 1 and 2.",
+        "",
+    )
+
+
+# ----- ValueError -----------------------------------------------------------------
+def _value(
+    error: ErrorInfo, code: str, variables: dict[str, Any], w: dict[str, str]
+) -> Explanation:
+    msg = error.message or ""
+    if "x not in list" in msg or "not in list" in msg:
+        target, missing = _remove_call(_line_text(code, error.line))
+        contents = ""
+        if target and target in variables:
+            contents = f" Right now it holds {display(variables[target])}."
+        what = f" {display(missing)}" if missing is not None else ""
+        return Explanation(
+            f"remove() looked for{what}, but it is not on the {w['container']}.",
+            f"remove() needs a value that is in the list.{contents}",
+            "",
+            possible_cause="Check the spelling and capital letters, or use 'in' to test first.",
+        )
+    if "invalid literal for int()" in msg:
+        return Explanation(
+            "int() could not turn that text into a number.",
+            "int() only works on text that looks like a whole number, like '42'.",
+            "",
+        )
+    return Explanation(
+        "A value had the right type but a wrong content.",
+        "Check the value you passed to the function on this line.",
+        "",
+    )
+
+
+def _remove_call(text: str) -> tuple[str | None, Any]:
+    tree = _parse_line(text)
+    if tree is None:
+        return None, None
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "remove"
+        ):
+            target = node.func.value.id if isinstance(node.func.value, ast.Name) else None
+            arg = node.args[0] if node.args else None
+            value = arg.value if isinstance(arg, ast.Constant) else None
+            return target, value
+    return None, None
+
+
+# ----- TypeError / AttributeError -------------------------------------------------------
+_NONE_HINT = (
+    "A variable holds None. Methods like sort(), reverse() and append() change the list "
+    "itself and give back None, so do not write 'x = x.sort()'."
+)
+
+
+def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    msg = error.message or ""
+    title = "Two values of different kinds were mixed."
+    friendly = "Check the type of each value on this line. The Variables tab shows the types."
+    cause = None
+    if "NoneType" in msg:
+        title = "You used None as if it were a value."
+        cause = _NONE_HINT
+    elif "can only concatenate str" in msg or "must be str, not" in msg:
+        cause = "You joined text and a number with +. Turn the number into text with str()."
+    elif "unsupported operand type" in msg:
+        cause = "This operator does not work for these two types."
+    elif "positional argument" in msg or "required" in msg and "argument" in msg:
+        title = "A function got the wrong number of values."
+        cause = "Count the values in the brackets and compare with what the function expects."
+    elif "not supported between instances" in msg:
+        cause = "sort() and < can not compare different kinds, such as numbers and text."
+    elif "not subscriptable" in msg:
+        cause = "Only lists, text and similar values can use [ ]."
+    elif "not callable" in msg:
+        cause = "Round brackets ( ) call a function. Use [ ] to get an item from a list."
+    return Explanation(title, friendly, "", possible_cause=cause)
+
+
+def _attribute(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    msg = error.message or ""
+    if "NoneType" in msg:
+        return Explanation("You used None as if it were a list.", "", "", possible_cause=_NONE_HINT)
+    match = re.search(r"has no attribute '([^']+)'", msg)
+    attr = match.group(1) if match else "?"
+    return Explanation(
+        f"This value does not have '.{attr}'.",
+        "Check the spelling of the method and the type of the value.",
+        "",
+    )
+
+
+def _zero(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    return Explanation("You divided by zero.", "No number can be divided by 0.", "")
+
+
+def _recursion(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    return Explanation(
+        "A function kept calling itself and never stopped.",
+        "Every function that calls itself needs a stop condition.",
+        "",
+    )
+
+
+_HANDLERS = {
+    "SyntaxError": _syntax,
+    "IndentationError": _syntax,
+    "TabError": _syntax,
+    "NameError": _name,
+    "UnboundLocalError": _name,
+    "IndexError": _index,
+    "ValueError": _value,
+    "TypeError": _type,
+    "AttributeError": _attribute,
+    "ZeroDivisionError": _zero,
+    "RecursionError": _recursion,
+}

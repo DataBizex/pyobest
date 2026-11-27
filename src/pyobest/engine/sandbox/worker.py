@@ -50,7 +50,10 @@ def check_syntax_and_safety(code: str) -> ErrorInfo | None:
         tree = ast.parse(code, filename=LEARNER_FILENAME)
     except SyntaxError as exc:
         return ErrorInfo(
-            type="SyntaxError", message=exc.msg or "invalid syntax", line=exc.lineno, kind="syntax"
+            type=type(exc).__name__,
+            message=exc.msg or "invalid syntax",
+            line=exc.lineno,
+            kind="syntax",
         )
     violations = scan(tree)
     if violations:
