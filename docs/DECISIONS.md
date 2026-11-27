@@ -54,3 +54,7 @@ Short log of choices made during development.
     The `PYOBEST_DATA_DIR` environment variable overrides the folder; tests set it to a
     temporary folder so they never touch real data. A completion is never lost by a later
     incomplete session; a later clean completion clears "solution viewed".
+19. **Memory Vault.** Built as a second stage (`ui/stage/vault.py`) drawn straight from
+    snapshots: one box per object ID, so shared objects get several arrows. A short
+    Level 2 "Memory Vault" was added so the view is reachable from the Learn screen.
+    Changed tags get a lime border plus a "◆" mark (never color alone).

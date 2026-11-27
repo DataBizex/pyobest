@@ -167,3 +167,19 @@ def test_l08_shared_list_shows_one_id(qtbot, window):
     rows = {r[0].lstrip("◆ "): r for r in screen.workspace.variables.rows()}
     assert rows["backup"][3] == rows["crates"][3]
     assert "shared" in rows["backup"][3]
+
+
+def test_memory_vault_shows_tags_and_shared_box(qtbot, window):
+    screen = window.open_level("L02")
+    assert screen.workspace.use_vault
+    screen.show_observe()
+    screen.run_current()
+    wait_idle(qtbot, screen)
+    screen.workspace.replay.pause()
+    screen.workspace.replay.jump_to_end()
+    vault = screen.workspace.vault
+    assert vault.isVisibleTo(screen.workspace)
+    assert not screen.workspace.stage.isVisibleTo(screen.workspace)
+    assert set(vault.tags) == {"coins", "bonus"}
+    assert vault.boxes[vault.tags["bonus"]] == "8"
+    assert vault.boxes[vault.tags["coins"]] == "0"

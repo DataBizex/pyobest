@@ -20,6 +20,7 @@ from pyobest.ui.editor.code_editor import CodeEditor
 from pyobest.ui.fonts import code_font
 from pyobest.ui.stage.belt import BeltStage
 from pyobest.ui.stage.replay import ReplayController
+from pyobest.ui.stage.vault import VaultStage
 from pyobest.ui.widgets.common import (
     FeedbackBanner,
     ReplayControls,
@@ -38,7 +39,9 @@ class Workspace(QWidget):
     reset_clicked = Signal()
     next_clicked = Signal()
 
-    def __init__(self, stage_var: str, parent: QWidget | None = None) -> None:
+    def __init__(
+        self, stage_var: str, scene: str = "conveyor_belt", parent: QWidget | None = None
+    ) -> None:
         super().__init__(parent)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -94,7 +97,10 @@ class Workspace(QWidget):
             "Muted",
         )
         self.stage_off.hide()
+        self.vault = VaultStage()
+        self.use_vault = scene == "memory_vault"
         rl.addWidget(self.stage, 1)
+        rl.addWidget(self.vault, 1)
         rl.addWidget(self.stage_off)
         self.controls = ReplayControls()
         rl.addWidget(self.controls)
@@ -121,7 +127,9 @@ class Workspace(QWidget):
         outer.addWidget(vertical)
 
         # Replay.
-        self.replay = ReplayController(self.stage, stage_var, self)
+        self.replay = ReplayController(None if self.use_vault else self.stage, stage_var, self)
+        if self.use_vault:
+            self.replay.snapshot_changed.connect(self.vault.show_snapshot)
         self.controls.back.connect(self.replay.step_back)
         self.controls.play_pause.connect(self.replay.toggle)
         self.controls.step.connect(self._manual_step)
@@ -170,6 +178,7 @@ class Workspace(QWidget):
         self.variables.reset()
         self.stage.set_state([])
         self.stage.set_caption("")
+        self.vault.reset()
         self._show_stage(True)
 
     def show_hint(self, text: str, code: str = "") -> None:
@@ -221,5 +230,6 @@ class Workspace(QWidget):
         self._show_stage(False)
 
     def _show_stage(self, visible: bool) -> None:
-        self.stage.setVisible(visible)
-        self.stage_off.setVisible(not visible)
+        self.stage.setVisible(visible and not self.use_vault)
+        self.vault.setVisible(self.use_vault)
+        self.stage_off.setVisible(not visible and not self.use_vault)

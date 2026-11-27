@@ -53,7 +53,7 @@ class LevelScreen(QWidget):
 
         self.lesson = LessonPage(level)
         self.predict = PredictPage(self.session)
-        self.workspace = Workspace(stage_var_for(level))
+        self.workspace = Workspace(stage_var_for(level), level.scene)
         self.real_python = RealPythonPage(level)
         self.result_page = ResultPage()
         for page in (self.lesson, self.predict, self.workspace, self.real_python, self.result_page):

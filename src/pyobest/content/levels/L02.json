@@ -1,0 +1,125 @@
+{
+  "id": "L02",
+  "number": 2,
+  "title": "Memory Vault",
+  "objective": "Use variables as name tags that point to values, move a tag with =, and check a value's type with type().",
+  "concepts": ["assignment", "reassignment", "name tags", "type"],
+  "scene": "memory_vault",
+  "mastery_text": "Mastery: variables point to values",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "Welcome to the Memory Vault, Pixel. Every value lives in a box. A variable is a name tag with an arrow to one box."},
+      {"speaker": "Glitch", "text": "I love moving name tags around when nobody is looking."},
+      {"speaker": "Pixel", "text": "Then I will watch every arrow."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "You now know that = moves a name tag. It never copies the tag's old box."},
+      {"speaker": "Glitch", "text": "My swap trap failed? Hmph."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A variable is a name tag",
+      "text": "name = value puts a name tag on a value. Later you can use the name to get the value back.",
+      "code": "robot = \"Pixel\"\nenergy = 3\nprint(robot, energy)   # Pixel 3"
+    },
+    {
+      "title": "= moves the tag",
+      "text": "Writing = again with the same name moves the tag to a new value. The right side is worked out first, so energy = energy + 2 uses the old value.",
+      "code": "energy = 3\nenergy = energy + 2\nprint(energy)   # 5"
+    },
+    {
+      "title": "Two tags, one value",
+      "text": "bonus = energy puts a second tag on the same value. Moving one tag later does not move the other.",
+      "code": "energy = 5\nbonus = energy\nenergy = 0\nprint(bonus)   # 5"
+    },
+    {
+      "title": "type() tells you the kind of value",
+      "text": "Every value has a type: int for whole numbers, float for numbers with a dot, str for text, bool for True and False.",
+      "code": "print(type(30))      # <class 'int'>\nprint(type(4.5))     # <class 'float'>\nprint(type(\"hi\"))   # <class 'str'>"
+    }
+  ],
+  "predict": {
+    "code": "coins = 5\ncoins = coins + 3\nbonus = coins\ncoins = 0\nprint(bonus)",
+    "question": "What does this program print?",
+    "options": ["0", "8", "5", "3"],
+    "answer": 1,
+    "explanation": "coins becomes 8, and bonus gets a tag on that 8. Moving the coins tag to 0 later does not move bonus."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Label the vault",
+      "instructions": "Fill the blanks: robot should hold the text \"Pixel\", energy should start at 3, then grow by 2.",
+      "starter": "robot = ___\nenergy = ___\nenergy = energy + ___\n",
+      "checks": [
+        {"type": "var_equals", "name": "robot", "value": "Pixel"},
+        {"type": "var_equals", "name": "energy", "value": 5},
+        {"type": "max_lines", "count": 3}
+      ],
+      "hints": {
+        "clue": "Text needs quotes: \"Pixel\". Numbers do not.",
+        "partial": "robot = \"Pixel\"\nenergy = 3\nenergy = energy + ___\n",
+        "solution": "robot = \"Pixel\"\nenergy = 3\nenergy = energy + 2\n"
+      },
+      "solutions": ["robot = \"Pixel\"\nenergy = 3\nenergy = energy + 2\n"],
+      "wrong_attempts": [
+        {"code": "robot = ___\nenergy = ___\nenergy = energy + ___\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "robot = Pixel\nenergy = 3\nenergy = energy + 2\n", "expected_feedback": "does not know the name 'Pixel'", "note": "text without quotes"},
+        {"code": "robot = \"Pixel\"\nenergy = 3\nenergy = energy + 3\n", "expected_feedback": "'energy' should be 5, but it is 6", "note": "wrong step"}
+      ],
+      "success_text": "The vault is labeled!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's swap trap",
+      "instructions": "Glitch tried to swap the two tags, but both now point to \"silver\". Fix the code so left points to \"silver\" and right points to \"gold\".",
+      "setup": "left = \"gold\"\nright = \"silver\"",
+      "starter": "left = right\nright = left\n",
+      "checks": [
+        {"type": "var_equals", "name": "left", "value": "silver"},
+        {"type": "var_equals", "name": "right", "value": "gold"},
+        {"type": "max_lines", "count": 3}
+      ],
+      "hints": {
+        "clue": "After left = right, nothing points to \"gold\" any more. Put a third tag on \"gold\" first.",
+        "partial": "temp = left\nleft = right\nright = ___\n",
+        "solution": "temp = left\nleft = right\nright = temp\n"
+      },
+      "solutions": ["temp = left\nleft = right\nright = temp\n", "left, right = right, left\n"],
+      "wrong_attempts": [
+        {"code": "left = right\nright = left\n", "expected_feedback": "'right' should be 'gold', but it is 'silver'", "note": "the planted bug"},
+        {"code": "right = left\nleft = right\n", "expected_feedback": "'left' should be 'silver', but it is 'gold'", "note": "same bug, other order"}
+      ],
+      "success_text": "The tags are swapped!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "What kind of value?",
+      "instructions": "Make a variable age holding the whole number 30 and a variable price holding 4.5. Then print the type of price.",
+      "starter": "# age, price, then print the type of price\n",
+      "checks": [
+        {"type": "var_equals", "name": "age", "value": 30},
+        {"type": "var_equals", "name": "price", "value": 4.5},
+        {"type": "stdout_contains", "text": "<class 'float'>", "message": "Print the type of price with print(type(price))."},
+        {"type": "required_methods", "methods": ["type"]}
+      ],
+      "hints": {
+        "clue": "Whole numbers have no dot. Use type(price) inside print().",
+        "partial": "age = 30\nprice = 4.5\n# print the type here\n",
+        "solution": "age = 30\nprice = 4.5\nprint(type(price))\n"
+      },
+      "solutions": ["age = 30\nprice = 4.5\nprint(type(price))\n"],
+      "wrong_attempts": [
+        {"code": "age = \"30\"\nprice = 4.5\nprint(type(price))\n", "expected_feedback": "'age' should be 30, but it is '30'", "note": "text, not a number"},
+        {"code": "age = 30\nprice = 4.5\n", "expected_feedback": "print(type(price))", "note": "forgot to print"},
+        {"code": "age = 30\nprice = 4.5\nprint(\"<class 'float'>\")\n", "expected_feedback": "Now try it with type()", "note": "typed the answer"}
+      ],
+      "success_text": "You know your types!"
+    }
+  ],
+  "real_python_tip": "In real Python a variable is a name that refers to an object; = never copies, it only points the name somewhere new. id(x) shows which object a name points to, just like the object IDs in the Pyobest vault."
+}
