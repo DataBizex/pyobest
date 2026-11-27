@@ -1,0 +1,141 @@
+"""Pydantic models for level content files (content/levels/*.json)."""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Speaker = Literal["Pixel", "Byte", "Glitch"]
+ChallengeKind = Literal["fill", "fix", "write"]
+CheckType = Literal[
+    "var_equals",
+    "stdout_contains",
+    "required_methods",
+    "forbidden_methods",
+    "max_lines",
+    "no_reassign",
+]
+
+BLANK = "___"
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class StoryLine(_Strict):
+    speaker: Speaker
+    text: str
+
+
+class Story(_Strict):
+    intro: list[StoryLine]
+    outro: list[StoryLine] = Field(default_factory=list)
+
+
+class LessonCard(_Strict):
+    title: str
+    text: str
+    code: str = ""
+
+
+class Predict(_Strict):
+    setup: str = ""
+    code: str
+    question: str
+    options: list[str] = Field(min_length=2)
+    answer: int
+    explanation: str = ""
+
+    @model_validator(mode="after")
+    def _answer_in_range(self) -> Predict:
+        if not 0 <= self.answer < len(self.options):
+            raise ValueError("predict.answer must be an index into options")
+        return self
+
+
+class Check(_Strict):
+    type: CheckType
+    name: str | None = None
+    value: Any = None
+    text: str | None = None
+    methods: list[str] | None = None
+    count: int | None = None
+    message: str | None = None
+    axis: Literal["goal", "concept"] | None = None
+
+    @model_validator(mode="after")
+    def _fields_for_type(self) -> Check:
+        needed = {
+            "var_equals": ["name"],
+            "stdout_contains": ["text"],
+            "required_methods": ["methods"],
+            "forbidden_methods": ["methods"],
+            "max_lines": ["count"],
+            "no_reassign": ["name"],
+        }[self.type]
+        missing = [f for f in needed if getattr(self, f) is None]
+        if missing:
+            raise ValueError(f"check '{self.type}' needs: {', '.join(missing)}")
+        return self
+
+    def spec(self) -> dict[str, Any]:
+        return self.model_dump(exclude_none=True) | (
+            {"value": self.value} if self.type == "var_equals" else {}
+        )
+
+
+class Hints(_Strict):
+    clue: str
+    partial: str
+    solution: str
+
+
+class WrongAttempt(_Strict):
+    code: str
+    expected_feedback: str
+    note: str = ""
+
+
+class Challenge(_Strict):
+    id: str
+    kind: ChallengeKind
+    title: str
+    instructions: str
+    setup: str = ""
+    starter: str
+    checks: list[Check] = Field(min_length=1)
+    hints: Hints
+    solutions: list[str] = Field(min_length=1)
+    wrong_attempts: list[WrongAttempt] = Field(default_factory=list)
+    success_text: str = "Correct!"
+    inputs: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _fill_has_blanks(self) -> Challenge:
+        if self.kind == "fill" and BLANK not in self.starter:
+            raise ValueError(f"fill challenge '{self.id}' needs {BLANK} blanks in its starter")
+        return self
+
+
+class Level(_Strict):
+    id: str
+    number: int
+    title: str
+    objective: str
+    concepts: list[str]
+    scene: Literal["conveyor_belt", "memory_vault", "console"]
+    story: Story
+    lesson_cards: list[LessonCard] = Field(min_length=1)
+    predict: Predict
+    challenges: list[Challenge] = Field(min_length=1)
+    real_python_tip: str
+    vocab: dict[str, str] = Field(default_factory=dict)
+    mastery_text: str = ""
+
+    def challenge(self, kind_or_id: str) -> Challenge:
+        for ch in self.challenges:
+            if ch.id == kind_or_id or ch.kind == kind_or_id:
+                return ch
+        raise KeyError(kind_or_id)

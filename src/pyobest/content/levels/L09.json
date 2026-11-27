@@ -1,0 +1,136 @@
+{
+  "id": "L09",
+  "number": 9,
+  "title": "Crate Smasher",
+  "objective": "Take crates off the belt and put them in order with pop(), remove(), clear(), reverse() and sort().",
+  "concepts": ["list.pop", "list.remove", "list.clear", "list.reverse", "list.sort", "in-place methods return None"],
+  "scene": "conveyor_belt",
+  "mastery_text": "Mastery: remove and reorder list items",
+  "vocab": {"item": "crate", "items": "crates", "container": "belt"},
+  "story": {
+    "intro": [
+      {"speaker": "Glitch", "text": "Ha! I loaded the belt with junk crates and scrambled the order. Good luck, little robot."},
+      {"speaker": "Byte", "text": "Do not worry, Pixel. Python lists have tools to take crates off and put them back in order."},
+      {"speaker": "Pixel", "text": "Let's smash some crates!"}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Great work. You can now remove crates by position or by value, and reorder the whole belt."},
+      {"speaker": "Glitch", "text": "Grr. My junk is gone... I will be back."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "pop() takes a crate by position",
+      "text": "pop() removes a crate and gives it back to you. With no number it takes the last crate. With a number it takes the crate at that position. Positions start at 0.",
+      "code": "crates = [\"A\", \"B\", \"C\"]\nlast = crates.pop()     # last is \"C\"\nfirst = crates.pop(0)   # first is \"A\"\nprint(crates)           # ['B']"
+    },
+    {
+      "title": "remove() takes a crate by value",
+      "text": "remove(value) finds the first crate with that value and takes it off the belt. If no crate has that value, Python stops with a ValueError.",
+      "code": "crates = [\"box\", \"junk\", \"box\"]\ncrates.remove(\"junk\")\nprint(crates)   # ['box', 'box']"
+    },
+    {
+      "title": "clear() empties the belt",
+      "text": "clear() takes every crate off. The list still exists, it is just empty.",
+      "code": "crates = [\"A\", \"B\"]\ncrates.clear()\nprint(crates)   # []"
+    },
+    {
+      "title": "reverse() and sort() reorder",
+      "text": "reverse() flips the order. sort() puts crates in order, smallest first (A before B, 1 before 2). Use sort(reverse=True) for the opposite order.",
+      "code": "crates = [\"C\", \"A\", \"B\"]\ncrates.sort()      # ['A', 'B', 'C']\ncrates.reverse()   # ['C', 'B', 'A']"
+    },
+    {
+      "title": "Careful: these methods give back None",
+      "text": "remove(), clear(), reverse() and sort() change the list itself. They give back None. So never write crates = crates.sort(). That throws the belt away and keeps None. Only pop() gives you something useful back.",
+      "code": "crates = [\"B\", \"A\"]\ncrates.sort()          # right\n# crates = crates.sort()  -> crates becomes None!"
+    }
+  ],
+  "predict": {
+    "code": "crates = [\"B\", \"D\", \"A\", \"C\"]\ncrates.remove(\"D\")\ntop = crates.pop()\nprint(crates)",
+    "question": "What does this program print?",
+    "options": ["['B', 'A', 'C']", "['B', 'A']", "['A', 'B']", "['B', 'D', 'A']"],
+    "answer": 1,
+    "explanation": "remove(\"D\") takes off the crate with the value \"D\". Then pop() takes the last crate, \"C\". The belt keeps ['B', 'A']."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Smash the junk",
+      "instructions": "Glitch put a \"junk\" crate and a \"bomb\" crate on the belt. Fill the blanks: take off \"junk\" by its value, then take off the last crate (the bomb).",
+      "setup": "crates = [\"box\", \"junk\", \"box\", \"bomb\"]",
+      "starter": "crates.___(\"junk\")\ncrates.___()\n",
+      "checks": [
+        {"type": "var_equals", "name": "crates", "value": ["box", "box"]},
+        {"type": "required_methods", "methods": ["remove", "pop"]}
+      ],
+      "hints": {
+        "clue": "To take a crate off by its value, use remove(). To take the last crate, use pop() with nothing in the brackets.",
+        "partial": "crates.remove(\"junk\")\ncrates.___()\n",
+        "solution": "crates.remove(\"junk\")\ncrates.pop()\n"
+      },
+      "solutions": ["crates.remove(\"junk\")\ncrates.pop()\n"],
+      "wrong_attempts": [
+        {"code": "crates.___(\"junk\")\ncrates.___()\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "crates.remove(\"junk\")\ncrates.pop(0)\n", "expected_feedback": "'crates' should be ['box', 'box']", "note": "popped the first crate"},
+        {"code": "crates.remove(\"Junk\")\ncrates.pop()\n", "expected_feedback": "is not on the belt", "note": "wrong capital letter"},
+        {"code": "crates.pop(1)\ncrates.pop()\n", "expected_feedback": "Now try it with remove()", "note": "right belt, wrong tool"}
+      ],
+      "success_text": "The belt is correct!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's sorting trap",
+      "instructions": "Glitch broke the sorting machine. The belt should be in A, B, C, D order, but after this code crates is None. Fix the bug.",
+      "setup": "crates = [\"C\", \"A\", \"D\", \"B\"]",
+      "starter": "crates = crates.sort()\nprint(crates)\n",
+      "checks": [
+        {"type": "var_equals", "name": "crates", "value": ["A", "B", "C", "D"]},
+        {"type": "required_methods", "methods": ["sort"]},
+        {"type": "no_reassign", "name": "crates", "message": "sort() changes the belt in place. Do not write crates = ... here."}
+      ],
+      "hints": {
+        "clue": "sort() changes the list itself and gives back None. What does crates = None do to your belt?",
+        "partial": "# Call sort() on the belt, but do not store its result\ncrates.___()\nprint(crates)\n",
+        "solution": "crates.sort()\nprint(crates)\n"
+      },
+      "solutions": ["crates.sort()\nprint(crates)\n"],
+      "wrong_attempts": [
+        {"code": "crates = crates.sort()\nprint(crates)\n", "expected_feedback": "but it is None", "note": "the planted bug"},
+        {"code": "crates = sorted(crates)\nprint(crates)\n", "expected_feedback": "Do not write crates =", "note": "works, but makes a new list"},
+        {"code": "crates.reverse()\nprint(crates)\n", "expected_feedback": "'crates' should be ['A', 'B', 'C', 'D']", "note": "wrong method"}
+      ],
+      "success_text": "The sorting machine works again!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Match the target belt",
+      "instructions": "Make the belt match the target exactly: ['E', 'D', 'C', 'B', 'A']. First take off the \"junk\" crate, then put the letters in order from E down to A. Change the belt in place.",
+      "setup": "crates = [\"E\", \"junk\", \"B\", \"A\", \"D\", \"C\"]",
+      "starter": "# Target: ['E', 'D', 'C', 'B', 'A']\n",
+      "checks": [
+        {"type": "var_equals", "name": "crates", "value": ["E", "D", "C", "B", "A"]},
+        {"type": "required_methods", "methods": ["remove"]},
+        {"type": "no_reassign", "name": "crates", "message": "Change the belt with list methods. Do not write crates = [...]."}
+      ],
+      "hints": {
+        "clue": "Three steps: remove() the junk, sort() the letters, then flip them with reverse().",
+        "partial": "crates.remove(\"junk\")\ncrates.sort()\n# one more step to flip the order\n",
+        "solution": "crates.remove(\"junk\")\ncrates.sort()\ncrates.reverse()\n"
+      },
+      "solutions": [
+        "crates.remove(\"junk\")\ncrates.sort()\ncrates.reverse()\n",
+        "crates.remove(\"junk\")\ncrates.sort(reverse=True)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "crates.sort()\ncrates.reverse()\n", "expected_feedback": "but it is ['junk', 'E', 'D', 'C', 'B', 'A']", "note": "forgot the junk"},
+        {"code": "crates.remove(\"junk\")\ncrates.sort()\n", "expected_feedback": "'crates' should be ['E', 'D', 'C', 'B', 'A']", "note": "forgot to reverse"},
+        {"code": "crates = [\"E\", \"D\", \"C\", \"B\", \"A\"]\n", "expected_feedback": "Now try it with remove()", "note": "typed the answer"}
+      ],
+      "success_text": "The belt matches the target!"
+    }
+  ],
+  "real_python_tip": "In real Python, sort(), reverse(), remove() and clear() change the list in place and return None. Only pop() gives you back the item it took. If you want a new sorted list and want to keep the old one, use sorted(crates) instead."
+}

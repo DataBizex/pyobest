@@ -1,0 +1,38 @@
+"""Build the "In Real Python" script: a normal .py file that runs outside Pyobest."""
+
+from __future__ import annotations
+
+from pyobest.content.models import Challenge, Level
+
+
+def make_script(level: Level, challenge: Challenge, code: str) -> str:
+    lines = [
+        f"# {level.title} - {challenge.title}",
+        "# This is a normal Python script. Save it as a .py file and run it with:",
+        "#     python my_script.py",
+        "",
+    ]
+    setup = challenge.setup.strip()
+    if setup:
+        lines += ["# Starting values (Pyobest set these up for you)", setup, ""]
+    lines += ["# Your code", code.rstrip(), ""]
+    watched = _setup_names(challenge.setup)
+    if watched and "print(" not in code:
+        lines += ["# Show the result"] + [f"print({name!r}, {name})" for name in watched] + [""]
+    return "\n".join(lines)
+
+
+def _setup_names(setup: str) -> list[str]:
+    import ast
+
+    try:
+        tree = ast.parse(setup)
+    except SyntaxError:
+        return []
+    names: list[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id not in names:
+                    names.append(target.id)
+    return names
