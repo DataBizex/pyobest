@@ -1,0 +1,225 @@
+"""Workspace: code editor, game stage, replay controls and the lower dock tabs."""
+
+from __future__ import annotations
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QPlainTextEdit,
+    QSplitter,
+    QTabWidget,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
+)
+
+from pyobest.core import theme
+from pyobest.engine.sandbox import RunResult
+from pyobest.ui.editor.code_editor import CodeEditor
+from pyobest.ui.fonts import code_font
+from pyobest.ui.stage.belt import BeltStage
+from pyobest.ui.stage.replay import ReplayController
+from pyobest.ui.widgets.common import (
+    FeedbackBanner,
+    ReplayControls,
+    VariablesTable,
+    button,
+    label,
+    panel,
+)
+
+TAB_OUTPUT, TAB_ERRORS, TAB_VARIABLES, TAB_EXPLANATION = range(4)
+
+
+class Workspace(QWidget):
+    run_clicked = Signal()
+    hint_clicked = Signal()
+    reset_clicked = Signal()
+    next_clicked = Signal()
+
+    def __init__(self, stage_var: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        vertical = QSplitter(Qt.Orientation.Vertical)
+        top = QSplitter(Qt.Orientation.Horizontal)
+
+        # Left: instructions, editor, buttons.
+        left = panel()
+        ll = QVBoxLayout(left)
+        ll.setContentsMargins(14, 12, 14, 12)
+        self.kind_label = label("", "Muted")
+        self.title_label = label("", "Heading")
+        self.instructions = label("")
+        self.hint_box = label("")
+        self.hint_box.setTextFormat(Qt.TextFormat.PlainText)
+        self.hint_box.setStyleSheet(
+            f"border: 2px solid {theme.LIME}; border-radius: 8px; padding: 8px;"
+        )
+        self.hint_box.hide()
+        self.use_hint_btn = button("Put this code in the editor")
+        self.use_hint_btn.hide()
+        self.editor = CodeEditor()
+        self.editor.setMinimumHeight(160)
+        ll.addWidget(self.kind_label)
+        ll.addWidget(self.title_label)
+        ll.addWidget(self.instructions)
+        ll.addWidget(self.hint_box)
+        ll.addWidget(self.use_hint_btn, 0, Qt.AlignmentFlag.AlignLeft)
+        ll.addWidget(self.editor, 1)
+        buttons = QHBoxLayout()
+        self.run_btn = button("▶ Run  (Ctrl+Enter)", primary=True)
+        self.hint_btn = button("? Ask Byte for a hint", tooltip="Hints never cost XP.")
+        self.reset_btn = button("↺ Reset code")
+        self.next_btn = button("Next ▶", primary=True)
+        self.next_btn.setEnabled(False)
+        buttons.addWidget(self.run_btn)
+        buttons.addWidget(self.hint_btn)
+        buttons.addWidget(self.reset_btn)
+        buttons.addStretch(1)
+        buttons.addWidget(self.next_btn)
+        ll.addLayout(buttons)
+        top.addWidget(left)
+
+        # Right: stage, replay controls, feedback.
+        right = panel()
+        rl = QVBoxLayout(right)
+        rl.setContentsMargins(14, 12, 14, 12)
+        rl.addWidget(label("Stage", "Heading"))
+        self.stage = BeltStage()
+        self.stage_off = label(
+            "ℹ  The animation is off for this run. The Variables tab below shows "
+            "every change exactly.",
+            "Muted",
+        )
+        self.stage_off.hide()
+        rl.addWidget(self.stage, 1)
+        rl.addWidget(self.stage_off)
+        self.controls = ReplayControls()
+        rl.addWidget(self.controls)
+        self.feedback = FeedbackBanner()
+        rl.addWidget(self.feedback)
+        top.addWidget(right)
+        top.setSizes([520, 640])
+        vertical.addWidget(top)
+
+        # Lower dock tabs.
+        self.tabs = QTabWidget()
+        self.output = QPlainTextEdit()
+        self.output.setReadOnly(True)
+        self.output.setFont(code_font(11))
+        self.errors = QTextBrowser()
+        self.variables = VariablesTable()
+        self.explanation = QTextBrowser()
+        self.tabs.addTab(self.output, "Output")
+        self.tabs.addTab(self.errors, "Errors")
+        self.tabs.addTab(self.variables, "Variables")
+        self.tabs.addTab(self.explanation, "Explanation")
+        vertical.addWidget(self.tabs)
+        vertical.setSizes([560, 220])
+        outer.addWidget(vertical)
+
+        # Replay.
+        self.replay = ReplayController(self.stage, stage_var, self)
+        self.controls.back.connect(self.replay.step_back)
+        self.controls.play_pause.connect(self.replay.toggle)
+        self.controls.step.connect(self._manual_step)
+        self.controls.skip.connect(self.replay.skip_to_next_change)
+        self.controls.speed_changed.connect(self.replay.set_speed)
+        self.replay.playing_changed.connect(self.controls.set_playing)
+        self.replay.position_changed.connect(self._on_position)
+        self.replay.snapshot_changed.connect(self.variables.show_snapshot)
+        self.replay.explanation.connect(self._on_explanation)
+        self.stage.failed.connect(self._on_stage_failed)
+
+        self.run_btn.clicked.connect(self.run_clicked)
+        self.editor.run_requested.connect(self.run_clicked)
+        self.hint_btn.clicked.connect(self.hint_clicked)
+        self.reset_btn.clicked.connect(self.reset_clicked)
+        self.next_btn.clicked.connect(self.next_clicked)
+        self.use_hint_btn.clicked.connect(self._use_hint)
+        self._hint_code = ""
+        shortcut = QShortcut(QKeySequence("Ctrl+Return"), self)
+        shortcut.activated.connect(self.run_clicked)
+
+    # ----- configuration -------------------------------------------------------------
+    def configure(
+        self,
+        kind: str,
+        title: str,
+        instructions: str,
+        code: str,
+        read_only: bool = False,
+        hints: bool = True,
+    ) -> None:
+        self.kind_label.setText(kind)
+        self.title_label.setText(title)
+        self.instructions.setText(instructions)
+        self.editor.setReadOnly(read_only)
+        self.editor.set_code(code)
+        self.hint_btn.setVisible(hints)
+        self.reset_btn.setVisible(not read_only)
+        self.hint_box.hide()
+        self.use_hint_btn.hide()
+        self.next_btn.setEnabled(False)
+        self.feedback.clear_status()
+        self.output.setPlainText("")
+        self.errors.setPlainText("")
+        self.explanation.setPlainText("")
+        self.variables.reset()
+        self.stage.set_state([])
+        self.stage.set_caption("")
+        self._show_stage(True)
+
+    def show_hint(self, text: str, code: str = "") -> None:
+        self.hint_box.setText(text + (f"\n\n{code}" if code else ""))
+        self.hint_box.setFont(code_font(11) if code else self.font())
+        self.hint_box.show()
+        self._hint_code = code
+        self.use_hint_btn.setVisible(bool(code))
+
+    def _use_hint(self) -> None:
+        if self._hint_code:
+            self.editor.set_code(self._hint_code)
+
+    def set_running(self, running: bool) -> None:
+        self.run_btn.setEnabled(not running)
+        self.run_btn.setText("⏳ Running…" if running else "▶ Run  (Ctrl+Enter)")
+
+    # ----- results -------------------------------------------------------------------
+    def show_result(self, result: RunResult, error_text: str = "") -> None:
+        out = result.stdout
+        if result.output_truncated:
+            out += "\n[Output was cut at 10,000 characters.]"
+        self.output.setPlainText(out or "(nothing was printed)")
+        self.errors.setPlainText(error_text or "✔ No errors.")
+        if error_text:
+            self.tabs.setCurrentIndex(TAB_ERRORS)
+        elif self.tabs.currentIndex() == TAB_ERRORS:
+            self.tabs.setCurrentIndex(TAB_VARIABLES)
+        self.editor.set_error_line(result.error.line if result.error else None)
+        self.explanation.setPlainText("")
+        self.variables.reset()
+        self._show_stage(True)
+        self.replay.stage_enabled = True
+        self.replay.load(result)
+
+    def _manual_step(self) -> None:
+        self.replay.pause()
+        self.replay.step_forward()
+
+    def _on_position(self, index: int, total: int, line: object) -> None:
+        self.controls.set_position(index, total, line if isinstance(line, int) else None)
+        self.editor.set_exec_line(line if isinstance(line, int) and index else None)
+
+    def _on_explanation(self, lines: list[str]) -> None:
+        for text in lines:
+            self.explanation.append(text)
+
+    def _on_stage_failed(self, _message: str) -> None:
+        self._show_stage(False)
+
+    def _show_stage(self, visible: bool) -> None:
+        self.stage.setVisible(visible)
+        self.stage_off.setVisible(not visible)

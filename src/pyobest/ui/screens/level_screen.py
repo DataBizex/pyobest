@@ -1,0 +1,266 @@
+"""The playable level: lesson -> predict -> observe -> fill -> fix -> write -> real python."""
+
+from __future__ import annotations
+
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
+
+from pyobest.audio.service import AudioService
+from pyobest.content.models import Challenge, Level
+from pyobest.content.real_python import make_script
+from pyobest.engine.sandbox import RunRequest, RunResult
+from pyobest.services.grading import blank_feedback, grade_result
+from pyobest.services.level_session import LevelSession
+from pyobest.services.run_service import RunService
+from pyobest.ui.screens.level_pages import LessonPage, PredictPage, RealPythonPage, ResultPage
+from pyobest.ui.screens.workspace import Workspace
+from pyobest.ui.widgets.common import Header
+
+KIND_NAMES = {"fill": "Fill the blanks", "fix": "Fix Glitch's bug", "write": "Write it yourself"}
+HINT_NAMES = {1: "Clue", 2: "Partial code", 3: "Full solution"}
+
+
+def stage_var_for(level: Level) -> str:
+    return "crates" if level.scene == "conveyor_belt" else ""
+
+
+class LevelScreen(QWidget):
+    finished = Signal()
+    progress = Signal(object)  # LevelSession, after each change worth saving
+
+    def __init__(
+        self, level: Level, audio: AudioService | None = None, parent: QWidget | None = None
+    ) -> None:
+        super().__init__(parent)
+        self.level = level
+        self.audio = audio or AudioService()
+        self.session = LevelSession(level)
+        self.runner = RunService(self)
+        self.runner.finished.connect(self._on_run_finished)
+        self.last_grade = None
+        self._run_code = ""
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 12, 12, 12)
+        self.header = Header()
+        self.header.set_level(
+            f"Level {level.number}: {level.title}", level.objective, level.mastery_text
+        )
+        layout.addWidget(self.header)
+        self.stack = QStackedWidget()
+        layout.addWidget(self.stack, 1)
+
+        self.lesson = LessonPage(level)
+        self.predict = PredictPage(self.session)
+        self.workspace = Workspace(stage_var_for(level))
+        self.real_python = RealPythonPage(level)
+        self.result_page = ResultPage()
+        for page in (self.lesson, self.predict, self.workspace, self.real_python, self.result_page):
+            self.stack.addWidget(page)
+
+        self.lesson.done.connect(self.show_predict)
+        self.predict.done.connect(self.show_observe)
+        self.real_python.done.connect(self.show_result)
+        self.result_page.back_to_levels.connect(self.finished)
+        self.result_page.play_again.connect(self.restart)
+        self.workspace.run_clicked.connect(self.run_current)
+        self.workspace.hint_clicked.connect(self.give_hint)
+        self.workspace.reset_clicked.connect(self.reset_code)
+        self.workspace.next_clicked.connect(self.next_step)
+        self._refresh_score()
+        self.show_lesson()
+
+    # ----- phases ----------------------------------------------------------------------
+    @property
+    def phase(self) -> str:
+        return self.session.phase
+
+    def show_lesson(self) -> None:
+        self.session.phase = "lesson"
+        self.stack.setCurrentWidget(self.lesson)
+
+    def show_predict(self) -> None:
+        self.session.phase = "predict"
+        self.stack.setCurrentWidget(self.predict)
+
+    def show_observe(self) -> None:
+        self.session.phase = "observe"
+        p = self.level.predict
+        self.workspace.configure(
+            "Observe",
+            "Watch it run",
+            "Press Run to watch the code you just read. Use Step and Back to move through it "
+            "line by line. The Variables tab is always exact; the stage explains it.",
+            (p.setup + "\n" if p.setup else "") + p.code,
+            read_only=True,
+            hints=False,
+        )
+        self.workspace.next_btn.setText("Start the challenges ▶")
+        self.stack.setCurrentWidget(self.workspace)
+
+    def start_challenges(self) -> None:
+        self.session.challenge_index = 0
+        self.show_challenge()
+
+    def show_challenge(self) -> None:
+        self.session.phase = "challenge"
+        ch = self.current_challenge
+        n = self.session.challenge_index + 1
+        total = len(self.level.challenges)
+        state = self.session.current
+        self.workspace.configure(
+            f"Challenge {n} of {total} • {KIND_NAMES[ch.kind]}",
+            ch.title,
+            ch.instructions,
+            state.last_code or ch.starter,
+        )
+        self.workspace.next_btn.setText(
+            "Next challenge ▶" if n < total else "See it in real Python ▶"
+        )
+        self.workspace.next_btn.setEnabled(state.passed)
+        self.workspace.hint_btn.setText(
+            "? Ask Byte for a hint"
+            if state.hint_level == 0
+            else f"? Next hint ({min(state.hint_level + 1, 3)} of 3)"
+        )
+        self._show_setup_state(ch)
+        self.stack.setCurrentWidget(self.workspace)
+
+    def show_real_python(self) -> None:
+        self.session.phase = "real_python"
+        ch = self.level.challenges[-1]
+        code = self.session.challenges[ch.id].last_code or ch.solutions[0]
+        self.real_python.set_script(make_script(self.level, ch, code))
+        self.stack.setCurrentWidget(self.real_python)
+
+    def show_result(self) -> None:
+        self.session.phase = "result"
+        self.result_page.show_session(self.session)
+        self.stack.setCurrentWidget(self.result_page)
+        self.audio.play_effect("level_complete")
+        self.progress.emit(self.session)
+
+    def restart(self) -> None:
+        self.session = LevelSession(self.level)
+        self.predict.session = self.session
+        self.lesson.show_card(0)
+        self._refresh_score()
+        self.show_lesson()
+
+    @property
+    def current_challenge(self) -> Challenge:
+        return self.level.challenges[self.session.challenge_index]
+
+    # ----- actions -----------------------------------------------------------------------
+    def _show_setup_state(self, ch: Challenge) -> None:
+        """Show the starting belt before the learner runs anything."""
+        if ch.setup.strip():
+            self.runner.run(RunRequest(code="", setup_code=ch.setup), tag="setup")
+
+    def run_current(self) -> None:
+        if self.runner.busy:
+            return
+        code = self.workspace.editor.code()
+        if self.phase == "challenge":
+            early = blank_feedback(code)
+            if early is not None:
+                self.workspace.feedback.show_status("warning", early.feedback)
+                return
+            setup = self.current_challenge.setup
+            inputs = list(self.current_challenge.inputs)
+        elif self.phase == "observe":
+            setup, inputs = "", []
+        else:
+            return
+        self._run_code = code
+        self.workspace.set_running(True)
+        self.workspace.feedback.show_status("info", "Running your code…")
+        self.audio.play_effect("run")
+        self.runner.run(RunRequest(code=code, setup_code=setup, inputs=inputs), tag=self.phase)
+
+    def _on_run_finished(self, tag: str, result: RunResult) -> None:
+        self.workspace.set_running(False)
+        if tag == "setup":
+            if self.phase == "challenge" and result.snapshots:
+                self.workspace.replay.load(result)
+                self.workspace.feedback.clear_status()
+            return
+        if tag == "observe" and self.phase == "observe":
+            self.workspace.show_result(result, self._error_text(result, self._run_code))
+            self.workspace.feedback.show_status(
+                "info", "Watch the belt. Step back and forth as often as you like."
+            )
+            self.workspace.next_btn.setEnabled(True)
+            self.workspace.replay.play()
+            return
+        if tag != "challenge" or self.phase != "challenge":
+            return
+        ch = self.current_challenge
+        g = grade_result(self.level, ch, self._run_code, result)
+        self.last_grade = g
+        error_text = g.explanation.as_text() if g.explanation else ""
+        self.workspace.show_result(result, error_text)
+        self.session.record_attempt(self._run_code, g.passed)
+        if g.passed:
+            self.workspace.feedback.show_status("success", g.feedback)
+            self.workspace.next_btn.setEnabled(True)
+            self.audio.play_effect("success")
+        elif g.goal_passed:
+            self.workspace.feedback.show_status("warning", " ".join([g.feedback]))
+            self.audio.play_effect("almost")
+        else:
+            extra = [m for m in g.extra_messages if m not in g.feedback]
+            self.workspace.feedback.show_status("error", " ".join([g.feedback, *extra[:1]]))
+            self.audio.play_effect("error")
+        self._refresh_score()
+        self.progress.emit(self.session)
+        self.workspace.replay.play()
+
+    def _error_text(self, result: RunResult, code: str) -> str:
+        if result.error is None:
+            return ""
+        from pyobest.engine.errors import translate
+
+        return translate(result.error, code, result.final_variables, self.level.vocab).as_text()
+
+    def give_hint(self) -> None:
+        if self.phase != "challenge":
+            return
+        ch = self.current_challenge
+        level = self.session.next_hint()
+        name = HINT_NAMES[level]
+        if level == 1:
+            self.workspace.show_hint(f"Byte • {name}: {ch.hints.clue}")
+        elif level == 2:
+            self.workspace.show_hint(f"Byte • {name}: fill in the rest.", ch.hints.partial)
+        else:
+            self.workspace.show_hint(
+                f"Byte • {name}: here is one way to do it. Read it, then run it. "
+                'The level still counts; it will be marked "solution viewed".',
+                ch.hints.solution,
+            )
+        self.workspace.hint_btn.setText(
+            "? Show hint again" if level == 3 else f"? Next hint ({level + 1} of 3)"
+        )
+        self.audio.play_effect("hint")
+
+    def reset_code(self) -> None:
+        if self.phase == "challenge":
+            self.workspace.editor.set_code(self.current_challenge.starter)
+
+    def next_step(self) -> None:
+        self.workspace.replay.pause()
+        if self.phase == "observe":
+            self.start_challenges()
+        elif self.phase == "challenge":
+            if self.session.advance_challenge():
+                self.show_challenge()
+            else:
+                self.show_real_python()
+
+    def _refresh_score(self) -> None:
+        self.header.set_score(self.session.xp, self.session.coins)
+
+    def shutdown(self) -> None:
+        self.workspace.replay.pause()
+        self.runner.wait(5000)

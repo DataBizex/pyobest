@@ -1,17 +1,171 @@
-"""Main application window."""
+"""Main window: slim navigation bar on the left, screens on the right."""
 
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QLabel, QMainWindow
+from PySide6.QtGui import QCloseEvent
+from PySide6.QtWidgets import (
+    QButtonGroup,
+    QFrame,
+    QHBoxLayout,
+    QMainWindow,
+    QPushButton,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from pyobest.audio.service import AudioService
+from pyobest.content.loader import load_level
+from pyobest.services.level_session import LevelSession
+from pyobest.ui.screens.learn_screen import LearnScreen
+from pyobest.ui.screens.level_screen import LevelScreen
+from pyobest.ui.widgets.common import SpeakerLine, button, label
+
+NAV_ITEMS = (
+    ("home", "⌂  Home"),
+    ("learn", "▶  Learn"),
+    ("practice", "⚒  Practice Lab"),
+    ("progress", "★  Progress"),
+    ("settings", "⚙  Settings"),
+)
+
+
+def _placeholder(title: str, text: str) -> QWidget:
+    page = QWidget()
+    layout = QVBoxLayout(page)
+    layout.setContentsMargins(24, 20, 24, 20)
+    layout.addWidget(label(title, "Title"))
+    layout.addWidget(label(text, "Muted"))
+    layout.addStretch(1)
+    return page
 
 
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("Pyobest")
-        self.resize(1280, 800)
-        label = QLabel("Pyobest")
-        label.setObjectName("Title")
-        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setCentralWidget(label)
+        self.resize(1360, 860)
+        self.audio = AudioService()
+        self.level_screen: LevelScreen | None = None
+
+        root = QWidget()
+        row = QHBoxLayout(root)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+
+        nav = QFrame()
+        nav.setObjectName("NavBar")
+        nav.setFixedWidth(170)
+        nl = QVBoxLayout(nav)
+        nl.setContentsMargins(10, 16, 10, 16)
+        brand = label("Pyobest", "Title", wrap=False)
+        nl.addWidget(brand)
+        nl.addSpacing(12)
+        self.nav_group = QButtonGroup(self)
+        self.nav_buttons: dict[str, QPushButton] = {}
+        for key, text in NAV_ITEMS:
+            btn = QPushButton(text)
+            btn.setObjectName("NavButton")
+            btn.setCheckable(True)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.clicked.connect(lambda _=False, k=key: self.navigate(k))
+            self.nav_group.addButton(btn)
+            self.nav_buttons[key] = btn
+            nl.addWidget(btn)
+        nl.addStretch(1)
+        row.addWidget(nav)
+
+        self.pages = QStackedWidget()
+        row.addWidget(self.pages, 1)
+        self.setCentralWidget(root)
+
+        self.home = self._home_page()
+        self.learn_stack = QStackedWidget()
+        self.learn = LearnScreen()
+        self.learn.open_level.connect(self.open_level)
+        self.learn_stack.addWidget(self.learn)
+        self.practice = _placeholder(
+            "Practice Lab",
+            "⏳ Coming soon: a free editor to try any Python you like, with the same replay stage.",
+        )
+        self.progress_page = _placeholder(
+            "Progress", "⏳ Coming soon: your levels, attempts and hints over time."
+        )
+        self.settings = _placeholder(
+            "Settings", "⏳ Coming soon: sound volume, replay speed and font size."
+        )
+        self._pages = {
+            "home": self.home,
+            "learn": self.learn_stack,
+            "practice": self.practice,
+            "progress": self.progress_page,
+            "settings": self.settings,
+        }
+        for page in self._pages.values():
+            self.pages.addWidget(page)
+        self.navigate("home")
+
+    def _home_page(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(24, 20, 24, 20)
+        layout.addWidget(label("Welcome to Pyobest", "Title"))
+        layout.addWidget(
+            label(
+                "Learn Python by writing real code. Every change to your "
+                "variables is replayed on the stage.",
+                "Muted",
+            )
+        )
+        layout.addWidget(
+            SpeakerLine("Pixel", "Hi! I am Pixel, your robot. I run the code you write.")
+        )
+        layout.addWidget(
+            SpeakerLine(
+                "Byte",
+                "I am Byte. I give hints whenever you want them. Hints never cost you anything.",
+            )
+        )
+        layout.addWidget(
+            SpeakerLine("Glitch", "And I am Glitch. I hide bugs in your code. Heh heh.")
+        )
+        start = button("Start learning ▶", primary=True)
+        start.clicked.connect(lambda: self.navigate("learn"))
+        layout.addWidget(start, 0, Qt.AlignmentFlag.AlignLeft)
+        layout.addStretch(1)
+        return page
+
+    def navigate(self, key: str) -> None:
+        self.nav_buttons[key].setChecked(True)
+        self.pages.setCurrentWidget(self._pages[key])
+
+    def open_level(self, level_id: str) -> LevelScreen:
+        self.close_level()
+        screen = LevelScreen(load_level(level_id), self.audio)
+        screen.finished.connect(self.close_level)
+        screen.progress.connect(self._on_progress)
+        self.level_screen = screen
+        self.learn_stack.addWidget(screen)
+        self.learn_stack.setCurrentWidget(screen)
+        self.navigate("learn")
+        return screen
+
+    def close_level(self) -> None:
+        screen = self.level_screen
+        if screen is None:
+            return
+        self.level_screen = None
+        screen.shutdown()
+        self.learn_stack.setCurrentWidget(self.learn)
+        self.learn_stack.removeWidget(screen)
+        screen.deleteLater()
+
+    def _on_progress(self, session: LevelSession) -> None:
+        if session.completed:
+            self.learn.mark_completed(session.level.id, session.solution_viewed_any)
+
+    def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
+        if self.level_screen is not None:
+            self.level_screen.shutdown()
+        super().closeEvent(event)

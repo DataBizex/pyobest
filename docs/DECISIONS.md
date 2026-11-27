@@ -27,3 +27,21 @@ Short log of choices made during development.
 8. **Object IDs for every value.** Every bound value gets a run-local ID, including
    ints and strings. This mirrors real Python identity (`a is b`), so small cached ints
    can share an ID.
+9. **Grading lives in services.** `services/grading.py` joins the engine (run, evaluate,
+   translate) with level content, so `content` stays free of engine imports.
+10. **Stage variable.** The conveyor-belt stage always shows the variable `crates`.
+    Levels on that scene use that name. Other variables are still in the Variables tab.
+11. **Animation planning is Qt-free.** `engine/animator/planner.py` turns events and
+    snapshots into crate moves (leave / move / enter). The stage snaps to the recorded
+    "after" state at the end of every animation, so it can never drift from the text panel.
+    Unknown changes fade. If building an animation raises, the stage is hidden for the
+    run and a note points to the Variables tab.
+12. **`crates = crates.sort()` replay.** Shown in two phases: the sort happens on the belt,
+    then the crates fade and the stage shows `crates = None`.
+13. **Starting belt.** When a challenge opens, its setup code runs once in the worker
+    (no learner code) so the stage and Variables tab show the starting crates.
+14. **Fonts.** Symbol fallbacks (Segoe UI Symbol / Emoji) are added to every font so status
+    icons render on all Windows installs.
+15. **Rewards.** Predict (first answer right) +10 XP; each challenge +30 XP and +5 coins,
+    the same with or without hints. Viewing the full solution only adds a
+    "solution viewed" mark.

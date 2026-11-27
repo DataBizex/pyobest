@@ -15,12 +15,22 @@ def _first_installed(families: list[str]) -> str:
     return families[-1]
 
 
+SYMBOL_FALLBACKS = ["Segoe UI Symbol", "Segoe UI Emoji", "DejaVu Sans"]
+
+
+def _with_fallbacks(font: QFont, family: str) -> QFont:
+    font.setFamilies([family, *SYMBOL_FALLBACKS])
+    return font
+
+
 def code_font(size: int = theme.CODE_FONT_SIZE) -> QFont:
-    font = QFont(_first_installed(theme.CODE_FONTS), size)
+    family = _first_installed(theme.CODE_FONTS)
+    font = _with_fallbacks(QFont(family, size), family)
     font.setStyleHint(QFont.StyleHint.Monospace)
     font.setFixedPitch(True)
     return font
 
 
 def ui_font(size: int = theme.UI_FONT_SIZE) -> QFont:
-    return QFont(_first_installed(theme.UI_FONTS), size)
+    family = _first_installed(theme.UI_FONTS)
+    return _with_fallbacks(QFont(family, size), family)
