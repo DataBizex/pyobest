@@ -151,3 +151,19 @@ def test_attempts_and_completion_are_saved(qtbot, window):
         "Completed" in (window.progress_page.table.item(r, 1).text())
         for r in range(window.progress_page.table.rowCount())
     )
+
+
+def test_l08_shared_list_shows_one_id(qtbot, window):
+    screen = window.open_level("L08")
+    screen.start_challenges()
+    assert screen.session.advance_challenge()
+    screen.show_challenge()
+    wait_idle(qtbot, screen)
+    assert screen.current_challenge.kind == "fix"
+    screen.run_current()  # Glitch's buggy starter
+    wait_idle(qtbot, screen)
+    assert not screen.last_grade.passed
+    screen.workspace.replay.jump_to_end()
+    rows = {r[0].lstrip("◆ "): r for r in screen.workspace.variables.rows()}
+    assert rows["backup"][3] == rows["crates"][3]
+    assert "shared" in rows["backup"][3]

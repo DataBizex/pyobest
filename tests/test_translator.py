@@ -78,3 +78,8 @@ def test_limit_errors_pass_through():
     result = run_code(RunRequest(code="while True:\n    pass\n", time_limit_s=1))
     exp = translate(result.error, "", {})
     assert "seconds" in exp.friendly
+
+
+def test_type_error_wrong_argument_count():
+    exp = explain("crates.insert('A')\n", setup="crates = []\n")
+    assert exp.title == "A function got the wrong number of values."

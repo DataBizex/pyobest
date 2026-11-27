@@ -291,7 +291,9 @@ def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -
         cause = "You joined text and a number with +. Turn the number into text with str()."
     elif "unsupported operand type" in msg:
         cause = "This operator does not work for these two types."
-    elif "positional argument" in msg or "required" in msg and "argument" in msg:
+    elif "argument" in msg and any(
+        w in msg for w in ("positional", "required", "expected", "takes")
+    ):
         title = "A function got the wrong number of values."
         cause = "Count the values in the brackets and compare with what the function expects."
     elif "not supported between instances" in msg:

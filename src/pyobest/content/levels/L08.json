@@ -1,0 +1,143 @@
+{
+  "id": "L08",
+  "number": 8,
+  "title": "Cargo Train",
+  "objective": "Build a list, read crates by index, add crates with append() and insert(), count them with len(), and learn why two names can share one list.",
+  "concepts": ["list literal", "indexing", "len", "list.append", "list.insert", "aliasing", "list.copy"],
+  "scene": "conveyor_belt",
+  "mastery_text": "Mastery: build lists and share them safely",
+  "vocab": {"item": "crate", "items": "crates", "container": "belt"},
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "The cargo train is leaving soon, Pixel. We need to load the crates in the right order."},
+      {"speaker": "Glitch", "text": "I made a 'backup' of your cargo list. Trust me. Hehehe."},
+      {"speaker": "Pixel", "text": "Let's load the train, and keep an eye on Glitch's backup."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Well done. You can add crates anywhere, and you know that b = a gives the same list two names."},
+      {"speaker": "Glitch", "text": "You found my fake backup? Fine. Next time it won't be so easy."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A list is a row of crates",
+      "text": "Square brackets make a list. Each crate has a position (an index). The first position is 0, not 1. A negative index counts from the end: -1 is the last crate.",
+      "code": "crates = [\"coal\", \"wood\", \"iron\"]\nprint(crates[0])    # coal\nprint(crates[-1])   # iron"
+    },
+    {
+      "title": "len() counts the crates",
+      "text": "len(crates) tells you how many crates are on the belt. The last index is always len(crates) - 1.",
+      "code": "crates = [\"coal\", \"wood\", \"iron\"]\nprint(len(crates))   # 3"
+    },
+    {
+      "title": "append() adds at the end",
+      "text": "append(value) puts one new crate at the end of the list.",
+      "code": "crates = [\"coal\"]\ncrates.append(\"wood\")\nprint(crates)   # ['coal', 'wood']"
+    },
+    {
+      "title": "insert() adds anywhere",
+      "text": "insert(position, value) opens a gap at that position and puts the crate there. Crates after it move one step to the right.",
+      "code": "crates = [\"A\", \"C\"]\ncrates.insert(1, \"B\")\nprint(crates)   # ['A', 'B', 'C']"
+    },
+    {
+      "title": "Two names, one list",
+      "text": "spare = crates does NOT copy the list. It gives the same list a second name. Change it through one name and you see the change through the other. Look at the object ID in the Variables tab: it is the same.",
+      "code": "crates = [\"A\"]\nspare = crates\nspare.append(\"B\")\nprint(crates)   # ['A', 'B']"
+    },
+    {
+      "title": "copy() makes a real copy",
+      "text": "crates.copy() makes a new list with the same crates. Now the two names point to two different lists, with two different object IDs.",
+      "code": "crates = [\"A\"]\nspare = crates.copy()\nspare.append(\"B\")\nprint(crates)   # ['A']"
+    }
+  ],
+  "predict": {
+    "code": "crates = [\"A\", \"B\"]\nspare = crates\nspare.append(\"C\")\nprint(len(crates))",
+    "question": "What does this program print?",
+    "options": ["2", "3", "1", "An error"],
+    "answer": 1,
+    "explanation": "spare and crates are two names for the same list, so spare.append(\"C\") also changes crates. It now has 3 crates."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Load the train",
+      "instructions": "Fill the blanks: add \"iron\" at the end, put \"gold\" at the very front (position 0), then store how many crates there are in size.",
+      "setup": "crates = [\"coal\", \"wood\"]",
+      "starter": "crates.___(\"iron\")\ncrates.___(0, \"gold\")\nsize = ___(crates)\n",
+      "checks": [
+        {"type": "var_equals", "name": "crates", "value": ["gold", "coal", "wood", "iron"]},
+        {"type": "var_equals", "name": "size", "value": 4},
+        {"type": "required_methods", "methods": ["append", "insert", "len"]}
+      ],
+      "hints": {
+        "clue": "append() adds at the end. insert(position, value) adds at a position. len() counts.",
+        "partial": "crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = ___(crates)\n",
+        "solution": "crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = len(crates)\n"
+      },
+      "solutions": ["crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = len(crates)\n"],
+      "wrong_attempts": [
+        {"code": "crates.___(\"iron\")\ncrates.___(0, \"gold\")\nsize = ___(crates)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "crates.append(\"iron\")\ncrates.insert(1, \"gold\")\nsize = len(crates)\n", "expected_feedback": "'crates' should be ['gold', 'coal', 'wood', 'iron']", "note": "position 1 is the second crate"},
+        {"code": "crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = 4\n", "expected_feedback": "Now try it with len()", "note": "counted by hand"},
+        {"code": "crates.append(\"iron\")\ncrates.insert(\"gold\")\nsize = len(crates)\n", "expected_feedback": "wrong number of values", "note": "insert needs a position"}
+      ],
+      "success_text": "The train is loaded!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's fake backup",
+      "instructions": "Pixel wants a backup of the cargo before adding crate \"D\". But with Glitch's code the backup changes too! Fix it: backup must stay ['A', 'B', 'C'] and crates must get \"D\".",
+      "setup": "crates = [\"A\", \"B\", \"C\"]",
+      "starter": "backup = crates\ncrates.append(\"D\")\n",
+      "checks": [
+        {"type": "var_equals", "name": "backup", "value": ["A", "B", "C"]},
+        {"type": "var_equals", "name": "crates", "value": ["A", "B", "C", "D"]},
+        {"type": "required_methods", "methods": ["copy"]}
+      ],
+      "hints": {
+        "clue": "Check the Variables tab: backup and crates have the same object ID. They are one list with two names.",
+        "partial": "backup = crates.___()\ncrates.append(\"D\")\n",
+        "solution": "backup = crates.copy()\ncrates.append(\"D\")\n"
+      },
+      "solutions": ["backup = crates.copy()\ncrates.append(\"D\")\n"],
+      "wrong_attempts": [
+        {"code": "backup = crates\ncrates.append(\"D\")\n", "expected_feedback": "'backup' should be ['A', 'B', 'C'], but it is ['A', 'B', 'C', 'D']", "note": "the planted bug"},
+        {"code": "backup = crates[:]\ncrates.append(\"D\")\n", "expected_feedback": "Now try it with copy()", "note": "slicing works, but this lesson is about copy()"},
+        {"code": "crates.append(\"D\")\nbackup = crates.copy()\n", "expected_feedback": "'backup' should be ['A', 'B', 'C']", "note": "copied too late"}
+      ],
+      "success_text": "The backup is safe!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Complete the train",
+      "instructions": "The belt has ['B', 'D']. Make it ['A', 'B', 'C', 'D', 'E'] using insert() and append(), then print how many crates there are with len().",
+      "setup": "crates = [\"B\", \"D\"]",
+      "starter": "# Target: ['A', 'B', 'C', 'D', 'E']\n",
+      "checks": [
+        {"type": "var_equals", "name": "crates", "value": ["A", "B", "C", "D", "E"]},
+        {"type": "stdout_contains", "text": "5", "message": "Print the number of crates with print(len(crates))."},
+        {"type": "required_methods", "methods": ["insert", "append", "len"]},
+        {"type": "no_reassign", "name": "crates", "message": "Add the crates with insert() and append(). Do not write crates = [...]."}
+      ],
+      "hints": {
+        "clue": "Put \"A\" at position 0 first. After that, \"C\" goes at position 2. \"E\" goes at the end.",
+        "partial": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\n# add E at the end, then print the length\n",
+        "solution": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\ncrates.append(\"E\")\nprint(len(crates))\n"
+      },
+      "solutions": [
+        "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\ncrates.append(\"E\")\nprint(len(crates))\n",
+        "crates.append(\"E\")\ncrates.insert(1, \"C\")\ncrates.insert(0, \"A\")\nprint(len(crates))\n"
+      ],
+      "wrong_attempts": [
+        {"code": "crates.insert(0, \"A\")\ncrates.insert(1, \"C\")\ncrates.append(\"E\")\nprint(len(crates))\n", "expected_feedback": "'crates' should be ['A', 'B', 'C', 'D', 'E']", "note": "positions shift after the first insert"},
+        {"code": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\ncrates.append(\"E\")\n", "expected_feedback": "print(len(crates))", "note": "forgot to print"},
+        {"code": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nprint(len(crates))\n", "expected_feedback": "Do not write crates = [...]", "note": "typed the answer"}
+      ],
+      "success_text": "The train is complete!"
+    }
+  ],
+  "real_python_tip": "In real Python, b = a never copies a list: both names point to the same object, and id(a) == id(b). Use a.copy() (or list(a), or a[:]) when you need a separate list. This is one of the most common bugs in real programs."
+}

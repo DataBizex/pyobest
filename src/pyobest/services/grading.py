@@ -27,10 +27,10 @@ class Grade:
 
     @property
     def full_feedback(self) -> str:
+        if self.explanation is not None:
+            return self.explanation.as_text()
         parts = [self.feedback]
         parts += [m for m in self.extra_messages if m not in self.feedback]
-        if self.explanation is not None:
-            parts.append(self.explanation.as_text())
         return "\n".join(parts)
 
 
