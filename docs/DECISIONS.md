@@ -45,3 +45,8 @@ Short log of choices made during development.
 15. **Rewards.** Predict (first answer right) +10 XP; each challenge +30 XP and +5 coins,
     the same with or without hints. Viewing the full solution only adds a
     "solution viewed" mark.
+16. **Placeholder sounds.** `tools/make_sounds.py` writes short sine-tone `.wav` blips
+    with the standard library (no third-party audio, no license questions). The audio
+    service plays a file only if it exists and never raises.
+17. **mypy scope.** mypy runs on `core` and `engine` (as the brief asks). The UI is
+    covered by pytest-qt tests instead.
