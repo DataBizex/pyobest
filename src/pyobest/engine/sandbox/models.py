@@ -1,0 +1,92 @@
+"""Request and result types passed between the app and the worker process.
+
+Both types convert to and from plain JSON-safe dicts, because the worker sends
+its result back as JSON text (never pickle), so the parent never unpickles data
+produced next to learner code.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Any
+
+DEFAULT_TIME_LIMIT_S = 3.0
+DEFAULT_MAX_OUTPUT = 10_000
+DEFAULT_MEMORY_LIMIT_MB = 256
+DEFAULT_MAX_STEPS = 2_000
+DEFAULT_RECURSION_LIMIT = 200
+
+
+@dataclass
+class RunRequest:
+    code: str
+    setup_code: str = ""
+    inputs: list[str] = field(default_factory=list)
+    watch: list[str] | None = None
+    trace: bool = True
+    time_limit_s: float = DEFAULT_TIME_LIMIT_S
+    max_output: int = DEFAULT_MAX_OUTPUT
+    memory_limit_mb: int = DEFAULT_MEMORY_LIMIT_MB
+    max_steps: int = DEFAULT_MAX_STEPS
+    recursion_limit: int = DEFAULT_RECURSION_LIMIT
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> RunRequest:
+        known = set(cls.__dataclass_fields__)
+        return cls(**{k: v for k, v in data.items() if k in known})
+
+
+@dataclass
+class ErrorInfo:
+    type: str
+    message: str
+    line: int | None = None
+    # "syntax", "safety", "runtime" or "limit"
+    kind: str = "runtime"
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> ErrorInfo | None:
+        return None if data is None else cls(**data)
+
+
+@dataclass
+class RunResult:
+    stdout: str = ""
+    error: ErrorInfo | None = None
+    # name -> encoded safe value (see serialize.py)
+    final_variables: dict[str, Any] = field(default_factory=dict)
+    # name -> Python type name
+    final_types: dict[str, str] = field(default_factory=dict)
+    # name -> run-local object id (obj_1, obj_2, ...)
+    object_ids: dict[str, str] = field(default_factory=dict)
+    # versioned event list (see events.py)
+    events: list[dict[str, Any]] = field(default_factory=list)
+    # one snapshot per traced step: {"step", "line", "bindings", "objects"}
+    snapshots: list[dict[str, Any]] = field(default_factory=list)
+    schema_version: str = "1"
+    timed_out: bool = False
+    memory_exceeded: bool = False
+    output_truncated: bool = False
+    duration_ms: int = 0
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None and not self.timed_out and not self.memory_exceeded
+
+    def to_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        data["error"] = self.error.to_dict() if self.error else None
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> RunResult:
+        data = dict(data)
+        data["error"] = ErrorInfo.from_dict(data.get("error"))
+        known = set(cls.__dataclass_fields__)
+        return cls(**{k: v for k, v in data.items() if k in known})
