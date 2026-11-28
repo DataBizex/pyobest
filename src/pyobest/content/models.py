@@ -155,6 +155,13 @@ class Level(_Strict):
     real_python_tip: str
     vocab: dict[str, str] = Field(default_factory=dict)
     mastery_text: str = ""
+    # How the Memory Vault draws values: plain boxes, one cell per letter for short
+    # strings (Text Lab), or ON/OFF lights for True/False (Logic Gates).
+    scene_style: Literal["plain", "letters", "lights"] = "plain"
+    # A boss level: Glitch's health (one heart per challenge) is shown over the stage.
+    boss: bool = False
+    # The earlier concept this level reviews (docs/curriculum.md, Review column).
+    review: str = ""
 
     def challenge(self, kind_or_id: str) -> Challenge:
         for ch in self.challenges:

@@ -23,6 +23,8 @@ ROW = 70.0
 BOX_X = 300.0
 
 VAULT_EMPTY = "Nothing in the vault yet. Your code will put name tags here."
+CELL_W = 24.0  # one letter cell (scene_style "letters")
+MAX_LETTERS = 16
 
 
 def _short(text: str, limit: int = 24) -> str:
@@ -30,8 +32,11 @@ def _short(text: str, limit: int = 24) -> str:
 
 
 class VaultStage(QGraphicsView):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, style: str = "plain") -> None:
         super().__init__(parent)
+        self.style = style
+        self.letters: dict[str, list[str]] = {}  # object id -> letter cells (for tests)
+        self.lights: dict[str, bool] = {}  # object id -> light state (for tests)
         self.setRenderHint(QPainter.RenderHint.Antialiasing)
         self.setMinimumHeight(220)
         self._scene = QGraphicsScene(self)
@@ -68,6 +73,9 @@ class VaultStage(QGraphicsView):
         self._last = current
         self.tags = dict(bindings)
         self.boxes = {}
+        self.letters = {}
+        self.lights = {}
+        widest = BOX_W
 
         title = self._scene.addSimpleText("Name tags", ui_font(10))
         title.setBrush(QColor(theme.MUTED))
@@ -92,16 +100,27 @@ class VaultStage(QGraphicsView):
             box_rows.setdefault(oid, len(box_rows))
         for oid, row in box_rows.items():
             obj = objects.get(oid, {})
-            text = display(obj.get("value"))
+            raw = obj.get("value")
+            text = display(raw)
             self.boxes[oid] = text
-            rect = QRectF(BOX_X, row * ROW, BOX_W, BOX_H)
+            as_letters = (
+                self.style == "letters" and isinstance(raw, str) and 0 < len(raw) <= MAX_LETTERS
+            )
+            width = max(BOX_W, 20 + len(raw) * CELL_W) if as_letters else BOX_W
+            widest = max(widest, width)
+            rect = QRectF(BOX_X, row * ROW, width, BOX_H)
             self._scene.addRect(rect, QPen(QColor(theme.PURPLE), 2), QBrush(QColor(theme.PANEL)))
-            value = self._scene.addSimpleText(_short(text), code_font(12))
-            value.setBrush(QColor(theme.TEXT))
-            value.setPos(rect.x() + 10, rect.y() + 6)
+            if as_letters:
+                self._draw_letters(rect, str(raw), oid)
+            elif self.style == "lights" and isinstance(raw, bool):
+                self._draw_light(rect, raw, oid)
+            else:
+                value = self._scene.addSimpleText(_short(text), code_font(12))
+                value.setBrush(QColor(theme.TEXT))
+                value.setPos(rect.x() + 10, rect.y() + 6)
             meta = self._scene.addSimpleText(f"{obj.get('type', '?')} • {oid}", ui_font(8))
             meta.setBrush(QColor(theme.MUTED))
-            meta.setPos(rect.x() + 10, rect.y() + 32)
+            meta.setPos(rect.x() + 10, rect.y() + 38 if as_letters else rect.y() + 32)
 
         for row, (name, oid) in enumerate(bindings.items()):
             changed = name in self.changed
@@ -119,8 +138,32 @@ class VaultStage(QGraphicsView):
             self._arrow(start, end, color)
 
         rows = max(len(bindings), len(box_rows), 1)
-        self._scene.setSceneRect(QRectF(-20, -50, BOX_X + BOX_W + 40, rows * ROW + 60))
+        self._scene.setSceneRect(QRectF(-20, -50, BOX_X + widest + 40, rows * ROW + 60))
         self._fit()
+
+    def _draw_letters(self, rect: QRectF, text: str, oid: str) -> None:
+        """One cell per letter with its index above it, like crates on a tiny belt."""
+        self.letters[oid] = list(text)
+        for i, letter in enumerate(text):
+            cell = QRectF(rect.x() + 10 + i * CELL_W, rect.y() + 12, CELL_W - 3, 24)
+            self._scene.addRect(cell, QPen(QColor(theme.CYAN), 1), QBrush(QColor(theme.RAISED)))
+            index = self._scene.addSimpleText(str(i), ui_font(7))
+            index.setBrush(QColor(theme.MUTED))
+            index.setPos(cell.x() + 2, rect.y() + 1)
+            glyph = self._scene.addSimpleText("␣" if letter == " " else letter, code_font(12))
+            glyph.setBrush(QColor(theme.TEXT))
+            glyph.setPos(cell.x() + 5, cell.y() + 2)
+
+    def _draw_light(self, rect: QRectF, on: bool, oid: str) -> None:
+        """A gate light: color plus the words ON/OFF and True/False (never color alone)."""
+        self.lights[oid] = on
+        color = QColor(theme.SUCCESS if on else theme.RAISED)
+        self._scene.addEllipse(
+            QRectF(rect.x() + 10, rect.y() + 8, 20, 20), QPen(QColor(theme.TEXT), 1), QBrush(color)
+        )
+        words = self._scene.addSimpleText(("ON   True" if on else "OFF  False"), code_font(12))
+        words.setBrush(QColor(theme.TEXT))
+        words.setPos(rect.x() + 38, rect.y() + 6)
 
     def _arrow(self, start: QPointF, end: QPointF, color: QColor) -> None:
         pen = QPen(color, 2)

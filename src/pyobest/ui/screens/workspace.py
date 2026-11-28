@@ -49,7 +49,11 @@ class Workspace(QWidget):
     next_clicked = Signal()
 
     def __init__(
-        self, stage_var: str, scene: str = "conveyor_belt", parent: QWidget | None = None
+        self,
+        stage_var: str,
+        scene: str = "conveyor_belt",
+        parent: QWidget | None = None,
+        scene_style: str = "plain",
     ) -> None:
         super().__init__(parent)
         outer = QVBoxLayout(self)
@@ -99,6 +103,13 @@ class Workspace(QWidget):
         rl = QVBoxLayout(right)
         rl.setContentsMargins(14, 12, 14, 12)
         rl.addWidget(label("Stage", "Heading"))
+        self.boss_banner = label("", wrap=False)
+        self.boss_banner.setStyleSheet(
+            f"color: {theme.TEXT}; background: {theme.RAISED}; border: 2px solid {theme.PINK};"
+            " border-radius: 8px; padding: 6px 10px; font-weight: 600;"
+        )
+        self.boss_banner.hide()
+        rl.addWidget(self.boss_banner)
         self.stage = BeltStage()
         self.stage_off = label(
             "ℹ  The animation is off for this run. The Variables tab below shows "
@@ -106,7 +117,7 @@ class Workspace(QWidget):
             "Muted",
         )
         self.stage_off.hide()
-        self.vault = VaultStage()
+        self.vault = VaultStage(style=scene_style)
         self.use_vault = scene == "memory_vault"
         self.reduced_motion = False
         self.motion_off = label(MOTION_OFF, "Muted")
@@ -317,6 +328,17 @@ class Workspace(QWidget):
             self.stage.stop()
             self.tabs.setCurrentIndex(TAB_VARIABLES)
         self._show_stage(True)
+
+    def show_boss(self, left: int, total: int) -> None:
+        """Glitch's health on a boss level: one heart per challenge not passed yet."""
+        if left <= 0:
+            text = "✔  Boss: Glitch is defeated!"
+        else:
+            hearts = " ".join(["♥"] * left + ["♡"] * (total - left))
+            bugs = "bug" if left == 1 else "bugs"
+            text = f"⚔  Boss: Glitch   {hearts}   ({left} {bugs} left to fix)"
+        self.boss_banner.setText(text)
+        self.boss_banner.show()
 
     def set_replay_speed(self, speed: float) -> None:
         index = self.controls.speed.findData(speed)

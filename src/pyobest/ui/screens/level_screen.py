@@ -64,7 +64,7 @@ class LevelScreen(QWidget):
 
         self.lesson = LessonPage(level)
         self.predict = PredictPage(self.session)
-        self.workspace = Workspace(stage_var_for(level), level.scene)
+        self.workspace = Workspace(stage_var_for(level), level.scene, scene_style=level.scene_style)
         self.real_python = RealPythonPage(level)
         self.result_page = ResultPage()
         for page in (self.lesson, self.predict, self.workspace, self.real_python, self.result_page):
@@ -116,6 +116,11 @@ class LevelScreen(QWidget):
         self.session.challenge_index = 0
         self.show_challenge()
 
+    def _refresh_boss(self) -> None:
+        if self.level.boss:
+            left = sum(1 for s in self.session.challenges.values() if not s.passed)
+            self.workspace.show_boss(left, len(self.level.challenges))
+
     def show_challenge(self) -> None:
         self.session.phase = "challenge"
         ch = self.current_challenge
@@ -140,6 +145,7 @@ class LevelScreen(QWidget):
         )
         self._show_setup_state(ch)
         self.stack.setCurrentWidget(self.workspace)
+        self._refresh_boss()
         self._activity("challenge_start", challenge=ch.id)
 
     def show_real_python(self) -> None:
@@ -260,6 +266,7 @@ class LevelScreen(QWidget):
         )
         if first_pass:
             self._activity("challenge_passed", challenge=ch.id)
+            self._refresh_boss()
         if g.passed:
             self.workspace.feedback.show_status("success", g.feedback)
             self.workspace.next_btn.setEnabled(True)
