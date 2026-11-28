@@ -144,7 +144,7 @@ class LevelScreen(QWidget):
 
     def restart(self) -> None:
         self.session = LevelSession(self.level)
-        self.predict.session = self.session
+        self.predict.reset(self.session)
         self.lesson.show_card(0)
         self._refresh_score()
         self.show_lesson()

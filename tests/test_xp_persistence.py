@@ -119,3 +119,15 @@ def test_replaying_a_level_keeps_the_best_xp(qtbot, window, store):
     screen.predict.choose(screen.level.predict.answer)
     assert store.total_xp() == total
     assert store.level_status("L02")["completed"] == 1
+
+
+def test_play_again_lets_predict_be_answered_again(qtbot, window, store):
+    play_level(qtbot, window, "L02", 0)
+    screen = window.open_level("L02")
+    screen.restart()  # same path as the "Play again" button
+    screen.predict.choose(0 if screen.level.predict.answer else 1)  # first a wrong answer
+    screen.restart()
+    assert all(btn.isEnabled() for btn in screen.predict.option_buttons)
+    assert not screen.predict.continue_btn.isEnabled()
+    screen.predict.choose(screen.level.predict.answer)
+    assert screen.session.xp == XP_PREDICT

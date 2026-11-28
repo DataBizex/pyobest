@@ -128,6 +128,14 @@ class PredictPage(QWidget):
         row.addWidget(self.continue_btn)
         outer.addLayout(row)
 
+    def reset(self, session: LevelSession) -> None:
+        """Start over with a new session (Play again): the question can be answered again."""
+        self.session = session
+        for btn in self.option_buttons:
+            btn.setEnabled(True)
+        self.feedback.clear_status()
+        self.continue_btn.setEnabled(False)
+
     def choose(self, index: int) -> None:
         predict = self.session.level.predict
         correct = self.session.answer_predict(index)
