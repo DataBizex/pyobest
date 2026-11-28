@@ -1,0 +1,138 @@
+{
+  "id": "L01",
+  "number": 1,
+  "title": "Hello, Pixel",
+  "objective": "Show text with print(), write strings in quotes, use # comments, and read the output line by line.",
+  "concepts": ["print", "strings", "comments", "output"],
+  "scene": "memory_vault",
+  "mastery_text": "Mastery: print text and read the output",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "Welcome to the control room, Pixel. The big screen shows everything a program prints."},
+      {"speaker": "Glitch", "text": "Screens? I love breaking screens. And quotes. Especially quotes."},
+      {"speaker": "Pixel", "text": "Then let's switch the screen on and see what it says."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "The control room is online. You can print text and numbers, and you know Python skips # comments."},
+      {"speaker": "Glitch", "text": "You found my missing quote? Next time I will hide something bigger."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "print() shows things on the screen",
+      "text": "print(...) shows a value in the Output tab. Each print() starts a new line. Python runs the lines from top to bottom.",
+      "code": "print(\"Hello, Pixel!\")\nprint(\"Screen on\")"
+    },
+    {
+      "title": "Text is a string, in quotes",
+      "text": "Text in Python is called a string. Put it in double quotes \"like this\" or single quotes 'like this'. The quotes are not printed. Without quotes, Python thinks the word is a name it should know.",
+      "code": "print(\"Pixel\")    # Pixel\nprint('Byte')     # Byte"
+    },
+    {
+      "title": "Numbers need no quotes",
+      "text": "Numbers are written without quotes. print() can show several values at once: put commas between them, and Python puts one space between each value.",
+      "code": "print(42)                # 42\nprint(\"Energy:\", 3)     # Energy: 3"
+    },
+    {
+      "title": "# starts a comment",
+      "text": "Everything after # on a line is a comment. Python skips it. Comments are notes for people who read the code. A whole line that starts with # never runs.",
+      "code": "# Start the robot\nprint(\"Robot on\")   # this part is a note too\n# print(\"Robot off\")"
+    },
+    {
+      "title": "Read the output",
+      "text": "After a run, open the Output tab. The first print() is the first line, the second print() is the second line, and so on. Comments print nothing.",
+      "code": "print(\"one\")\n# print(\"two\")\nprint(\"three\")\n# Output:\n# one\n# three"
+    }
+  ],
+  "predict": {
+    "code": "# print(\"Glitch was here\")\nprint(\"Power on\")\nprint(\"Lights\", \"on\")",
+    "question": "What is the last line this program prints?",
+    "options": ["Glitch was here", "Lights on", "Lightson", "Power on"],
+    "answer": 1,
+    "explanation": "The first line is a comment, so it never runs. print(\"Lights\", \"on\") shows both strings with one space between them, on the last line."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Switch on the screen",
+      "instructions": "Fill the blanks so the first line shows Hello, Pixel! and the second line shows Energy: 3.",
+      "starter": "print(___)\nprint(\"Energy:\", ___)\n",
+      "checks": [
+        {"type": "stdout_contains", "text": "Hello, Pixel!", "message": "The first line should show Hello, Pixel! exactly, with the comma and the !."},
+        {"type": "stdout_contains", "text": "Energy: 3\n", "message": "The second line should show Energy: 3."},
+        {"type": "required_methods", "methods": ["print"]},
+        {"type": "max_lines", "count": 2}
+      ],
+      "hints": {
+        "clue": "Text needs quotes around it: \"Hello, Pixel!\". The number 3 needs no quotes.",
+        "partial": "print(\"Hello, Pixel!\")\nprint(\"Energy:\", ___)\n",
+        "solution": "print(\"Hello, Pixel!\")\nprint(\"Energy:\", 3)\n"
+      },
+      "solutions": [
+        "print(\"Hello, Pixel!\")\nprint(\"Energy:\", 3)\n",
+        "print('Hello, Pixel!')\nprint(\"Energy:\", 3)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "print(___)\nprint(\"Energy:\", ___)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "print(Hello, Pixel!)\nprint(\"Energy:\", 3)\n", "expected_feedback": "typing mistake", "note": "text without quotes"},
+        {"code": "print(\"Hello Pixel\")\nprint(\"Energy:\", 3)\n", "expected_feedback": "Hello, Pixel! exactly", "note": "comma and ! missing"},
+        {"code": "print(\"Hello, Pixel!\")\nprint(\"Energy:\", 30)\n", "expected_feedback": "Energy: 3", "note": "30 is not 3; the check matches the whole line ending"}
+      ],
+      "success_text": "The screen is on!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's broken start-up",
+      "instructions": "Glitch broke the start-up program. One string lost its closing quote, and an important line is hidden behind a #. Fix it so the screen shows Pixel online and then All systems go.",
+      "starter": "print(\"Pixel online)\n# print(\"All systems go\")\n",
+      "checks": [
+        {"type": "stdout_contains", "text": "Pixel online", "message": "The screen should show Pixel online."},
+        {"type": "stdout_contains", "text": "All systems go", "message": "All systems go is still missing. A line that starts with # is a comment and never runs."},
+        {"type": "required_methods", "methods": ["print"]}
+      ],
+      "hints": {
+        "clue": "Every string needs a quote at the start and at the end. And Python skips any line that starts with #.",
+        "partial": "print(\"Pixel online\")\n# print(\"All systems go\")   <- remove the #\n",
+        "solution": "print(\"Pixel online\")\nprint(\"All systems go\")\n"
+      },
+      "solutions": [
+        "print(\"Pixel online\")\nprint(\"All systems go\")\n",
+        "# Start-up program\nprint(\"Pixel online\")\nprint(\"All systems go\")\n"
+      ],
+      "wrong_attempts": [
+        {"code": "print(\"Pixel online)\n# print(\"All systems go\")\n", "expected_feedback": "typing mistake", "note": "the planted bug"},
+        {"code": "print(\"Pixel online\")\n# print(\"All systems go\")\n", "expected_feedback": "A line that starts with # is a comment", "note": "fixed the quote, left the comment"}
+      ],
+      "success_text": "All systems go!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Your first program",
+      "instructions": "Write a program that shows Pixel is ready on the first line and Score: 100 on the second line. Use the number 100 without quotes. Start with a # comment that says what the program does.",
+      "starter": "# Write your comment and your two print() lines here\n",
+      "checks": [
+        {"type": "stdout_contains", "text": "Pixel is ready", "message": "The first line should show Pixel is ready."},
+        {"type": "stdout_contains", "text": "Score: 100\n", "message": "The second line should show Score: 100. Try print(\"Score:\", 100)."},
+        {"type": "required_methods", "methods": ["print"]}
+      ],
+      "hints": {
+        "clue": "Use two print() lines. Text goes in quotes; put a comma between \"Score:\" and 100.",
+        "partial": "# Show that Pixel is ready\nprint(\"Pixel is ready\")\n# now print the score\n",
+        "solution": "# Show that Pixel is ready\nprint(\"Pixel is ready\")\nprint(\"Score:\", 100)\n"
+      },
+      "solutions": [
+        "# Show that Pixel is ready\nprint(\"Pixel is ready\")\nprint(\"Score:\", 100)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "print(Pixel is ready)\nprint(\"Score:\", 100)\n", "expected_feedback": "does not know the name 'Pixel'", "note": "no quotes: Python reads Pixel as a name"},
+        {"code": "# Show that Pixel is ready\nprint(\"Pixel is ready\")\n", "expected_feedback": "Score: 100", "note": "only one line"},
+        {"code": "# print(\"Pixel is ready\")\n# print(\"Score:\", 100)\n", "expected_feedback": "Pixel is ready", "note": "everything is a comment, nothing prints"}
+      ],
+      "success_text": "Your first program works!"
+    }
+  ],
+  "real_python_tip": "In real Python, print() is how almost every program starts: python hello.py runs the file from top to bottom and shows what it prints in the terminal. Comments with # are how real programmers leave notes for each other."
+}

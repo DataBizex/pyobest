@@ -72,7 +72,12 @@ class VaultStage(QGraphicsView):
         title2.setPos(BOX_X, -34)
 
         if not bindings:
-            empty = self._scene.addSimpleText("The vault is empty. Run some code!", ui_font(11))
+            text = (
+                "The vault is empty. Run some code!"
+                if snapshot is None
+                else "No name tags yet. Printed text is in the Output tab."
+            )
+            empty = self._scene.addSimpleText(text, ui_font(11))
             empty.setBrush(QColor(theme.MUTED))
             empty.setPos(0, 10)
 
