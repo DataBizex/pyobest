@@ -45,3 +45,23 @@ one gap), full solution (marks the challenge "solution viewed").
 | 7 | Counting from 1; `crates[len(crates)]` | IndexError |
 | 8 | `backup = crates` is not a copy | – |
 | 9 | `crates = crates.sort()`; `remove()` of a value that is not there | ValueError |
+
+## Concept inventory (what Levels 1 to 9 actually teach)
+
+Checked by `tests/test_levels.py`: no level shows or requires anything from a later
+level, every level meets at most one new error type, and the order below holds.
+
+| # | New concept | Functions and methods | Syntax | Feedback the learner meets | Checked with |
+|---|-------------|----------------------|--------|----------------------------|--------------|
+| 1 | Showing output | `print()` (several values, comma = one space) | string literals (`"` or `'`), numbers, `#` comments | SyntaxError (missing quote, text without quotes) | output |
+| 2 | Variables as name tags | `type()` | `name = value`, reassignment, two names on one value | NameError (text without quotes) | values |
+| 3 | Number math | `round(x)`, `round(x, 2)` | `+ - * /`, `//`, `%`, parentheses and operator order; int vs float | – | values |
+| 4 | Strings give back new strings | `upper()`, `lower()`, `strip()`, `replace()`, `str()`, `len()` | `+` to join text | TypeError (`"text" + 3`) | values, output |
+| 5 | Decisions | – | `True`/`False`, `== != < > <= >=`, `if` / `elif` / `else`, indented blocks | IndentationError | values, `required_syntax` |
+| 6 | Repeating | `range(stop)`, `range(start, stop)` | `for name in range(...):`, a running total | – | values, `required_syntax` |
+| 7 | Lists and positions | `len()` of a list | `[a, b, c]`, `items[0]`, `items[-1]` | IndexError | values |
+| 8 | Growing lists, shared lists | `append()`, `insert()`, `copy()` | `b = a` gives two names to one list | – | values, object IDs |
+| 9 | Removing and reordering | `pop()`, `remove()`, `clear()`, `reverse()`, `sort()` | in-place methods return `None` | ValueError (`remove` of a missing value) | values, `no_reassign` |
+
+Not taught in Levels 1 to 9 (allowed only in accepted alternative solutions): f-strings,
+`+=`, tuple unpacking (`a, b = b, a`), `while`, functions (`def`), slices, `import`.

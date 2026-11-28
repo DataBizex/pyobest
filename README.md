@@ -8,8 +8,10 @@ truth; the animation only explains it.
 
 Playable now, in order: Level 1 "Hello, Pixel" (print, strings, comments), Level 2
 "Memory Vault" (variables as name tags), Level 3 "Number Forge" (int and float math),
-Level 7 "Stack the Belt" (list indexes), Level 8 "Cargo Train" (adding to lists, shared
-lists) and Level 9 "Crate Smasher" (removing and reordering).
+Level 4 "Text Tools" (string methods), Level 5 "Decision Gate" (comparisons and if),
+Level 6 "Loop Line" (for and range), Level 7 "Stack the Belt" (list indexes), Level 8
+"Cargo Train" (adding to lists, shared lists) and Level 9 "Crate Smasher" (removing and
+reordering). Each level tracks mastery: Not yet, Developing, Demonstrated, Retained.
 
 Also included: a short first-launch welcome, a Settings screen (sound, reduced motion,
 replay speed, text size, reset progress), keyboard shortcuts (F1 lists them), an opt-in

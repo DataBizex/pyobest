@@ -19,13 +19,16 @@ service keeps a reserved, hidden narration channel for later).
 Learn cards → Predict (multiple choice) → Observe replay → Fill → Fix → Write →
 "In Real Python" view → result screen.
 
-Help is never punished. Hints come in three steps (clue, partial, full solution).
-Viewing the full solution still completes the level but marks it "solution viewed".
+Help is never punished. Hints come in four steps (clue, where to look, partial code,
+full solution). Viewing the full solution still completes the level but marks it
+"solution viewed"; it never lowers mastery or removes a completion.
 
 ## First-release scope
-Levels 1, 2, 3, 7, 8, 9 (see `curriculum.md`). All six are playable end to end:
-1 "Hello, Pixel", 2 "Memory Vault", 3 "Number Forge", 7 "Stack the Belt",
-8 "Cargo Train" and 9 "Crate Smasher". The result screen links to the next level.
+Levels 1 to 9 (see `curriculum.md`). All nine are playable end to end:
+1 "Hello, Pixel", 2 "Memory Vault", 3 "Number Forge", 4 "Text Tools",
+5 "Decision Gate", 6 "Loop Line", 7 "Stack the Belt", 8 "Cargo Train" and
+9 "Crate Smasher". The result screen links to the next level. Each level shows a
+mastery state: Not yet, Developing, Demonstrated or Retained.
 
 ## Acceptance criteria
 1. `python -m pyobest` opens a window titled "Pyobest" in the theme colors.
