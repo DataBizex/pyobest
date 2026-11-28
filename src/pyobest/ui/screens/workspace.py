@@ -35,6 +35,13 @@ from pyobest.ui.widgets.common import (
 
 TAB_OUTPUT, TAB_ERRORS, TAB_VARIABLES, TAB_EXPLANATION = range(4)
 
+# The Zone 4 scenes are the call-stack scene with a lab title (see ui/stage/frames.py).
+LAB_TITLES = {
+    "console": "Lab console: exception path",
+    "lab_shelves": "Lab shelves: files and frames",
+    "lab_toolbox": "Lab toolbox: imported tools",
+}
+
 RUN_HINT = "▶ Press Run to see what your code does."
 START_HINT = "These are the starting values for this challenge. " + RUN_HINT
 LOADING_START = "Loading the starting values…"
@@ -124,7 +131,7 @@ class Workspace(QWidget):
         self.use_vault = scene == "memory_vault"
         self.grid = GridStage()
         self.lockers = LockerStage()
-        self.frames = CallStackStage("Lab console: exception path" if scene == "console" else "")
+        self.frames = CallStackStage(LAB_TITLES.get(scene, ""))
         # The scene drawn from snapshots, or None for the animated conveyor belt.
         self.scene_view: VaultStage | GridStage | LockerStage | CallStackStage | None = {
             "memory_vault": self.vault,
@@ -132,6 +139,8 @@ class Workspace(QWidget):
             "locker_wall": self.lockers,
             "machine_forge": self.frames,
             "console": self.frames,
+            "lab_shelves": self.frames,
+            "lab_toolbox": self.frames,
         }.get(scene)
         self.reduced_motion = False
         self.motion_off = label(MOTION_OFF, "Muted")

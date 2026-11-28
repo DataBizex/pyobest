@@ -159,3 +159,41 @@ def test_drawing_failure_falls_back_to_the_variables_panel(qtbot, monkeypatch):
     assert ws.frames.disabled
     assert not ws.frames.isVisible()
     assert ws.stage_off.isVisible()
+
+
+# ----- Zone 4: Lab shelves, Lab toolbox, errors outside functions ---------------------------
+def loaded_lab(qtbot, code: str, scene: str, files=None, ok: bool = True) -> Workspace:
+    ws = Workspace("", scene)
+    qtbot.addWidget(ws)
+    ws.show()
+    result = run_code(RunRequest(code=code, files=files or {}))
+    assert result.ok == ok, result.error
+    ws.show_result(result)
+    ws.replay.pause()
+    return ws
+
+
+def test_lab_shelves_show_files_and_mark_the_one_written(qtbot):
+    code = "with open('log.txt', 'w') as f:\n    f.write('S1 ok\\n')\nn = 1\n"
+    ws = loaded_lab(qtbot, code, "lab_shelves", {"results.csv": "a,b\n1,2\n"})
+    assert ws.frames.TITLE.startswith("Lab shelves")
+    step_until(ws, lambda s: s.shelves.get("log.txt") == ["S1 ok"])
+    assert "log.txt" in ws.frames.changed_files
+    assert ws.frames.shelves["results.csv"] == ["a,b", "1,2"]
+    assert ws.frames.shelves["log.txt"] == ["S1 ok"]
+    assert "results.csv" not in ws.frames.changed_files
+
+
+def test_lab_toolbox_lists_imported_tools(qtbot):
+    ws = loaded_lab(
+        qtbot, "import math\nfrom statistics import mean\nx = mean([2, 4])\n", "lab_toolbox"
+    )
+    ws.replay.jump_to_end()
+    assert ws.frames.TITLE.startswith("Lab toolbox")
+    assert ws.frames.tools == ["math", "mean (statistics)"]
+
+
+def test_error_in_the_main_program_marks_the_main_card(qtbot):
+    ws = loaded_lab(qtbot, "x = 1\nf = open('missing.txt')\n", "console", ok=False)
+    ws.replay.jump_to_end()
+    assert ws.frames.error_frame == MAIN

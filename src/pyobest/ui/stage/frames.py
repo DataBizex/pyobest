@@ -9,6 +9,11 @@ list passed into a function is visibly the same list in both frames. On a step w
 caller; on a step with an ``exception`` event the innermost frame is marked and the
 exception path (who called whom) is written out. Deep recursion shows the first and the
 newest frames with a line counting the ones in between (the tracer keeps at most 8).
+
+The same scene is the Lab console, the Lab shelves and the Lab toolbox of Zone 4: the
+virtual lab files of the snapshot (``files``) are drawn as shelves under the frames, a
+file written in this step marked "◆", and imported modules and library functions
+(``tools``) are listed on one toolbox line under the main program.
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ META_X = 250.0  # where the object id and sharing note start in a card row
 INDENT = 22.0
 MAX_INDENT_LEVELS = 6
 RETURN_MS = 450
+SHELF_LINES = 4
 MAIN = "Main program"
 
 
@@ -70,6 +76,9 @@ class CallStackStage(SnapshotScene):
         self.error_frame: str | None = None
         self.path: list[str] = []
         self.hidden = 0
+        self.tools: list[str] = []
+        self.shelves: dict[str, list[str]] = {}  # file name -> the lines drawn
+        self.changed_files: set[str] = set()
 
     def draw(
         self, prev: dict[str, Any] | None, snapshot: dict[str, Any], events: list[dict[str, Any]]
@@ -88,16 +97,30 @@ class CallStackStage(SnapshotScene):
         error = next((e for e in events if e.get("kind") == "exception"), None)
 
         main_rows = {name: oid for name, oid in bindings.items() if not name.startswith("_")}
-        main_box = self._card(
-            MAIN,
-            "global names",
+        main_status, main_color = "global names", theme.PURPLE
+        if error is not None and not frames:
+            main_status = f"✖ {error.get('type')} here, line {snapshot.get('line')}"
+            main_color = theme.ERROR
+            self.error_frame = MAIN
+        main_box = self._draw_main(
+            main_status,
             main_rows,
             snapshot,
             places,
-            0,
             {n for n, oid in main_rows.items() if n in changed_globals or oid in mutated},
-            theme.PURPLE,
+            main_color,
+            events,
         )
+        self.tools = [str(t) for t in snapshot.get("tools", [])]
+        if self.tools:
+            self._text(
+                short("Toolbox: " + ", ".join(self.tools), 70),
+                14,
+                self.y - 6,
+                code_font(10),
+                theme.ORANGE,
+            )
+            self.y += 20
         boxes = {"main": main_box}
         for i, frame in enumerate(frames):
             if self.hidden and i == 2:
@@ -151,6 +174,52 @@ class CallStackStage(SnapshotScene):
             self.y += 24
         if returns:
             self._return_token(returns[-1], frames, boxes)
+        files = dict(snapshot.get("files", {}))
+        if files:
+            written = {str(e["name"]) for e in events if e.get("kind") == "file"}
+            self._shelves(files, written)
+
+    def _draw_main(
+        self,
+        status: str,
+        rows: dict[str, str],
+        snapshot: dict[str, Any],
+        places: dict[str, list[str]],
+        marked: set[str],
+        color: str,
+        events: list[dict[str, Any]],
+    ) -> QRectF:
+        """The main program's card (the object scene draws instances here instead)."""
+        return self._card(MAIN, status, rows, snapshot, places, 0, marked, color)
+
+    def _shelves(self, files: dict[str, str], written: set[str]) -> None:
+        self._text("Lab shelves (virtual files)", 0, self.y, ui_font(10), theme.MUTED)
+        self.y += 22
+        for name, text in sorted(files.items()):
+            lines = text.splitlines()
+            shown = [short(line, 52) for line in lines[:SHELF_LINES]]
+            if len(lines) > SHELF_LINES:
+                shown.append(f"… {len(lines) - SHELF_LINES} more lines (see the Output tab)")
+            if not lines:
+                shown = ["(empty file)"]
+            changed = name in written
+            if changed:
+                self.changed_files.add(name)
+            self.shelves[name] = shown
+            height = 30 + len(shown) * 18 + 8
+            color = theme.LIME if changed else theme.CYAN
+            box = self.scene_.addRect(
+                QRectF(0, self.y, CARD_W, height),
+                QPen(QColor(color), 3 if changed else 1),
+                QBrush(QColor(theme.RAISED)),
+            )
+            box.setZValue(-1)
+            mark = "◆ " if changed else ""
+            self._text(f"{mark}📄 {name}", 10, self.y + 6, code_font(11), color)
+            for i, line in enumerate(shown):
+                self._text(line, 16, self.y + 30 + i * 18, code_font(10), theme.TEXT)
+            self.y += height + 10
+            self.width_used = max(self.width_used, CARD_W)
 
     # ----- helpers ---------------------------------------------------------------------------
     def _places(
