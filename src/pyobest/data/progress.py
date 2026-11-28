@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS level_progress (
     best_xp INTEGER NOT NULL DEFAULT 0,
     completed_at TEXT
 );
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS attempts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     level_id TEXT NOT NULL,
@@ -142,6 +146,34 @@ class ProgressStore:
         row = self._conn.execute("SELECT COALESCE(SUM(best_xp), 0) AS n FROM level_progress")
         return int(row.fetchone()["n"])
 
+    # ----- settings and app state -----------------------------------------------------
+    def get_setting(self, key: str, default: Any = None) -> Any:
+        row = self._conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        if row is None:
+            return default
+        try:
+            return json.loads(row["value"])
+        except ValueError:
+            return default
+
+    def set_setting(self, key: str, value: Any) -> None:
+        self._conn.execute(
+            "INSERT INTO settings (key, value) VALUES (?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (key, json.dumps(value)),
+        )
+        self._conn.commit()
+
+    def all_settings(self) -> dict[str, Any]:
+        rows = self._conn.execute("SELECT key, value FROM settings ORDER BY key").fetchall()
+        return {r["key"]: json.loads(r["value"]) for r in rows}
+
+    def reset_progress(self) -> None:
+        """Forget level progress and runs. Keeps the nickname and the settings."""
+        for table in ("attempts", "level_progress"):
+            self._conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed names
+        self._conn.commit()
+
     # ----- export / delete ---------------------------------------------------------------
     def export_data(self) -> dict[str, Any]:
         attempts = self._conn.execute("SELECT * FROM attempts ORDER BY id").fetchall()
@@ -151,6 +183,7 @@ class ProgressStore:
             "nickname": self.get_nickname(),
             "levels": self.all_levels(),
             "attempts": [dict(r) for r in attempts],
+            "settings": self.all_settings(),
         }
 
     def export_json(self, target: Path) -> Path:
@@ -158,6 +191,6 @@ class ProgressStore:
         return target
 
     def delete_all(self) -> None:
-        for table in ("attempts", "level_progress", "profile"):
+        for table in ("attempts", "level_progress", "profile", "settings"):
             self._conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed names
         self._conn.commit()
