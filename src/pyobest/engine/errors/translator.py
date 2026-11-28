@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from pyobest.engine.sandbox.models import ErrorInfo
-from pyobest.engine.sandbox.restricted import SAFE_BUILTIN_NAMES
+from pyobest.engine.sandbox.restricted import NO_INPUT_MESSAGE, SAFE_BUILTIN_NAMES
 from pyobest.engine.sandbox.serialize import decode, display
 
 POSSIBLE_CAUSE = "Possible cause"
@@ -330,6 +330,70 @@ def _recursion(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, st
     )
 
 
+# ----- limits, input and the worker ---------------------------------------------------
+def _timeout(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    return Explanation(
+        "Your code took too long, so Pyobest stopped it.",
+        error.message or "It was still running after the time limit.",
+        "",
+        possible_cause="A loop that never ends. Check that the loop's condition can "
+        "become False, or that the loop reaches a break.",
+    )
+
+
+def _output(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    return Explanation(
+        "Your code printed too much, so Pyobest stopped it.",
+        (error.message or "It printed more than the output limit.")
+        + " The Output tab shows the first part.",
+        "",
+        possible_cause="A print() inside a loop that never ends.",
+    )
+
+
+def _memory(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    detail = error.message if error.type == "MemoryLimit" and error.message else ""
+    return Explanation(
+        "Your code used too much memory, so Pyobest stopped it.",
+        detail or "Python could not get enough memory for a value your code made.",
+        "",
+        possible_cause="A list or a text that keeps growing in a loop, or a very large "
+        "size such as [0] * 1000000000.",
+    )
+
+
+def _crash(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    return Explanation(
+        "The code runner stopped unexpectedly.",
+        "Your code is still in the editor. Press Run to try again. If it keeps happening, "
+        "your code may use too much memory.",
+        "",
+    )
+
+
+def _eof(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    if NO_INPUT_MESSAGE in (error.message or ""):
+        return Explanation(
+            "This challenge does not use input().",
+            "Nobody can type an answer while your code runs here. Put the value straight "
+            'into your code instead, for example name = "Pixel".',
+            "",
+        )
+    return Explanation(
+        "Your code asked for more input than this challenge gives.",
+        "Count your input() calls: this challenge only provides a fixed number of answers.",
+        "",
+    )
+
+
+def _safety(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    return Explanation(
+        "Pyobest does not allow this in exercises.",
+        error.message or "This part of Python is turned off in learning exercises.",
+        "",
+    )
+
+
 _HANDLERS = {
     "SyntaxError": _syntax,
     "IndentationError": _syntax,
@@ -342,4 +406,12 @@ _HANDLERS = {
     "AttributeError": _attribute,
     "ZeroDivisionError": _zero,
     "RecursionError": _recursion,
+    "Timeout": _timeout,
+    "OutputLimit": _output,
+    "MemoryLimit": _memory,
+    "MemoryError": _memory,
+    "WorkerCrash": _crash,
+    "WorkerError": _crash,
+    "EOFError": _eof,
+    "SafetyError": _safety,
 }

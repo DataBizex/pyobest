@@ -135,7 +135,7 @@ def run_code(request: RunRequest) -> RunResult:
     job: _JobObject | None = None
     pid = process.pid or 0
     try:
-        if not parent_conn.poll(STARTUP_TIMEOUT_S):
+        if not _poll(parent_conn, STARTUP_TIMEOUT_S):
             return _failure("WorkerError", "The code runner did not start.", start)
         parent_conn.recv_bytes()  # "ready"
         job = _JobObject(
@@ -147,7 +147,10 @@ def run_code(request: RunRequest) -> RunResult:
         run_start = time.perf_counter()
         ps_proc = psutil.Process(pid)
         while True:
-            if parent_conn.poll(POLL_INTERVAL_S):
+            ready = _poll(parent_conn, POLL_INTERVAL_S)
+            if ready is None:
+                return _crashed(request, start)
+            if ready:
                 try:
                     raw = parent_conn.recv_bytes()
                 except (EOFError, OSError):
@@ -182,7 +185,7 @@ def run_code(request: RunRequest) -> RunResult:
                     memory_exceeded=True,
                     duration_ms=int(elapsed * 1000),
                 )
-            if not process.is_alive() and not parent_conn.poll(0):
+            if not process.is_alive() and not _poll(parent_conn, 0):
                 return _crashed(request, start)
     finally:
         if process.is_alive():
@@ -193,6 +196,14 @@ def run_code(request: RunRequest) -> RunResult:
         process.join(timeout=2)
 
 
+def _poll(conn: Any, timeout: float) -> bool | None:
+    """Like ``conn.poll`` but returns None instead of raising when the worker is gone."""
+    try:
+        return bool(conn.poll(timeout))
+    except (EOFError, OSError):
+        return None
+
+
 def _stop(job: _JobObject | None, pid: int) -> None:
     if job is not None:
         job.terminate()
@@ -200,14 +211,18 @@ def _stop(job: _JobObject | None, pid: int) -> None:
 
 
 def _crashed(request: RunRequest, start: float) -> RunResult:
+    """The worker ended without a result (killed, crashed, or stopped by a Job Object limit).
+
+    The reason is not known for sure, so the message does not guess; the learner can
+    simply run again, because every run starts a fresh worker.
+    """
     return RunResult(
         error=ErrorInfo(
-            "MemoryLimit",
-            "Your code stopped unexpectedly. It may have used too much memory or CPU time.",
+            "WorkerCrash",
+            "The code runner stopped before it could finish. Press Run to try again.",
             None,
             "limit",
         ),
-        memory_exceeded=True,
         duration_ms=int((time.perf_counter() - start) * 1000),
     )
 
