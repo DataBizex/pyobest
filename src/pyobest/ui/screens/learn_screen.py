@@ -21,6 +21,12 @@ PLANNED = {
     7: "Stack the Belt",
     8: "Cargo Train",
     9: "Crate Smasher",
+    10: "BOSS: Loop Overlord",
+    11: "Stack Master",
+    12: "Sealed Boxes",
+    13: "Locker Room",
+    14: "Locker Scan",
+    15: "BOSS: Memory Beast",
 }
 
 

@@ -1,0 +1,151 @@
+{
+  "id": "L10",
+  "number": 10,
+  "title": "BOSS: Loop Overlord",
+  "objective": "Repeat actions with for and range(), repeat while a test is True with while, stop early with break, skip a round with continue, and use counter and total patterns.",
+  "concepts": ["for", "range", "while", "break", "continue", "counter and total"],
+  "scene": "conveyor_belt",
+  "stage_var": "readings",
+  "boss": true,
+  "review": "List methods",
+  "mastery_text": "Mastery: repeat actions automatically",
+  "vocab": {"item": "reading", "items": "readings", "container": "belt"},
+  "story": {
+    "intro": [
+      {"speaker": "Glitch", "text": "I am the Loop Overlord! Thirty sensor readings, one broken sensor, and a loop that never ends. Good luck."},
+      {"speaker": "Byte", "text": "A loop does the same job once for every reading, Pixel. You only need to say when to stop."},
+      {"speaker": "Pixel", "text": "Then I will write the loop, and the stop."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Glitch is defeated. You can repeat with for and while, stop with break, and count and total as you go."},
+      {"speaker": "Glitch", "text": "The docks are next. Containers everywhere. You will never sort them."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "for goes through a list",
+      "text": "for c in crates: runs the indented block once for each item. The loop name c points to the next item every round.",
+      "code": "crates = [\"box\", \"bomb\", \"box\"]\nfor c in crates:\n    print(c)\n# box, bomb, box (one per line)"
+    },
+    {
+      "title": "range() counts for you",
+      "text": "range(3) gives 0, 1 and 2. range(1, 4) gives 1, 2 and 3: the stop number is never included.",
+      "code": "for n in range(1, 4):\n    print(n)   # 1, 2, 3"
+    },
+    {
+      "title": "Counters and totals",
+      "text": "Start a counter or a total at 0 before the loop. Inside the loop, add to it. If the start line were inside the loop, it would start again every round.",
+      "code": "count = 0\ntotal = 0\nfor r in [40, 80, 75]:\n    count = count + 1\n    total = total + r\nprint(count, total)   # 3 195"
+    },
+    {
+      "title": "while repeats while a test is True",
+      "text": "while checks its test before every round. Something inside the loop must change, so the test can become False. If it never does, Pyobest stops the code after 3 seconds.",
+      "code": "fuel = 3\nwhile fuel > 0:\n    fuel = fuel - 1\nprint(fuel)   # 0"
+    },
+    {
+      "title": "break and continue",
+      "text": "break stops the loop at once. continue skips the rest of this round and goes on with the next item.",
+      "code": "for r in [10, -1, 30]:\n    if r < 0:\n        break        # stop at the broken reading\n    print(r)         # only 10"
+    },
+    {
+      "title": "Review: list methods",
+      "text": "append() adds an item to the end of a list, so it is a handy way to collect items inside a loop.",
+      "code": "high = []\nfor r in [40, 80, 75]:\n    if r > 50:\n        high.append(r)\nprint(high)   # [80, 75]"
+    }
+  ],
+  "predict": {
+    "code": "count = 0\nfor r in [40, 80, 75, 10]:\n    if r > 50:\n        count = count + 1\nprint(count)",
+    "question": "What does this program print?",
+    "options": ["2", "4", "155", "1"],
+    "answer": 0,
+    "explanation": "The loop looks at all four readings, but count only grows for the ones above 50: 80 and 75. So count ends at 2."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Count the strong readings",
+      "instructions": "Fill the blank so the loop goes through the readings on the belt. count then ends as the number of readings above 50.",
+      "setup": "readings = [52, 75, 49, 81]",
+      "starter": "count = 0\nfor c in ___:\n    if c > 50:\n        count = count + 1\n",
+      "checks": [
+        {"type": "var_equals", "name": "count", "value": 3},
+        {"type": "required_syntax", "syntax": ["for"]}
+      ],
+      "hints": {
+        "clue": "A for loop needs the list it should go through.",
+        "pointer": "Line 2: write the name of the list on the belt after in, without quotes.",
+        "partial": "count = 0\nfor c in r___:\n    if c > 50:\n        count = count + 1\n",
+        "solution": "count = 0\nfor c in readings:\n    if c > 50:\n        count = count + 1\n"
+      },
+      "solutions": ["count = 0\nfor c in readings:\n    if c > 50:\n        count = count + 1\n"],
+      "wrong_attempts": [
+        {"code": "count = 0\nfor c in ___:\n    if c > 50:\n        count = count + 1\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "count = 0\nfor c in \"readings\":\n    if c > 50:\n        count = count + 1\n", "expected_feedback": "'>' not supported between instances of 'str' and 'int'", "note": "quotes make it the word readings, so c is each letter"},
+        {"code": "count = 0\nfor c in count:\n    if c > 50:\n        count = count + 1\n", "expected_feedback": "'int' object is not iterable", "note": "a number is not a list"}
+      ],
+      "success_text": "Three strong readings!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's endless loop",
+      "instructions": "Each step burns 2 fuel. steps should count the steps until the fuel is used up, which is 5. Glitch's loop never ends, so Pyobest has to stop it. Fix it.",
+      "starter": "fuel = 10\nsteps = 0\nwhile fuel > 0:\n    steps = steps + 1\n",
+      "checks": [
+        {"type": "var_equals", "name": "steps", "value": 5},
+        {"type": "var_equals", "name": "fuel", "value": 0},
+        {"type": "required_syntax", "syntax": ["while"]}
+      ],
+      "hints": {
+        "clue": "Look at the test fuel > 0. Does anything inside the loop change fuel?",
+        "pointer": "Line 4 counts the step, but fuel stays 10 forever. Inside the loop, also burn 2 fuel.",
+        "partial": "fuel = 10\nsteps = 0\nwhile fuel > 0:\n    steps = steps + 1\n    fuel = ___\n",
+        "solution": "fuel = 10\nsteps = 0\nwhile fuel > 0:\n    steps = steps + 1\n    fuel = fuel - 2\n"
+      },
+      "solutions": [
+        "fuel = 10\nsteps = 0\nwhile fuel > 0:\n    steps = steps + 1\n    fuel = fuel - 2\n",
+        "fuel = 10\nsteps = 0\nwhile fuel > 0:\n    fuel = fuel - 2\n    steps = steps + 1\n"
+      ],
+      "wrong_attempts": [
+        {"code": "fuel = 10\nsteps = 0\nwhile fuel > 0:\n    steps = steps + 1\n", "expected_feedback": "Your code took too long, so Pyobest stopped it", "note": "the planted bug"},
+        {"code": "fuel = 10\nsteps = 0\nwhile fuel > 0:\n    steps = steps + 1\n    fuel = fuel - 1\n", "expected_feedback": "'steps' should be 5, but it is 10", "note": "burns 1 fuel instead of 2"}
+      ],
+      "success_text": "The loop ends!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Defeat the Loop Overlord",
+      "instructions": "Scan readings from the start and stop at the first faulty reading (-1) with break. For the readings before it: collect every reading above limit in the list high (use append), count the readings you scanned in scanned, and make average: their total divided by scanned. Finally, above is how many readings are in high.",
+      "setup": "readings = [62, 75, 71, 58, 90, 66, 73, 80, 55, 69, 77, 64, 85, 70, 72, 61, 79, 68, 74, 83, -1, 88, 91, 60, 65, 77, 59, 94, 71, 66]\nlimit = 70",
+      "starter": "high = []\nscanned = 0\ntotal = 0\n# for ... in readings:\n",
+      "checks": [
+        {"type": "var_equals", "name": "high", "value": [75, 71, 90, 73, 80, 77, 85, 72, 79, 74, 83]},
+        {"type": "var_equals", "name": "above", "value": 11},
+        {"type": "var_equals", "name": "scanned", "value": 20},
+        {"type": "var_equals", "name": "average", "value": 71.6},
+        {"type": "required_syntax", "syntax": ["for", "break"]},
+        {"type": "required_methods", "methods": ["append"]}
+      ],
+      "hints": {
+        "clue": "One loop does it all: check for the fault first, then count, add and collect.",
+        "pointer": "Inside the loop, the first thing to do is: if the reading is -1, break. After the loop, average is total / scanned and above is len(high).",
+        "partial": "high = []\nscanned = 0\ntotal = 0\nfor r in readings:\n    if r == -1:\n        break\n    scanned = scanned + 1\n    total = total + r\n    if r > limit:\n        ___\naverage = ___\nabove = len(high)\n",
+        "solution": "high = []\nscanned = 0\ntotal = 0\nfor r in readings:\n    if r == -1:\n        break\n    scanned = scanned + 1\n    total = total + r\n    if r > limit:\n        high.append(r)\naverage = total / scanned\nabove = len(high)\n"
+      },
+      "solutions": [
+        "high = []\nscanned = 0\ntotal = 0\nfor r in readings:\n    if r == -1:\n        break\n    scanned = scanned + 1\n    total = total + r\n    if r > limit:\n        high.append(r)\naverage = total / scanned\nabove = len(high)\n",
+        "high = []\nscanned = 0\ntotal = 0\nfor r in readings:\n    if r < 0:\n        break\n    scanned = scanned + 1\n    total = total + r\n    if r <= limit:\n        continue\n    high.append(r)\nabove = len(high)\naverage = round(total / scanned, 1)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "high = []\nscanned = 0\ntotal = 0\nfor r in readings:\n    scanned = scanned + 1\n    total = total + r\n    if r > limit:\n        high.append(r)\naverage = total / scanned\nabove = len(high)\n", "expected_feedback": "'high' should be [75, 71, 90, 73, 80, 77, 85, 72, 79, 74, 83], but it is [75, 71, 90, 73, 80, 77, 85, 72, 79, 74, 83, 88, 91, 77, 94, 71]", "note": "no break: the readings after the fault count too"},
+        {"code": "high = []\nscanned = 0\ntotal = 0\nfor r in readings:\n    if r == -1:\n        break\n    scanned = scanned + 1\n    total = total + r\n    if r >= limit:\n        high.append(r)\naverage = total / scanned\nabove = len(high)\n", "expected_feedback": "'high' should be [75, 71, 90, 73, 80, 77, 85, 72, 79, 74, 83], but it is [75, 71, 90, 73, 80, 77, 85, 70, 72, 79, 74, 83]", "note": ">= also takes a reading of exactly 70"},
+        {"code": "high = []\nscanned = 0\ntotal = 0\nfor r in readings:\n    scanned = scanned + 1\n    if r == -1:\n        break\n    total = total + r\n    if r > limit:\n        high.append(r)\naverage = total / scanned\nabove = len(high)\n", "expected_feedback": "'scanned' should be 20, but it is 21", "note": "counted the faulty reading before stopping"},
+        {"code": "high = [75, 71, 90, 73, 80, 77, 85, 72, 79, 74, 83]\nabove = 11\nscanned = 20\naverage = 71.6\n", "expected_feedback": "Now try it with a for loop and break", "note": "typed the answers"}
+      ],
+      "success_text": "The Loop Overlord is defeated!"
+    }
+  ],
+  "real_python_tip": "In real Python, loops do most of the work in data scripts: going through rows of a file, readings from a sensor or lines of a log. Stopping early with break and skipping bad data with continue are everyday patterns, and Python's sum(), len() and max() do the counter and total patterns for you once you know how they work."
+}

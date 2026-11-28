@@ -165,15 +165,16 @@ def test_levels_1_to_9_in_order_are_reachable_and_completable(qtbot, window, sto
         next_btn.click()
         assert window.level_screen is not screen
 
-    assert seen == list(range(1, 10))
+    count = len(all_levels())
+    assert seen == list(range(1, count + 1))
     per_level = XP_PREDICT + 3 * XP_CHALLENGE
-    assert total == store.total_xp() == 9 * per_level
+    assert total == store.total_xp() == count * per_level
     window.level_screen.result_page.back_to_levels.emit()
     window.navigate("progress")
-    assert window.progress_page.summary.text().endswith(f"{9 * per_level} XP in total")
+    assert window.progress_page.summary.text().endswith(f"{count * per_level} XP in total")
     table = window.progress_page.table
-    assert table.rowCount() == 9
-    for r in range(9):
+    assert table.rowCount() == count
+    for r in range(count):
         assert table.item(r, 1).text() == "✔ Completed"
         assert table.item(r, 2).text() == "● Demonstrated"
         assert table.item(r, 3).text() == str(per_level)
