@@ -15,6 +15,7 @@ ERROR = "#FB7185"
 WARNING = "#FBBF24"
 TEXT = "#F5F3FF"
 MUTED = "#A5A3C9"
+FOCUS = "#22D3EE"  # keyboard focus ring (same as CYAN, named for its job)
 
 # Crate colors cycle through the accent palette. A letter label is always drawn
 # as well, so color is never the only cue.
@@ -101,4 +102,17 @@ def stylesheet(ui_size: int = UI_FONT_SIZE) -> str:
     QScrollBar:vertical {{ background: {PANEL}; width: 10px; }}
     QScrollBar::handle:vertical {{ background: {RAISED}; border-radius: 5px; }}
     QToolTip {{ background: {RAISED}; color: {TEXT}; border: 1px solid {PURPLE}; }}
+    QCheckBox {{ spacing: 8px; padding: 3px; border: 2px solid transparent; border-radius: 6px; }}
+
+    /* Keyboard focus: a cyan ring on everything that can take focus. */
+    QPushButton:focus, QPushButton#Primary:focus, QPushButton#NavButton:focus,
+    QPushButton#Option:focus {{ border: 2px solid {FOCUS}; }}
+    QComboBox:focus, QLineEdit:focus, QCheckBox:focus, QSlider:focus {{
+        border: 2px solid {FOCUS}; border-radius: 6px;
+    }}
+    QPlainTextEdit:focus, QTextEdit:focus, QTextBrowser:focus, QTableWidget:focus,
+    QGraphicsView:focus {{ border: 2px solid {FOCUS}; }}
+    QTabBar::tab:focus {{ border: 2px solid {FOCUS}; }}
+    QLineEdit {{ background: {PANEL}; border: 1px solid {RAISED}; border-radius: 6px;
+        padding: 4px 8px; }}
     """

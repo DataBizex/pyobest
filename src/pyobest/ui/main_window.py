@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtGui import QCloseEvent, QKeyEvent, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup,
     QFrame,
@@ -32,6 +32,7 @@ from pyobest.ui.screens.level_screen import LevelScreen
 from pyobest.ui.screens.progress_screen import ProgressScreen
 from pyobest.ui.screens.settings_screen import SettingsScreen
 from pyobest.ui.screens.welcome_screen import WelcomeScreen
+from pyobest.ui.shortcuts import ShortcutsDialog
 from pyobest.ui.widgets.common import SpeakerLine, button, label
 
 NAV_ITEMS = (
@@ -88,7 +89,16 @@ class MainWindow(QMainWindow):
             self.nav_buttons[key] = btn
             nl.addWidget(btn)
         nl.addStretch(1)
+        self.help_btn = QPushButton("⌨  Shortcuts (F1)")
+        self.help_btn.setObjectName("NavButton")
+        self.help_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.help_btn.clicked.connect(self.show_shortcuts)
+        nl.addWidget(self.help_btn)
         row.addWidget(nav)
+        self.help_dialog: ShortcutsDialog | None = None
+        help_key = QShortcut(QKeySequence("F1"), self)
+        help_key.setContext(Qt.ShortcutContext.ApplicationShortcut)
+        help_key.activated.connect(self.show_shortcuts)
 
         self.pages = QStackedWidget()
         row.addWidget(self.pages, 1)
@@ -248,6 +258,23 @@ class MainWindow(QMainWindow):
         )
         if session.completed:
             self.learn.mark_completed(session.level.id, session.solution_viewed_any)
+
+    # ----- help ----------------------------------------------------------------------------
+    def show_shortcuts(self) -> ShortcutsDialog:
+        if self.help_dialog is None:
+            self.help_dialog = ShortcutsDialog(self)
+        self.help_dialog.show()
+        self.help_dialog.raise_()
+        self.help_dialog.activateWindow()
+        return self.help_dialog
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        # "?" reaches the window only when no text field used it (the editor types it).
+        if event.text() == "?":
+            self.show_shortcuts()
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
         if self.level_screen is not None:

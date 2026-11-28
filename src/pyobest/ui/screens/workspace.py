@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QPlainTextEdit,
@@ -18,6 +17,7 @@ from pyobest.core import theme
 from pyobest.engine.sandbox import RunResult
 from pyobest.ui.editor.code_editor import CodeEditor
 from pyobest.ui.fonts import code_font, code_size
+from pyobest.ui.shortcuts import bind
 from pyobest.ui.stage.belt import BeltStage
 from pyobest.ui.stage.replay import ReplayController
 from pyobest.ui.stage.vault import VaultStage
@@ -163,8 +163,46 @@ class Workspace(QWidget):
         self.next_btn.clicked.connect(self.next_clicked)
         self.use_hint_btn.clicked.connect(self._use_hint)
         self._hint_code = ""
-        shortcut = QShortcut(QKeySequence("Ctrl+Return"), self)
-        shortcut.activated.connect(self.run_clicked)
+        self.shortcuts = bind(
+            self,
+            {
+                "run": self.run_clicked.emit,
+                "step": self._manual_step,
+                "back": self.replay.step_back,
+                "play": self.replay.toggle,
+                "skip": self.replay.skip_to_next_change,
+                "hint": self._shortcut_hint,
+                "next": self._shortcut_next,
+            },
+        )
+        self._set_tab_order()
+
+    def _set_tab_order(self) -> None:
+        c = self.controls
+        chain: list[QWidget] = [
+            self.use_hint_btn,
+            self.editor,
+            self.run_btn,
+            self.hint_btn,
+            self.reset_btn,
+            self.next_btn,
+            c.back_btn,
+            c.play_btn,
+            c.step_btn,
+            c.skip_btn,
+            c.speed,
+            self.tabs,
+        ]
+        for first, second in zip(chain, chain[1:]):
+            QWidget.setTabOrder(first, second)
+
+    def _shortcut_hint(self) -> None:
+        if self.hint_btn.isVisible() and self.hint_btn.isEnabled():
+            self.hint_clicked.emit()
+
+    def _shortcut_next(self) -> None:
+        if self.next_btn.isEnabled():
+            self.next_btn.click()
 
     # ----- configuration -------------------------------------------------------------
     def configure(

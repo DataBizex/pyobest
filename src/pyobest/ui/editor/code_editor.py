@@ -138,13 +138,42 @@ class CodeEditor(QPlainTextEdit):
             number += 1
         painter.end()
 
+    def move_focus(self, forward: bool = True) -> None:
+        """Move keyboard focus out of the editor.
+
+        QPlainTextEdit refuses focusNextPrevChild while it is editable (Tab indents),
+        so walk the focus chain by hand.
+        """
+        widget: QWidget = self
+        for _ in range(500):
+            widget = widget.nextInFocusChain() if forward else widget.previousInFocusChain()
+            if widget is self:
+                return
+            if (
+                widget.isVisible()
+                and widget.isEnabled()
+                and widget.focusPolicy() & Qt.FocusPolicy.TabFocus
+            ):
+                reason = (
+                    Qt.FocusReason.TabFocusReason if forward else Qt.FocusReason.BacktabFocusReason
+                )
+                widget.setFocus(reason)
+                return
+
     # ----- typing ------------------------------------------------------------------
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         key = event.key()
         mods = event.modifiers()
+        ctrl = bool(mods & Qt.KeyboardModifier.ControlModifier)
+        if key in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab) and ctrl:
+            # Tab indents code, so Ctrl+Tab / Ctrl+Shift+Tab move the keyboard focus.
+            backwards = key == Qt.Key.Key_Backtab or bool(mods & Qt.KeyboardModifier.ShiftModifier)
+            self.move_focus(forward=not backwards)
+            return
         if (
             key in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
-            and mods & Qt.KeyboardModifier.ControlModifier
+            and ctrl
+            and not mods & Qt.KeyboardModifier.ShiftModifier
         ):
             self.run_requested.emit()
             return
