@@ -25,6 +25,7 @@ from pyobest.ui.stage.snapshot_scene import SnapshotScene, short
 
 CARD_W = 460.0
 ROW_H = 22.0
+META_X = 250.0  # where the object id and sharing note start in a card row
 INDENT = 22.0
 MAX_INDENT_LEVELS = 6
 RETURN_MS = 450
@@ -179,9 +180,6 @@ class CallStackStage(SnapshotScene):
         key = key or title
         x = level * INDENT
         top = self.y
-        height = 34 + max(1, len(rows)) * ROW_H + 8
-        rect = QRectF(x, top, CARD_W, height)
-        self.scene_.addRect(rect, QPen(QColor(color), 2), QBrush(QColor(theme.PANEL)))
         self._text(title, x + 10, top + 6, code_font(12), theme.TEXT)
         self._text(short(status, 44), x + 170, top + 8, ui_font(10), color)
         values: dict[str, str] = {}
@@ -204,9 +202,21 @@ class CallStackStage(SnapshotScene):
                 self.shared[(key, name)] = others
                 shared = "   shared with " + ", ".join(others)
             line = f"{mark}{name} = {text}"
-            self._text(line, x + 14, y, code_font(11), theme.LIME if name in marked else theme.TEXT)
-            self._text(short(f"{oid}{shared}", 40), x + 250, y + 2, ui_font(9), theme.MUTED)
+            item = self._text(
+                line, x + 14, y, code_font(11), theme.LIME if name in marked else theme.TEXT
+            )
+            meta = short(f"{oid}{shared}", 46)
+            if x + 14 + item.boundingRect().width() + 12 > x + META_X:
+                # A long value: the id and sharing note go on their own line under it.
+                y += ROW_H - 4
+                self._text(meta, x + 40, y + 2, ui_font(9), theme.MUTED)
+            else:
+                self._text(meta, x + META_X, y + 2, ui_font(9), theme.MUTED)
             y += ROW_H
+        height = max(y, top + 34 + ROW_H) - top + 8
+        rect = QRectF(x, top, CARD_W, height)
+        frame = self.scene_.addRect(rect, QPen(QColor(color), 2), QBrush(QColor(theme.PANEL)))
+        frame.setZValue(-1)  # drawn after its rows, so it must sit behind them
         self.cards.append((key, values))
         self.width_used = max(self.width_used, x + CARD_W)
         self.y = top + height + 12
