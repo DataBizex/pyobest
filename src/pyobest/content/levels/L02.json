@@ -115,7 +115,7 @@
         "partial": "age = 30\nprice = 4.5\n# print the type here\n",
         "solution": "age = 30\nprice = 4.5\nprint(type(price))\n"
       },
-      "solutions": ["age = 30\nprice = 4.5\nprint(type(price))\n"],
+      "solutions": ["age = 30\nprice = 4.5\nprint(type(price))\n", "price = 4.5\nage = 30\nkind = type(price)\nprint(kind)\n"],
       "wrong_attempts": [
         {"code": "age = \"30\"\nprice = 4.5\nprint(type(price))\n", "expected_feedback": "'age' should be 30, but it is '30'", "note": "text, not a number"},
         {"code": "age = 30\nprice = 4.5\n", "expected_feedback": "print(type(price))", "note": "forgot to print"},

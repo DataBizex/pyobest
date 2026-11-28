@@ -127,7 +127,8 @@
         "solution": "# Show that Pixel is ready\nprint(\"Pixel is ready\")\nprint(\"Score:\", 100)\n"
       },
       "solutions": [
-        "# Show that Pixel is ready\nprint(\"Pixel is ready\")\nprint(\"Score:\", 100)\n"
+        "# Show that Pixel is ready\nprint(\"Pixel is ready\")\nprint(\"Score:\", 100)\n",
+        "# My first program\nprint('Pixel is ready')\nprint('Score:', 100)\n"
       ],
       "wrong_attempts": [
         {"code": "print(Pixel is ready)\nprint(\"Score:\", 100)\n", "expected_feedback": "does not know the name 'Pixel'", "note": "no quotes: Python reads Pixel as a name"},
