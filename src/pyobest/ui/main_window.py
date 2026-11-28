@@ -19,12 +19,19 @@ from pyobest.audio.service import AudioService
 from pyobest.content.loader import all_levels, load_level
 from pyobest.content.models import Level
 from pyobest.data.progress import ProgressStore
-from pyobest.data.settings import AppSettings, load_settings, save_settings
+from pyobest.data.settings import (
+    AppSettings,
+    load_settings,
+    mark_onboarding_done,
+    onboarding_done,
+    save_settings,
+)
 from pyobest.services.level_session import LevelSession
 from pyobest.ui.screens.learn_screen import LearnScreen
 from pyobest.ui.screens.level_screen import LevelScreen
 from pyobest.ui.screens.progress_screen import ProgressScreen
 from pyobest.ui.screens.settings_screen import SettingsScreen
+from pyobest.ui.screens.welcome_screen import WelcomeScreen
 from pyobest.ui.widgets.common import SpeakerLine, button, label
 
 NAV_ITEMS = (
@@ -109,11 +116,36 @@ class MainWindow(QMainWindow):
         }
         for page in self._pages.values():
             self.pages.addWidget(page)
+        self.welcome = WelcomeScreen()
+        self.welcome.finished.connect(self.finish_welcome)
+        self.pages.addWidget(self.welcome)
         for row in self.store.all_levels():
             if row["completed"]:
                 self.learn.mark_completed(row["level_id"], bool(row["solution_viewed"]))
         self.apply_settings(self.settings_data)
         self.navigate("home")
+        if not onboarding_done(self.store):
+            self.show_welcome()
+
+    # ----- first launch ------------------------------------------------------------------
+    def show_welcome(self) -> None:
+        checked = self.nav_group.checkedButton()
+        if checked is not None:
+            self.nav_group.setExclusive(False)
+            checked.setChecked(False)
+            self.nav_group.setExclusive(True)
+        self.welcome.show_card(0)
+        self.pages.setCurrentWidget(self.welcome)
+
+    def finish_welcome(self, nickname: str, start_level: bool) -> None:
+        """Skipping counts as finishing: the welcome is never shown again."""
+        mark_onboarding_done(self.store)
+        if nickname:
+            self.store.set_nickname(nickname)
+        if start_level:
+            self.open_level("L01")
+        else:
+            self.navigate("home")
 
     # ----- settings ----------------------------------------------------------------------
     def apply_settings(self, settings: AppSettings) -> None:

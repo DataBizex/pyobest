@@ -127,12 +127,18 @@ class SpeakerLine(QFrame):
         )
         row.addWidget(badge, 0, Qt.AlignmentFlag.AlignTop)
         role = SPEAKER_ROLES.get(speaker, "")
-        body = label(
+        self._head = (
             f"<b style='color:{color}'>{speaker}</b> "
-            f"<span style='color:{theme.MUTED}'>({role})</span><br>{text}"
+            f"<span style='color:{theme.MUTED}'>({role})</span><br>"
         )
-        body.setTextFormat(Qt.TextFormat.RichText)
-        row.addWidget(body, 1)
+        self.body = label("")
+        self.body.setTextFormat(Qt.TextFormat.RichText)
+        row.addWidget(self.body, 1)
+        self.set_text(text)
+
+    def set_text(self, text: str) -> None:
+        self.text = text
+        self.body.setText(self._head + text)
 
 
 class VariablesTable(QTableWidget):
