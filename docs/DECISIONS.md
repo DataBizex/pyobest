@@ -212,3 +212,27 @@ Short log of choices made during development.
     with `pip install pyinstaller` (6.22.3) into `.venv` only, nothing system-wide, and
     is listed as the `build` extra (`pip install -e .[build]`). Inno Setup was not
     installed (see the build script and release notes).
+49. **The frozen worker may read Pyobest.exe.** In a PyInstaller one-folder build the
+    Python modules are stored inside the executable, and PyInstaller opens that file again
+    for every module it imports. The worker's audit-hook guard only allowed reads inside
+    the Python folder (`_internal`), so any module imported for the first time after the
+    guard is installed would fail. When frozen, the guard now also allows *reading*
+    exactly `sys.executable`; its folder, other files in it and every write stay blocked.
+50. **Self-test and smoke test ship inside the app.** A frozen exe can not be driven by
+    pytest, so `--self-test` (levels and worker checks, no window) and `--smoke-test
+    setup|verify` (scripted window session in two launches) are part of the program. The
+    smoke test only ever uses the folder given with `--data-dir`, never the learner's
+    data, and writes a JSON report and screenshots. The exe is a window app without a
+    console, so both report through an exit code and a report file.
+51. **Clean-checkout build used the existing venv.** A fresh `git clone` has no venv, and
+    creating one would download dependencies, which the brief did not allow. The clone
+    was built with `-Python` pointing at the existing interpreter; the build tables show
+    that the clone's own `src/` (modules and level files) was bundled, not the original.
+52. **"Original art" for CC BY-NC 4.0.** The project has no drawn artwork yet. The
+    license covers the sound effects, the screenshots and any future art or audio assets;
+    level content stays with the code under MIT, because the program needs it to work.
+    `LICENSE-ART.md` links the license instead of copying its legal text.
+53. **The installer was not compiled.** Inno Setup is not installed on the build machine
+    and the brief did not allow installing it. `installer/pyobest.iss` is complete and the
+    build script compiles it automatically once `iscc` is present; until then it prints
+    `iscc /DAppVersion=0.1.0 installer\pyobest.iss`.
