@@ -52,6 +52,13 @@ class CodeEditor(QPlainTextEdit):
         self._update_margin()
         self._refresh_selections()
 
+    def apply_text_size(self) -> None:
+        """Pick up the current editor text size (Settings > Text size)."""
+        self.setFont(code_font())
+        self.setTabStopDistance(self.fontMetrics().horizontalAdvance(" ") * 4)
+        self._update_margin()
+        self._numbers.update()
+
     # ----- markers ----------------------------------------------------------------
     def set_error_line(self, line: int | None) -> None:
         self.error_line = line

@@ -19,10 +19,12 @@ from pyobest.audio.service import AudioService
 from pyobest.content.loader import all_levels, load_level
 from pyobest.content.models import Level
 from pyobest.data.progress import ProgressStore
+from pyobest.data.settings import AppSettings, load_settings, save_settings
 from pyobest.services.level_session import LevelSession
 from pyobest.ui.screens.learn_screen import LearnScreen
 from pyobest.ui.screens.level_screen import LevelScreen
 from pyobest.ui.screens.progress_screen import ProgressScreen
+from pyobest.ui.screens.settings_screen import SettingsScreen
 from pyobest.ui.widgets.common import SpeakerLine, button, label
 
 NAV_ITEMS = (
@@ -52,6 +54,7 @@ class MainWindow(QMainWindow):
         self.resize(1360, 860)
         self.audio = AudioService()
         self.level_screen: LevelScreen | None = None
+        self.settings_data = load_settings(self.store)
 
         root = QWidget()
         row = QHBoxLayout(root)
@@ -94,9 +97,9 @@ class MainWindow(QMainWindow):
             "⏳ Coming soon: a free editor to try any Python you like, with the same replay stage.",
         )
         self.progress_page = ProgressScreen(self.store)
-        self.settings = _placeholder(
-            "Settings", "⏳ Coming soon: sound volume, replay speed and font size."
-        )
+        self.settings = SettingsScreen(self.settings_data)
+        self.settings.changed.connect(self.change_settings)
+        self.settings.reset_progress.connect(self.reset_progress)
         self._pages = {
             "home": self.home,
             "learn": self.learn_stack,
@@ -109,7 +112,28 @@ class MainWindow(QMainWindow):
         for row in self.store.all_levels():
             if row["completed"]:
                 self.learn.mark_completed(row["level_id"], bool(row["solution_viewed"]))
+        self.apply_settings(self.settings_data)
         self.navigate("home")
+
+    # ----- settings ----------------------------------------------------------------------
+    def apply_settings(self, settings: AppSettings) -> None:
+        from pyobest.ui.app import apply_text_size
+
+        self.settings_data = settings
+        self.audio.set_enabled("effects", settings.sound_on)
+        self.audio.set_volume("effects", settings.volume / 100)
+        apply_text_size(settings.ui_point_size, settings.code_point_size)
+        if self.level_screen is not None:
+            self.level_screen.apply_settings(settings)
+
+    def change_settings(self, settings: AppSettings) -> None:
+        save_settings(self.store, settings)
+        self.apply_settings(settings)
+
+    def reset_progress(self) -> None:
+        self.store.reset_progress()
+        self.learn.clear_marks()
+        self.progress_page.refresh()
 
     def _home_page(self) -> QWidget:
         page = QWidget()
@@ -150,6 +174,7 @@ class MainWindow(QMainWindow):
     def open_level(self, level_id: str) -> LevelScreen:
         self.close_level()
         screen = LevelScreen(load_level(level_id), self.audio)
+        screen.apply_settings(self.settings_data)
         screen.finished.connect(self.close_level)
         screen.progress.connect(self._on_progress)
         screen.attempt.connect(self.store.record_attempt)

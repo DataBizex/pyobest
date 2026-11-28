@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 from pyobest.core import theme
 from pyobest.engine.sandbox import RunResult
 from pyobest.ui.editor.code_editor import CodeEditor
-from pyobest.ui.fonts import code_font
+from pyobest.ui.fonts import code_font, code_size
 from pyobest.ui.stage.belt import BeltStage
 from pyobest.ui.stage.replay import ReplayController
 from pyobest.ui.stage.vault import VaultStage
@@ -36,6 +36,10 @@ RUN_HINT = "▶ Press Run to see what your code does."
 START_HINT = "These are the starting values for this challenge. " + RUN_HINT
 LOADING_START = "Loading the starting values…"
 BELT_EMPTY = "The belt is empty. Your code will put crates on it."
+MOTION_OFF = (
+    "ℹ  Reduced motion is on, so the stage is hidden. The Variables tab below shows "
+    "every value at every step; use Step and Back to move through the run."
+)
 
 
 class Workspace(QWidget):
@@ -104,9 +108,13 @@ class Workspace(QWidget):
         self.stage_off.hide()
         self.vault = VaultStage()
         self.use_vault = scene == "memory_vault"
+        self.reduced_motion = False
+        self.motion_off = label(MOTION_OFF, "Muted")
+        self.motion_off.hide()
         rl.addWidget(self.stage, 1)
         rl.addWidget(self.vault, 1)
         rl.addWidget(self.stage_off)
+        rl.addWidget(self.motion_off, 1)
         self.stage_hint = label(RUN_HINT, "Muted")
         rl.addWidget(self.stage_hint)
         self.controls = ReplayControls()
@@ -121,7 +129,7 @@ class Workspace(QWidget):
         self.tabs = QTabWidget()
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
-        self.output.setFont(code_font(11))
+        self.output.setFont(code_font(code_size() - 1))
         self.errors = QTextBrowser()
         self.variables = VariablesTable()
         self.explanation = QTextBrowser()
@@ -207,7 +215,7 @@ class Workspace(QWidget):
 
     def show_hint(self, text: str, code: str = "") -> None:
         self.hint_box.setText(text + (f"\n\n{code}" if code else ""))
-        self.hint_box.setFont(code_font(11) if code else self.font())
+        self.hint_box.setFont(code_font(code_size() - 1) if code else self.font())
         self.hint_box.show()
         self._hint_code = code
         self.use_hint_btn.setVisible(bool(code))
@@ -236,7 +244,7 @@ class Workspace(QWidget):
         self.explanation.setPlainText("")
         self.variables.reset()
         self._show_stage(True)
-        self.replay.stage_enabled = True
+        self.replay.stage_enabled = not self.reduced_motion
         self.replay.load(result)
 
     def _manual_step(self) -> None:
@@ -255,6 +263,39 @@ class Workspace(QWidget):
         self._show_stage(False)
 
     def _show_stage(self, visible: bool) -> None:
-        self.stage.setVisible(visible and not self.use_vault)
-        self.vault.setVisible(self.use_vault)
-        self.stage_off.setVisible(not visible and not self.use_vault)
+        moving = not self.reduced_motion
+        self.stage.setVisible(visible and moving and not self.use_vault)
+        self.vault.setVisible(moving and self.use_vault)
+        self.stage_off.setVisible(not visible and moving and not self.use_vault)
+        self.motion_off.setVisible(not moving)
+
+    # ----- settings --------------------------------------------------------------------
+    def set_reduced_motion(self, on: bool) -> None:
+        """No animation at all: hide the stage and rely on the Variables panel."""
+        self.reduced_motion = on
+        self.replay.pause()
+        self.replay.stage_enabled = not on
+        if on:
+            self.stage.stop()
+            self.tabs.setCurrentIndex(TAB_VARIABLES)
+        self._show_stage(True)
+
+    def set_replay_speed(self, speed: float) -> None:
+        index = self.controls.speed.findData(speed)
+        if index >= 0:
+            self.controls.speed.setCurrentIndex(index)
+        self.replay.set_speed(speed)
+
+    def apply_text_size(self) -> None:
+        self.output.setFont(code_font(code_size() - 1))
+        if self._hint_code:
+            self.hint_box.setFont(code_font(code_size() - 1))
+
+    def after_run(self, has_error: bool) -> None:
+        """Start the replay, or with reduced motion jump straight to the final state."""
+        if self.reduced_motion:
+            self.replay.jump_to_end()
+            if not has_error:
+                self.tabs.setCurrentIndex(TAB_VARIABLES)
+        else:
+            self.replay.play()

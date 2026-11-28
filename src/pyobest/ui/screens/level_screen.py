@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
 from pyobest.audio.service import AudioService
 from pyobest.content.models import Challenge, Level
 from pyobest.content.real_python import make_script
+from pyobest.data.settings import AppSettings
 from pyobest.engine.sandbox import RunRequest, RunResult
 from pyobest.services.grading import blank_feedback, grade_result
 from pyobest.services.level_session import LevelSession
@@ -152,6 +153,10 @@ class LevelScreen(QWidget):
         self._refresh_score()
         self.show_lesson()
 
+    def apply_settings(self, settings: AppSettings) -> None:
+        self.workspace.set_reduced_motion(settings.reduced_motion)
+        self.workspace.set_replay_speed(settings.replay_speed)
+
     def set_next_level(self, title: str | None) -> None:
         self.result_page.set_next(title)
 
@@ -202,10 +207,13 @@ class LevelScreen(QWidget):
         if tag == "observe" and self.phase == "observe":
             self.workspace.show_result(result, self._error_text(result, self._run_code))
             self.workspace.feedback.show_status(
-                "info", "Watch the belt. Step back and forth as often as you like."
+                "info",
+                "Step back and forth as often as you like."
+                if self.workspace.reduced_motion
+                else "Watch the stage. Step back and forth as often as you like.",
             )
             self.workspace.next_btn.setEnabled(True)
-            self.workspace.replay.play()
+            self.workspace.after_run(result.error is not None)
             return
         if tag != "challenge" or self.phase != "challenge":
             return
@@ -229,7 +237,7 @@ class LevelScreen(QWidget):
             self.audio.play_effect("error")
         self._refresh_score()
         self.progress.emit(self.session)
-        self.workspace.replay.play()
+        self.workspace.after_run(result.error is not None)
 
     def _error_text(self, result: RunResult, code: str) -> str:
         if result.error is None:

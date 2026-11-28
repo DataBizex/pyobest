@@ -62,6 +62,11 @@ class LearnScreen(QWidget):
                 cl.addWidget(soon)
             grid.addWidget(card, i // 3, i % 3)
 
+    def clear_marks(self) -> None:
+        for status in self._cards.values():
+            status.setText("")  # type: ignore[attr-defined]
+            status.setStyleSheet("")  # type: ignore[attr-defined]
+
     def mark_completed(self, level_id: str, solution_viewed: bool = False) -> None:
         status = self._cards.get(level_id)
         if status is None:

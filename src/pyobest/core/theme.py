@@ -45,8 +45,13 @@ SYNTAX = {
 }
 
 
-def stylesheet() -> str:
-    """Return the global Qt style sheet built from the palette."""
+def stylesheet(ui_size: int = UI_FONT_SIZE) -> str:
+    """Return the global Qt style sheet built from the palette.
+
+    Headings scale with the interface text size so the Text size setting keeps
+    the same hierarchy at every size.
+    """
+    title_size, heading_size = ui_size + 8, ui_size + 3
     return f"""
     QWidget {{ background: {BG}; color: {TEXT}; }}
     QMainWindow, QDialog {{ background: {BG}; }}
@@ -54,8 +59,8 @@ def stylesheet() -> str:
     QFrame#NavBar {{ background: {PANEL}; }}
     QLabel {{ background: transparent; }}
     QLabel#Muted {{ color: {MUTED}; }}
-    QLabel#Title {{ font-size: 18pt; font-weight: 600; }}
-    QLabel#Heading {{ font-size: 13pt; font-weight: 600; }}
+    QLabel#Title {{ font-size: {title_size}pt; font-weight: 600; }}
+    QLabel#Heading {{ font-size: {heading_size}pt; font-weight: 600; }}
     QPushButton {{
         background: {RAISED}; color: {TEXT}; border: 1px solid {PURPLE};
         border-radius: 8px; padding: 6px 14px;
