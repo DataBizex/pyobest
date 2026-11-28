@@ -1,0 +1,101 @@
+"""Every level can be played end to end through the real level screen."""
+
+import subprocess
+import sys
+
+import pytest
+
+from pyobest.content.loader import all_levels
+from pyobest.content.real_python import make_script
+from pyobest.data.progress import ProgressStore
+from pyobest.ui.main_window import MainWindow
+
+RUN_TIMEOUT = 20_000
+LEVEL_IDS = [lv.id for lv in all_levels()]
+
+
+@pytest.fixture
+def window(qtbot, tmp_path):
+    w = MainWindow(ProgressStore(tmp_path / "progress.db"))
+    qtbot.addWidget(w)
+    w.show()
+    yield w
+    if w.level_screen is not None:
+        w.level_screen.shutdown()
+
+
+def wait_idle(qtbot, screen):
+    qtbot.waitUntil(lambda: not screen.runner.busy, timeout=RUN_TIMEOUT)
+
+
+@pytest.mark.parametrize("level_id", LEVEL_IDS)
+def test_level_plays_end_to_end(qtbot, window, level_id):
+    screen = window.open_level(level_id)
+    level = screen.level
+    assert window.learn.level_buttons[level_id].isEnabled()
+
+    for _ in level.lesson_cards:
+        screen.lesson.next_btn.click()
+    assert screen.phase == "predict"
+    wrong = 0 if level.predict.answer else 1
+    screen.predict.choose(wrong)
+    assert screen.predict.feedback.status == "warning"  # friendly, never a failure screen
+    screen.predict.continue_btn.click()
+
+    assert screen.phase == "observe"
+    screen.run_current()
+    wait_idle(qtbot, screen)
+    assert screen.workspace.next_btn.isEnabled()
+    assert screen.workspace.replay.total > 1
+    screen.workspace.replay.pause()
+    screen.workspace.next_btn.click()
+
+    for ch in level.challenges:
+        assert screen.phase == "challenge" and screen.current_challenge.id == ch.id
+        wait_idle(qtbot, screen)
+        # A planted wrong attempt fails with friendly feedback and the level goes on.
+        if ch.wrong_attempts:
+            screen.workspace.editor.set_code(ch.wrong_attempts[-1].code)
+            screen.run_current()
+            wait_idle(qtbot, screen)
+            assert not screen.workspace.next_btn.isEnabled()
+            assert screen.workspace.feedback.status in ("error", "warning")
+            assert screen.workspace.feedback.text()
+        # Byte's three hints.
+        for step in (1, 2, 3):
+            screen.give_hint()
+            assert screen.session.current.hint_level == step
+            assert screen.workspace.hint_box.isVisibleTo(screen.workspace)
+        screen.workspace.use_hint_btn.click()
+        assert screen.workspace.editor.code() == ch.hints.solution
+        screen.run_current()
+        wait_idle(qtbot, screen)
+        assert screen.last_grade is not None and screen.last_grade.passed, (level_id, ch.id)
+        assert screen.workspace.feedback.status == "success"
+        # Replay controls work on the run.
+        replay = screen.workspace.replay
+        replay.pause()
+        replay.jump_to_end()
+        end = replay.index
+        replay.step_back()
+        assert replay.index == max(end - 1, 0)
+        screen.next_step()
+
+    assert screen.phase == "real_python"
+    assert screen.real_python.script.code().strip()
+    screen.real_python.continue_btn.click()
+    assert screen.phase == "result"
+    status = window.store.level_status(level_id)
+    assert status["completed"] == 1 and status["solution_viewed"] == 1
+
+
+@pytest.mark.parametrize("level_id", LEVEL_IDS)
+def test_real_python_script_runs_for_every_level(tmp_path, level_id):
+    level = next(lv for lv in all_levels() if lv.id == level_id)
+    ch = level.challenges[-1]
+    script = make_script(level, ch, ch.solutions[0])
+    path = tmp_path / "script.py"
+    path.write_text(script, encoding="utf-8")
+    out = subprocess.run([sys.executable, str(path)], capture_output=True, text=True, timeout=20)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip()
