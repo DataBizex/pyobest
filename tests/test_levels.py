@@ -148,6 +148,7 @@ def test_at_most_one_new_error_type_per_level():
         25: [],
         26: [],
         27: [],
+        28: ["AttributeError"],
     }
 
 

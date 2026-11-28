@@ -1,0 +1,231 @@
+{
+  "id": "L28",
+  "number": 28,
+  "title": "Robot Teams",
+  "objective": "Combine objects into a working system: objects inside lists and dicts, one object that manages others, and __str__ for readable printing.",
+  "concepts": [
+    "objects in lists and dicts",
+    "one object using another",
+    "__str__"
+  ],
+  "scene": "blueprint_hall",
+  "review": "Dicts",
+  "mastery_text": "Mastery: combine objects into a working system",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "One robot is a start. A fleet is a system: an object that holds robots and asks each of them for what it needs."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "I told the whole list to charge. Lists are lazy, it seems."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Lists don't charge. Robots do. One at a time."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "A fleet that adds, totals and finds its weakest robot, and robots that print themselves nicely. That's a real system."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Real systems break. I'll prove it, if you dare to test them."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "Objects in lists",
+      "text": "A list can hold objects like any other value. A loop visits each object, and each one can be asked for its attributes or told to run a method.",
+      "code": "class Robot:\n    def __init__(self, name):\n        self.name = name\n\nteam = [Robot(\"Bolt\"), Robot(\"Zip\")]\nfor robot in team:\n    print(robot.name)"
+    },
+    {
+      "title": "Objects in dicts",
+      "text": "A dictionary can find an object by key, such as a name.",
+      "code": "class Robot:\n    def __init__(self, name):\n        self.name = name\n\nby_name = {\"Bolt\": Robot(\"Bolt\")}\nprint(by_name[\"Bolt\"].name)   # Bolt"
+    },
+    {
+      "title": "One object using another",
+      "text": "A Fleet object can keep a list of Robot objects and use their methods. The fleet does not need to know how a robot charges; it just asks each robot.",
+      "code": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)"
+    },
+    {
+      "title": "__str__: printing an object",
+      "text": "print(bolt) shows something like <__main__.Robot object at 0x...> unless the class has __str__. __str__ gives back the text that print() and str() should show.",
+      "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nprint(Robot(\"Bolt\", 80))   # Bolt (80%)"
+    },
+    {
+      "title": "Review: dicts",
+      "text": "Counting per key works for objects too: use an attribute as the key.",
+      "code": "colors = [\"red\", \"blue\", \"red\"]\ncounts = {}\nfor c in colors:\n    counts[c] = counts.get(c, 0) + 1\nprint(counts)   # {'red': 2, 'blue': 1}"
+    }
+  ],
+  "predict": {
+    "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def __str__(self):\n        return self.name + \": \" + str(self.battery)\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nprint(team[1])",
+    "question": "What does this program print?",
+    "options": [
+      "Zip: 45",
+      "Bolt: 80",
+      "Robot",
+      "An error"
+    ],
+    "answer": 0,
+    "explanation": "team[1] is the second robot, Zip. print() uses its __str__ method, which gives back \"Zip: 45\"."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Fill the fleet",
+      "instructions": "Fill the blank so add() puts each robot at the end of the fleet's list: names should end as ['Bolt', 'Zip'].",
+      "starter": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.___(robot)\n\nfleet = Fleet()\nfleet.add(\"Bolt\")\nfleet.add(\"Zip\")\nnames = fleet.robots\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "names",
+          "value": [
+            "Bolt",
+            "Zip"
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "fleet.robots",
+          "value": [
+            "Bolt",
+            "Zip"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "self.robots is a plain list. Which list method adds to the end?",
+        "pointer": "Line 6: the list method from Level 8 that puts one item at the end is append.",
+        "partial": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.a_____(robot)\n\nfleet = Fleet()\nfleet.add(\"Bolt\")\nfleet.add(\"Zip\")\nnames = fleet.robots\n",
+        "solution": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\nfleet = Fleet()\nfleet.add(\"Bolt\")\nfleet.add(\"Zip\")\nnames = fleet.robots\n"
+      },
+      "solutions": [
+        "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\nfleet = Fleet()\nfleet.add(\"Bolt\")\nfleet.add(\"Zip\")\nnames = fleet.robots\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.___(robot)\n\nfleet = Fleet()\nfleet.add(\"Bolt\")\nfleet.add(\"Zip\")\nnames = fleet.robots\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.insert(0, robot)\n\nfleet = Fleet()\nfleet.add(\"Bolt\")\nfleet.add(\"Zip\")\nnames = fleet.robots\n",
+          "expected_feedback": "'names' should be ['Bolt', 'Zip'], but it is ['Zip', 'Bolt'].",
+          "note": "added at the front"
+        },
+        {
+          "code": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots = [robot]\n\nfleet = Fleet()\nfleet.add(\"Bolt\")\nfleet.add(\"Zip\")\nnames = fleet.robots\n",
+          "expected_feedback": "'names' should be ['Bolt', 'Zip'], but it is ['Zip'].",
+          "note": "replaced the list each time"
+        }
+      ],
+      "success_text": "The fleet grows!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's lazy list",
+      "instructions": "Charge every robot in team by 10, so levels ends as [90, 55]. Glitch tells the list itself to charge, and Python stops with an AttributeError. Fix it.",
+      "starter": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nteam.charge(10)\nlevels = [robot.battery for robot in team]\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "levels",
+          "value": [
+            90,
+            55
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Who has a charge() method: the list, or each robot in it?",
+        "pointer": "Line 13 calls charge() on team, a list. Loop over team and call robot.charge(10) for each robot.",
+        "partial": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nfor robot in team:\n    ___\nlevels = [robot.battery for robot in team]\n",
+        "solution": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nfor robot in team:\n    robot.charge(10)\nlevels = [robot.battery for robot in team]\n"
+      },
+      "solutions": [
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nfor robot in team:\n    robot.charge(10)\nlevels = [robot.battery for robot in team]\n",
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nteam[0].charge(10)\nteam[1].charge(10)\nlevels = [robot.battery for robot in team]\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nteam.charge(10)\nlevels = [robot.battery for robot in team]\n",
+          "expected_feedback": "A list has no '.charge': charge belongs to each Robot inside it.",
+          "note": "the planted bug: a method called on the list"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nteam[0].charge(10)\nlevels = [robot.battery for robot in team]\n",
+          "expected_feedback": "'levels' should be [90, 55], but it is [90, 45].",
+          "note": "only the first robot"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nteam = [Robot(\"Bolt\", 80), Robot(\"Zip\", 45)]\nfor robot in team:\n    robot.charg(10)\nlevels = [robot.battery for robot in team]\n",
+          "expected_feedback": "A Robot has no attribute 'charg'.",
+          "note": "a misspelled method name"
+        }
+      ],
+      "success_text": "The whole team is charged!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "The fleet report",
+      "instructions": "Robot is ready (with __str__). Write a class Fleet with: __init__ that starts an empty list self.robots, add(self, robot), total_battery(self) that gives back the sum of all batteries, and weakest(self) that gives back the robot with the lowest battery. Build fleet with Bolt (80), Rex (20) and Zip (45), then print exactly:\nTotal: 145\nCharge first: Rex (20%)",
+      "starter": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\n# class Fleet, then build the fleet and print the report\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "fleet.total_battery",
+          "value": 145
+        },
+        {
+          "type": "var_equals",
+          "name": "fleet.robots[1].name",
+          "value": "Rex"
+        },
+        {
+          "type": "stdout_contains",
+          "text": "Total: 145\nCharge first: Rex (20%)",
+          "message": "Print the report: Total: 145, then Charge first: Rex (20%)."
+        }
+      ],
+      "hints": {
+        "clue": "The fleet keeps a list of robots and asks each one for its battery.",
+        "pointer": "total_battery() loops over self.robots adding robot.battery. weakest() can use min(self.robots, key=lambda robot: robot.battery). print() of a robot uses its __str__ automatically.",
+        "partial": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\n    def total_battery(self):\n        total = 0\n        for robot in self.robots:\n            total = total + robot.battery\n        return total\n\n    def weakest(self):\n        ___\n\nfleet = Fleet()\nfleet.add(Robot(\"Bolt\", 80))\nfleet.add(Robot(\"Rex\", 20))\nfleet.add(Robot(\"Zip\", 45))\nprint(\"Total:\", fleet.total_battery())\nprint(\"Charge first:\", fleet.weakest())\n",
+        "solution": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\n    def total_battery(self):\n        total = 0\n        for robot in self.robots:\n            total = total + robot.battery\n        return total\n\n    def weakest(self):\n        return min(self.robots, key=lambda robot: robot.battery)\n\nfleet = Fleet()\nfleet.add(Robot(\"Bolt\", 80))\nfleet.add(Robot(\"Rex\", 20))\nfleet.add(Robot(\"Zip\", 45))\nprint(\"Total:\", fleet.total_battery())\nprint(\"Charge first:\", fleet.weakest())\n"
+      },
+      "solutions": [
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\n    def total_battery(self):\n        total = 0\n        for robot in self.robots:\n            total = total + robot.battery\n        return total\n\n    def weakest(self):\n        return min(self.robots, key=lambda robot: robot.battery)\n\nfleet = Fleet()\nfleet.add(Robot(\"Bolt\", 80))\nfleet.add(Robot(\"Rex\", 20))\nfleet.add(Robot(\"Zip\", 45))\nprint(\"Total:\", fleet.total_battery())\nprint(\"Charge first:\", fleet.weakest())\n",
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\n    def total_battery(self):\n        total = 0\n        for robot in self.robots:\n            total = total + robot.battery\n        return total\n\n    def weakest(self):\n        best = self.robots[0]\n        for robot in self.robots:\n            if robot.battery < best.battery:\n                best = robot\n        return best\n\nfleet = Fleet()\nfleet.add(Robot(\"Bolt\", 80))\nfleet.add(Robot(\"Rex\", 20))\nfleet.add(Robot(\"Zip\", 45))\nprint(\"Total:\", fleet.total_battery())\nprint(\"Charge first:\", fleet.weakest())\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\n    def total_battery(self):\n        total = 0\n        for robot in self.robots:\n            total = total + robot.battery\n        return total\n\n    def weakest(self):\n        return max(self.robots, key=lambda robot: robot.battery)\n\nfleet = Fleet()\nfleet.add(Robot(\"Bolt\", 80))\nfleet.add(Robot(\"Rex\", 20))\nfleet.add(Robot(\"Zip\", 45))\nprint(\"Total:\", fleet.total_battery())\nprint(\"Charge first:\", fleet.weakest())\n",
+          "expected_feedback": "Charge first: Bolt (80%)",
+          "note": "picked the strongest robot"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\n    def total_battery(self):\n        total = 0\n        for robot in self.robots:\n            total = robot.battery\n        return total\n\n    def weakest(self):\n        return min(self.robots, key=lambda robot: robot.battery)\n\nfleet = Fleet()\nfleet.add(Robot(\"Bolt\", 80))\nfleet.add(Robot(\"Rex\", 20))\nfleet.add(Robot(\"Zip\", 45))\nprint(\"Total:\", fleet.total_battery())\nprint(\"Charge first:\", fleet.weakest())\n",
+          "expected_feedback": "fleet.total_battery() should give back 145, but it gives back 45.",
+          "note": "replaced the total instead of adding"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\n    def __str__(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def add(self, robot):\n        self.robots.append(robot)\n\n    def total_battery(self):\n        total = 0\n        for robot in self.robots:\n            total = total + robot.battery\n        return total\n\n    def weakest(self):\n        return min(self.robots, key=lambda robot: robot.battery).name\n\nfleet = Fleet()\nfleet.add(Robot(\"Bolt\", 80))\nfleet.add(Robot(\"Rex\", 20))\nfleet.add(Robot(\"Zip\", 45))\nprint(\"Total:\", fleet.total_battery())\nprint(\"Charge first:\", fleet.weakest())\n",
+          "expected_feedback": "'Charge first: Rex'",
+          "note": "gave back the name, not the robot"
+        }
+      ],
+      "success_text": "The fleet reports for duty!"
+    }
+  ],
+  "real_python_tip": "In real Python, programs are built from objects that hold other objects, like a Fleet holding Robots. Besides __str__ for people, classes often define __repr__ for programmers (shown in the debugger and in lists), which the optional lesson Robot Manners covers. A rule of thumb: an object should ask other objects to do things, not reach into their attributes from outside."
+}

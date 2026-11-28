@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 27)
+## Mistake patterns and new error types (Levels 1 to 28)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -217,6 +217,7 @@ certificate.
 | 25 | Chained methods in the wrong order (`replace` before `strip`); values used without checking | – |
 | 26 | A method without `self`; a class name with the wrong capital letters | – (TypeError, with its own explanation) |
 | 27 | A method named without `( )`; a state change with no limit check | – |
+| 28 | A method called on the list instead of each object in it; a misspelled attribute | AttributeError |
 
 ---
 
@@ -278,7 +279,7 @@ times. Example:
 | `TUPLE.UNPACK` | Unpacking | L12 | L14 | – |
 | `ITER.ENUMERATE` | enumerate() | L12 | – | `NUMBER_FROM_ZERO` |
 | `ITER.ZIP` | zip() | L12 | – | `ZIP_ORDER_SWAPPED` |
-| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17, L23, L26 | `KEY_CASE`, `POSITION_FOR_KEY` |
+| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17, L23, L26, L28 | `KEY_CASE`, `POSITION_FOR_KEY` |
 | `DICT.ADD_UPDATE_DEL` | Add, update and del | L13 | L14 | `UPDATE_ADDS_NEW_KEY` |
 | `DICT.GET` | .get() | L14 | L15 | `GET_DEFAULT_ONE` |
 | `DICT.VIEWS` | keys(), values(), items() | L14 | L15 | – |
@@ -341,6 +342,9 @@ times. Example:
 | `OOP.SELF` | Methods and self | L26 | – | `MISSING_SELF` |
 | `OOP.INIT` | __init__ | L27 | – | `INIT_ARGUMENT_COUNT` |
 | `OOP.STATE` | Methods that change state | L27 | – | `METHOD_WITHOUT_CALL` |
+| `OOP.COLLECTIONS` | Objects in lists and dicts | L28 | – | `METHOD_ON_THE_LIST` |
+| `OOP.COMPOSITION` | One object using another | L28 | – | – |
+| `OOP.STR` | __str__ | L28 | – | – |
 
-104 concepts in Levels 1 to 27. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+107 concepts in Levels 1 to 28. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->
