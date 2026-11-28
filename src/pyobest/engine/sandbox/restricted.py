@@ -79,6 +79,9 @@ SAFE_BUILTIN_NAMES = [
     "ZeroDivisionError",
     "UnboundLocalError",
     "MemoryError",
+    "OSError",
+    "FileNotFoundError",
+    "FileExistsError",
 ]
 
 
@@ -149,7 +152,7 @@ def _to_text(value: Any) -> str:
     return value if type(value) is str else str(value)
 
 
-def make_builtins(output: OutputBuffer, inputs: list[str]) -> dict[str, Any]:
+def make_builtins(output: OutputBuffer, inputs: list[str], files: Any = None) -> dict[str, Any]:
     safe: dict[str, Any] = {name: getattr(builtins, name) for name in SAFE_BUILTIN_NAMES}
     pending = list(inputs)
     gives_input = bool(inputs)
@@ -203,6 +206,8 @@ def make_builtins(output: OutputBuffer, inputs: list[str]) -> dict[str, Any]:
 
     safe["print"] = safe_print
     safe["input"] = safe_input
+    if files is not None:
+        safe["open"] = files.open
     safe["__import__"] = safe_import
     safe["ImportError"] = ImportError
     safe["ModuleNotFoundError"] = ModuleNotFoundError

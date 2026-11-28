@@ -202,8 +202,10 @@ class LevelScreen(QWidget):
 
     def _show_setup_state(self, ch: Challenge) -> None:
         """Show the starting belt before the learner runs anything."""
-        if ch.setup.strip():
-            self.runner.run(RunRequest(code="", setup_code=ch.setup), tag="setup")
+        if ch.setup.strip() or ch.files:
+            self.runner.run(
+                RunRequest(code="", setup_code=ch.setup, files=dict(ch.files)), tag="setup"
+            )
 
     def run_current(self) -> None:
         if self.runner.busy:
@@ -286,7 +288,9 @@ class LevelScreen(QWidget):
             return ""
         from pyobest.engine.errors import translate
 
-        return translate(result.error, code, result.final_variables, self.level.vocab).as_text()
+        return translate(
+            result.error, code, result.final_variables, self.level.vocab, list(result.files)
+        ).as_text()
 
     def give_hint(self) -> None:
         if self.phase != "challenge":

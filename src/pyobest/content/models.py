@@ -17,6 +17,9 @@ CheckType = Literal[
     "no_reassign",
     "required_syntax",
     "call_returns",
+    "file_contains",
+    "file_equals",
+    "call_raises",
 ]
 SyntaxName = Literal[
     "if",
@@ -39,6 +42,12 @@ SyntaxName = Literal[
     "comprehension",
     "global",
     "docstring",
+    "try",
+    "except_named",
+    "raise",
+    "finally",
+    "with",
+    "import",
 ]
 
 BLANK = "___"
@@ -91,6 +100,8 @@ class Check(_Strict):
     value_type: Literal["tuple", "set", "tuple_list"] | None = None
     message: str | None = None
     axis: Literal["goal", "concept"] | None = None
+    # file_contains / file_equals only: the virtual lab file to check.
+    file: str | None = None
     # call_returns only: the learner's function ``name`` is called with these.
     args: list[Any] | None = None
     kwargs: dict[str, Any] | None = None
@@ -106,6 +117,9 @@ class Check(_Strict):
             "no_reassign": ["name"],
             "required_syntax": ["syntax"],
             "call_returns": ["name"],
+            "call_raises": ["name", "text"],
+            "file_contains": ["file", "text"],
+            "file_equals": ["file"],
         }[self.type]
         missing = [f for f in needed if getattr(self, f) is None]
         if missing:
@@ -114,7 +128,9 @@ class Check(_Strict):
 
     def spec(self) -> dict[str, Any]:
         return self.model_dump(exclude_none=True) | (
-            {"value": self.value} if self.type in ("var_equals", "call_returns") else {}
+            {"value": self.value}
+            if self.type in ("var_equals", "call_returns", "file_equals")
+            else {}
         )
 
 
@@ -146,13 +162,15 @@ class Challenge(_Strict):
     wrong_attempts: list[WrongAttempt] = Field(default_factory=list)
     success_text: str = "Correct!"
     inputs: list[str] = Field(default_factory=list)
+    # Virtual lab files the challenge starts with: {name: text}.
+    files: dict[str, str] = Field(default_factory=dict)
 
     def calls(self) -> list[dict[str, Any]]:
-        """The function calls the worker makes for this challenge's call_returns checks."""
+        """The function calls the worker makes for call_returns and call_raises checks."""
         return [
             {"function": c.name, "args": list(c.args or []), "kwargs": dict(c.kwargs or {})}
             for c in self.checks
-            if c.type == "call_returns"
+            if c.type in ("call_returns", "call_raises")
         ]
 
     @model_validator(mode="after")
@@ -169,7 +187,14 @@ class Level(_Strict):
     objective: str
     concepts: list[str]
     scene: Literal[
-        "conveyor_belt", "memory_vault", "cargo_grid", "locker_wall", "machine_forge", "console"
+        "conveyor_belt",
+        "memory_vault",
+        "cargo_grid",
+        "locker_wall",
+        "machine_forge",
+        "console",
+        "lab_shelves",
+        "lab_toolbox",
     ]
     story: Story
     lesson_cards: list[LessonCard] = Field(min_length=1)

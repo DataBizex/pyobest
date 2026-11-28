@@ -27,6 +27,7 @@ from pyobest.engine.sandbox.models import (
 from pyobest.engine.sandbox.restricted import OutputBuffer, OutputLimitError, make_builtins
 from pyobest.engine.sandbox.safety import scan
 from pyobest.engine.sandbox.serialize import encode, safe_type_name
+from pyobest.engine.sandbox.vfs import VirtualFiles
 from pyobest.engine.tracer import LEARNER_FILENAME, Tracer
 
 _SAFE_ARG_TYPES = (int, float, str, bool, type(None))
@@ -132,8 +133,9 @@ def execute(request: RunRequest) -> RunResult:
             tracer.record_output(text)
 
     output = OutputBuffer(request.max_output, on_write)
+    lab_files = VirtualFiles(request.files)
     namespace: dict[str, Any] = {
-        "__builtins__": make_builtins(output, request.inputs),
+        "__builtins__": make_builtins(output, request.inputs, lab_files),
         "__name__": "__main__",
     }
 
@@ -142,7 +144,7 @@ def execute(request: RunRequest) -> RunResult:
         if request.setup_code.strip():
             exec(compile(request.setup_code, "<setup>", "exec"), namespace)  # noqa: S102
         code_obj = compile(request.code, LEARNER_FILENAME, "exec")
-        tracer = Tracer(namespace, request.code, request.watch, request.max_steps)
+        tracer = Tracer(namespace, request.code, request.watch, request.max_steps, lab_files.files)
         tracer.baseline()
         result.snapshots.append(tracer.initial_snapshot())
         if not request.trace:
@@ -205,6 +207,7 @@ def execute(request: RunRequest) -> RunResult:
         and value.__code__.co_filename == LEARNER_FILENAME
         and not name.startswith("_")
     )
+    result.files = dict(lab_files.files)
     result.output_truncated = result.output_truncated or output.truncated
     if tracer is not None:
         result.events = tracer.events

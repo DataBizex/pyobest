@@ -12,12 +12,22 @@ import re
 from dataclasses import dataclass
 
 ALLOWED_MODULES = frozenset(
-    {"math", "random", "statistics", "string", "collections", "itertools", "json"}
+    {
+        "math",
+        "random",
+        "statistics",
+        "string",
+        "collections",
+        "itertools",
+        "json",
+        "csv",
+        "datetime",
+    }
 )
 
+# open() is not here: learner code gets the virtual lab files (vfs.py) instead.
 FORBIDDEN_NAMES = frozenset(
     {
-        "open",
         "exec",
         "eval",
         "compile",

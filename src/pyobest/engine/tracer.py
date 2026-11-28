@@ -27,6 +27,8 @@ _SKIP_TYPES = (types.ModuleType, types.FunctionType, types.BuiltinFunctionType, 
 # Snapshots keep at most this many function frames: the first 2 and the last 6, so deep
 # recursion stays small. ``hidden_frames`` counts the ones left out.
 MAX_SNAPSHOT_FRAMES = 8
+# Snapshots and file events keep at most this much of each virtual lab file.
+SNAPSHOT_FILE_CHARS = 2000
 FRAMES_KEPT_AT_START = 2
 
 
@@ -127,6 +129,7 @@ class Tracer:
         source: str,
         watch: list[str] | None = None,
         max_steps: int = 2000,
+        files: dict[str, str] | None = None,
     ) -> None:
         self.namespace = namespace
         self.watch = watch
@@ -151,6 +154,9 @@ class Tracer:
         self._exception_snapshot = False
         # frame_id -> {name: object_id} as last recorded (for ``local`` events).
         self._locals: dict[str, dict[str, str]] = {}
+        # The virtual lab files (the live dict the file store writes into).
+        self._files = files if files is not None else {}
+        self._files_seen: dict[str, str] = dict(self._files)
 
     # ----- ids -----------------------------------------------------------------
     def object_id(self, obj: Any) -> str:
@@ -201,12 +207,46 @@ class Tracer:
                 for oid in sorted(used, key=_id_order)
             },
         }
+        if self._files:
+            snapshot["files"] = {
+                name: text[:SNAPSHOT_FILE_CHARS] for name, text in sorted(self._files.items())
+            }
+        tools = self._tools()
+        if tools:
+            snapshot["tools"] = tools
         if self._stack:
             snapshot["frames"] = frames
             hidden = len(self._stack) - len(frames)
             if hidden:
                 snapshot["hidden_frames"] = hidden
         return snapshot
+
+    def _tools(self) -> list[str]:
+        """Names bound to imported modules and library functions (the lab toolbox)."""
+        tools = []
+        for name, value in list(self.namespace.items()):
+            if name.startswith("_"):
+                continue
+            if isinstance(value, types.ModuleType):
+                tools.append(name)
+            elif isinstance(value, (types.BuiltinFunctionType, types.FunctionType, type)):
+                module = getattr(value, "__module__", None)
+                code = getattr(value, "__code__", None)
+                learner = code is not None and code.co_filename == LEARNER_FILENAME
+                if type(module) is str and not learner and module not in ("builtins", "__main__"):
+                    tools.append(f"{name} ({module.split('.')[0].lstrip('_')})")
+        return tools
+
+    def _file_events(self, step: int, line: int) -> None:
+        for name, text in sorted(self._files.items()):
+            before = self._files_seen.get(name)
+            if before != text:
+                self.events.append(
+                    ev.to_dict(
+                        ev.FileEvent(step, line, name, text[:SNAPSHOT_FILE_CHARS], before is None)
+                    )
+                )
+        self._files_seen = dict(self._files)
 
     # ----- function frames ---------------------------------------------------------
     def _frame_locals(self, frame: types.FrameType) -> dict[str, str]:
@@ -391,6 +431,7 @@ class Tracer:
                     ev.to_dict(ev.BindingEvent(step, line, name, None, prev, None, "unbound"))
                 )
         self._bindings = new_bindings
+        self._file_events(step, line)
         if self._pending_output:
             text = "".join(self._pending_output)
             self._pending_output = []

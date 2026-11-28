@@ -73,6 +73,10 @@ def call_path(error: ErrorInfo) -> list[tuple[int, str]]:
     return [(int(line), str(fn)) for line, fn in error.traceback if line]
 
 
+# The lab file names reach the handlers through the variables dict under this key
+# (a name learner code can never use, because it is a dunder).
+LAB_FILES_KEY = "__lab_files__"
+
 # A question for every error type, used when a handler has no sharper one.
 QUESTIONS = {
     "SyntaxError": "Which bracket, quote or colon on that line is missing or extra?",
@@ -88,6 +92,9 @@ QUESTIONS = {
     "KeyError": "Which keys does the dictionary really have at this moment?",
     "RuntimeError": "Is the loop changing the same collection it goes through?",
     "Timeout": "What makes the loop stop, and does that ever happen?",
+    "FileNotFoundError": "Which files does the lab really have, and is the name spelled "
+    "exactly the same?",
+    "ImportError": "Which names does that module really have?",
 }
 
 
@@ -118,9 +125,12 @@ def translate(
     code: str,
     final_variables: dict[str, Any] | None = None,
     vocab: dict[str, str] | None = None,
+    files: list[str] | None = None,
 ) -> Explanation:
     words = {**GENERIC_VOCAB, **(vocab or {})}
     variables = final_variables or {}
+    if files is not None:
+        variables = {**variables, LAB_FILES_KEY: sorted(files)}
     real = f"{error.type}: {error.message}" if error.message else error.type
     where = f" on line {error.line}" if error.line else ""
     handler = _HANDLERS.get(error.type)
@@ -441,6 +451,15 @@ def _value(
             "int() only works on text that looks like a whole number, like '42'.",
             "",
         )
+    if "could not convert string to float" in msg:
+        return Explanation(
+            "float() could not turn that text into a number.",
+            "float() only works on text that looks like a number, like '12.5'. Empty text "
+            "and words such as 'n/a' are not numbers.",
+            "",
+            possible_cause="A header line or a missing value was read as data. Skip it, or "
+            "catch ValueError and count it.",
+        )
     return Explanation(
         "A value had the right type but a wrong content.",
         "Check the value you passed to the function on this line.",
@@ -739,6 +758,68 @@ def _runtime(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]
     )
 
 
+# ----- files and imports (Zone 4) ------------------------------------------------------------
+def _file_not_found(
+    error: ErrorInfo, code: str, variables: dict[str, Any], _w: dict[str, str]
+) -> Explanation:
+    match = re.search(r"No such file or directory: '([^']*)'", error.message or "")
+    name = match.group(1) if match else "?"
+    files = [str(f) for f in variables.get(LAB_FILES_KEY, [])]
+    close = difflib.get_close_matches(name, files, n=1, cutoff=0.5)
+    have = ", ".join(repr(f) for f in files) if files else "no files yet"
+    cause = (
+        f"Did you mean {close[0]!r}? File names must match exactly."
+        if close
+        else "The name may be misspelled, or the file is made later in the program."
+    )
+    return Explanation(
+        f"There is no lab file called {name!r}.",
+        f"open() in reading mode needs a file that exists. The lab has: {have}.",
+        "",
+        possible_cause=cause,
+    )
+
+
+def _import(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    msg = error.message or ""
+    match = re.search(r"cannot import name '([^']+)' from '([^']+)'", msg)
+    if not match:
+        return Explanation(
+            "Python could not import that.",
+            "Check the module name and the names after import.",
+            "",
+        )
+    name, module = match.group(1), match.group(2)
+    public = _module_names(module)
+    close = difflib.get_close_matches(name, public, n=3, cutoff=0.5)
+    cause = (
+        f"Did you mean {', '.join(close)}?"
+        if close
+        else f"Look up which tools {module} has; '{name}' is not one of them."
+    )
+    return Explanation(
+        f"The module {module} has no '{name}'.",
+        f"from {module} import ... only works with names the module really has.",
+        "",
+        possible_cause=cause,
+    )
+
+
+def _module_names(module: str) -> list[str]:
+    """Public names of an allowed standard-library module (read in the app, never learner code)."""
+    from pyobest.engine.sandbox.safety import ALLOWED_MODULES
+
+    if module.split(".")[0] not in ALLOWED_MODULES:
+        return []
+    import importlib
+
+    try:
+        mod = importlib.import_module(module)
+    except ImportError:
+        return []
+    return [n for n in dir(mod) if not n.startswith("_")]
+
+
 _HANDLERS = {
     "SyntaxError": _syntax,
     "IndentationError": _syntax,
@@ -761,4 +842,6 @@ _HANDLERS = {
     "WorkerError": _crash,
     "EOFError": _eof,
     "SafetyError": _safety,
+    "FileNotFoundError": _file_not_found,
+    "ImportError": _import,
 }

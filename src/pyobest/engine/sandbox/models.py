@@ -45,6 +45,8 @@ class RunRequest:
     # Learner functions to call after the program ran, untraced, for call_returns checks:
     # [{"function": name, "args": [...], "kwargs": {...}}]
     calls: list[dict[str, Any]] = field(default_factory=list)
+    # Virtual lab files the program can open(): {name: text}.
+    files: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -100,6 +102,8 @@ class RunResult:
     # One entry per RunRequest.calls item: {"call", "value", "type", "printed", "error"}
     # ("error" is None, "missing" when there is no such function, or "Type: message").
     call_results: list[dict[str, Any]] = field(default_factory=list)
+    # The virtual lab files at the end of the run: {name: text}.
+    files: dict[str, str] = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:

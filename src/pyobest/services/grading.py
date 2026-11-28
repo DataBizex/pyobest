@@ -47,6 +47,7 @@ def request_for(challenge: Challenge, code: str) -> RunRequest:
         setup_code=challenge.setup,
         inputs=list(challenge.inputs),
         calls=challenge.calls(),
+        files=dict(challenge.files),
     )
 
 
@@ -59,7 +60,9 @@ def grade_result(level: Level, challenge: Challenge, code: str, result: RunResul
     evaluation = evaluate(checks, code, result, success_text=challenge.success_text)
     explanation = None
     if result.error is not None:
-        explanation = translate(result.error, code, result.final_variables, vocab_for(level))
+        explanation = translate(
+            result.error, code, result.final_variables, vocab_for(level), list(result.files)
+        )
     feedback = evaluation.summary
     if explanation is not None:
         feedback = f"{explanation.title} {explanation.friendly}".strip()

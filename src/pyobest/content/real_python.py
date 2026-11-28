@@ -19,6 +19,14 @@ def make_script(level: Level, challenge: Challenge, code: str) -> str:
     lines += [
         "",
     ]
+    if challenge.files:
+        lines.append(
+            "# Lab files (Pyobest kept these for you; this creates them next to the script)"
+        )
+        for name, text in challenge.files.items():
+            lines.append(f'with open({name!r}, "w") as lab_file:')
+            lines.append(f"    lab_file.write({text!r})")
+        lines.append("")
     setup = challenge.setup.strip()
     if setup:
         lines += ["# Starting values (Pyobest set these up for you)", setup, ""]

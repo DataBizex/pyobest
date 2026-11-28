@@ -1,0 +1,168 @@
+{
+ "schema_version": "3",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "good",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "name": "text",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": "4",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "object_id": "obj_1",
+   "names": [
+    "good"
+   ],
+   "operation": "append",
+   "before": [],
+   "after": [
+    4
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 5,
+   "line": 8,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 8,
+   "name": "done",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": "4",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 6,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 2,
+   "name": "text",
+   "object_id": "obj_3",
+   "previous_object_id": "obj_2",
+   "value": "x",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 7,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 8,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 10,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 10,
+   "line": 6,
+   "object_id": "obj_1",
+   "names": [
+    "good"
+   ],
+   "operation": "append",
+   "before": [
+    4
+   ],
+   "after": [
+    4,
+    0
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     1,
+     1,
+     1,
+     2
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 11,
+   "line": 8,
+   "kind": "step"
+  },
+  {
+   "step": 11,
+   "line": 8,
+   "name": "done",
+   "object_id": "obj_3",
+   "previous_object_id": "obj_2",
+   "value": "x",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 12,
+   "line": 2,
+   "kind": "step"
+  }
+ ]
+}

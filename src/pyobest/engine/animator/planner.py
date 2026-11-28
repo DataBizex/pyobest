@@ -225,6 +225,13 @@ def describe_step(events: list[dict[str, Any]]) -> list[str]:
                 f"Line {line}: inside {ev['function']}(), the local name '{ev['name']}' "
                 f"points to {display(ev['value'])} ({ev['object_id']})."
             )
+        elif kind == "file":
+            verb = "created" if ev.get("created") else "changed"
+            count = len(str(ev.get("text", "")).splitlines())
+            lines.append(
+                f"Line {line}: the lab file {ev['name']!r} was {verb}; it now has "
+                f"{count} line{'s' if count != 1 else ''}."
+            )
         elif kind == "output":
             lines.append(f"Line {line}: printed {ev['text'].rstrip()!r}.")
         elif kind == "exception":

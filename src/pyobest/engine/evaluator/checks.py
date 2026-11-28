@@ -12,7 +12,11 @@ Check specs are plain dicts (they come from level JSON):
 - ``{"type": "max_lines", "count": 3}``                                  concept axis
 - ``{"type": "no_reassign", "name": "crates"}``                          concept axis
 - ``{"type": "required_syntax", "syntax": ["if", "for"]}``              concept axis
+- ``{"type": "file_contains", "file": "out.txt", "text": "..."}``         goal axis
+- ``{"type": "file_equals", "file": "summary.json", "value": {...}}``      goal axis
+  (text value: exact text; any other value: the file is read as JSON)
 - ``{"type": "call_returns", "name": "double", "args": [7], "value": 14}``  goal axis
+- ``{"type": "call_raises", "name": "parse", "args": ["x"], "text": "ValueError"}``  goal axis
   (the worker calls the learner's function after the program; see RunRequest.calls)
 
 Every spec may add ``"message"`` (feedback when it fails) and ``"axis"``.
@@ -21,6 +25,7 @@ Every spec may add ``"message"`` (feedback when it fails) and ``"axis"``.
 from __future__ import annotations
 
 import ast
+import json
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -39,6 +44,9 @@ DEFAULT_AXIS = {
     "no_reassign": CONCEPT,
     "required_syntax": CONCEPT,
     "call_returns": GOAL,
+    "call_raises": GOAL,
+    "file_contains": GOAL,
+    "file_equals": GOAL,
 }
 
 # Statement kinds a level can ask for, with the words used in feedback.
@@ -63,6 +71,12 @@ SYNTAX_NAMES = {
     "comprehension": "a comprehension such as [x * 2 for x in items]",
     "global": "global",
     "docstring": 'a docstring (a """text""" line right under def)',
+    "try": "try and except",
+    "except_named": "except with the name of the error, such as except ValueError:",
+    "raise": "raise",
+    "finally": "finally",
+    "with": "with open(...) as f:",
+    "import": "import",
 }
 
 
@@ -167,7 +181,20 @@ def _syntax_used(tree: ast.AST) -> set[str]:
             found.add("comprehension")
         elif isinstance(node, ast.Global):
             found.add("global")
+        elif isinstance(node, ast.Try):
+            found.add("try")
+            if node.finalbody:
+                found.add("finally")
+        elif isinstance(node, ast.Raise):
+            found.add("raise")
+        elif isinstance(node, ast.With):
+            found.add("with")
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            found.add("import")
     # An else block holding only an if reads the same as elif in the AST; both count.
+    handlers = [h for n in ast.walk(tree) if isinstance(n, ast.Try) for h in n.handlers]
+    if handlers and all(h.type is not None for h in handlers):
+        found.add("except_named")
     return found
 
 
@@ -260,6 +287,10 @@ def run_check(
         )
     if kind == "call_returns":
         return _call_outcome(spec, result, outcome)
+    if kind == "call_raises":
+        return _raises_outcome(spec, result, outcome)
+    if kind in ("file_contains", "file_equals"):
+        return _file_outcome(spec, result, outcome)
     if kind == "stdout_contains":
         text = spec["text"]
         passed = text in result.stdout
@@ -297,6 +328,53 @@ def run_check(
             f"Change '{name}' in place. Do not write '{name} = ...' in this challenge.",
         )
     raise ValueError(f"Unknown check type: {kind}")
+
+
+def _file_outcome(spec: dict[str, Any], result: RunResult, outcome: Any) -> CheckOutcome:
+    name = spec["file"]
+    if name not in result.files:
+        made = ", ".join(repr(n) for n in sorted(result.files)) or "none"
+        return outcome(False, f"There is no file called {name!r} yet. Lab files now: {made}.")
+    text = result.files[name]
+    if spec["type"] == "file_contains":
+        wanted = spec["text"]
+        first = text.splitlines()[0] if text.strip() else "(empty)"
+        return outcome(
+            wanted in text,
+            f"{name!r} should contain {wanted!r}. It starts with {first!r}.",
+        )
+    expected = spec.get("value")
+    if isinstance(expected, str):
+        ok = text.rstrip("\n") == expected.rstrip("\n")
+        return outcome(ok, f"{name!r} should hold {expected!r}, but it holds {text!r}.")
+    try:
+        actual = json.loads(text)
+    except ValueError:
+        return outcome(False, f"{name!r} should hold JSON, but it holds {text[:60]!r}.")
+    return outcome(
+        _equal(actual, expected),
+        f"{name!r} should hold {json.dumps(expected)}, but it holds {json.dumps(actual)}.",
+    )
+
+
+def _raises_outcome(spec: dict[str, Any], result: RunResult, outcome: Any) -> CheckOutcome:
+    name = spec["name"]
+    wanted = spec["text"]
+    text = call_text(name, spec.get("args"), spec.get("kwargs"))
+    entry = next((e for e in result.call_results if e.get("call") == text), None)
+    if entry is None or entry.get("error") == "missing":
+        return outcome(
+            False, f"There is no function called {name}() yet. Make it with def {name}(...):"
+        )
+    error = str(entry.get("error") or "")
+    if not error:
+        return outcome(
+            False,
+            f"{text} should raise {wanted}, but it gives back {display(entry.get('value'))}.",
+        )
+    return outcome(
+        error.split(":")[0] == wanted, f"{text} should raise {wanted}, but it raised {error}."
+    )
 
 
 def _expected(spec: dict[str, Any]) -> Any:

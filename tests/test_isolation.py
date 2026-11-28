@@ -75,12 +75,18 @@ def test_allowed_modules_do_not_lead_outside(code, tmp_path):
 
 def test_learner_can_not_write_files_through_any_route(tmp_path):
     target = tmp_path / "written.txt"
-    for code in (
-        f"open({str(target)!r}, 'w')\n",
-        f"import json\njson.codecs.open({str(target)!r}, 'w')\n",
-    ):
-        assert not run(code).ok
+    # open() is the virtual lab: the "file" lands in the run's lab files, never on disk.
+    result = run(f"with open({str(target)!r}, 'w') as f:\n    f.write('x')\n")
+    assert result.ok and str(target).replace("\\", "/") in result.files
+    assert not run(f"import json\njson.codecs.open({str(target)!r}, 'w')\n").ok
     assert not target.exists()
+
+
+def test_learner_can_not_read_real_files(tmp_path):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("private", encoding="utf-8")
+    result = run(f"text = open({str(secret)!r}).read()\n")
+    assert result.error is not None and result.error.type == "FileNotFoundError"
 
 
 # ----- 2. the audit-hook guard, in a fresh process --------------------------------------

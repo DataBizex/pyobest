@@ -1,6 +1,6 @@
 """Versioned event format produced by the tracer.
 
-Schema version "2". Every event is a plain dict with a ``kind`` key and the
+Schema version "3". Every event is a plain dict with a ``kind`` key and the
 ``step`` and ``line`` it belongs to. Step numbers start at 1; a step is one executed
 learner line; after a function returns, the caller's line gets a new step, where the
 return value arrives.
@@ -24,6 +24,12 @@ Kinds:
 - ``local``     {step, line, frame_id, function, name, object_id, previous_object_id,
                  value, type_name}  (a name inside a function now points somewhere new)
 
+- ``file``      {step, line, name, text, created}  (a virtual lab file was written)
+
+Schema "3" added ``file`` events and two snapshot fields: ``files`` ({name: text} of the
+virtual lab files, when there are any) and ``tools`` (names bound to imported modules
+and library functions, for example ["math", "mean (statistics)"]).
+
 Schema "2" added ``call``, ``return`` and ``local`` and the ``frames`` of snapshots:
 [{frame_id, function, depth, line, locals: {name: object_id}}], at most 8 frames
 (the first 2 and the last 6) with ``hidden_frames`` counting the rest.
@@ -34,7 +40,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 
 LIST_METHODS = (
     "append",
@@ -150,8 +156,19 @@ class LocalEvent:
     kind: str = "local"
 
 
+@dataclass
+class FileEvent:
+    step: int
+    line: int
+    name: str
+    text: str
+    created: bool
+    kind: str = "file"
+
+
 Event = (
-    StepEvent
+    FileEvent
+    | StepEvent
     | BindingEvent
     | MutationEvent
     | OutputEvent
@@ -185,5 +202,6 @@ def changed_steps(events: list[dict[str, Any]]) -> list[int]:
         "call",
         "return",
         "local",
+        "file",
     }
     return sorted({int(e["step"]) for e in events if e["kind"] in interesting})

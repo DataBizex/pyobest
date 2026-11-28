@@ -62,7 +62,7 @@ def test_blocked_dunder_access():
 
 
 def test_blocked_builtins():
-    for code in ("open('x.txt')\n", "eval('1+1')\n", "exec('x=1')\n", "getattr(1, 'real')\n"):
+    for code in ("eval('1+1')\n", "exec('x=1')\n", "getattr(1, 'real')\n"):
         result = run(code)
         assert result.error is not None and result.error.kind == "safety", code
 
