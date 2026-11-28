@@ -34,6 +34,11 @@ class RunService(QObject):
         self._tag = ""
 
     @property
+    def tag(self) -> str:
+        """Tag of the run in progress ("" when idle)."""
+        return self._tag if self._thread is not None else ""
+
+    @property
     def busy(self) -> bool:
         return self._thread is not None
 

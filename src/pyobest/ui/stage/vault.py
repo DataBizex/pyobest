@@ -22,6 +22,8 @@ BOX_W, BOX_H = 230.0, 54.0
 ROW = 70.0
 BOX_X = 300.0
 
+VAULT_EMPTY = "Nothing in the vault yet. Your code will put name tags here."
+
 
 def _short(text: str, limit: int = 24) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
@@ -39,6 +41,7 @@ class VaultStage(QGraphicsView):
         self.tags: dict[str, str] = {}  # name -> object id (for tests)
         self.boxes: dict[str, str] = {}  # object id -> value text
         self.changed: set[str] = set()
+        self.empty_text = VAULT_EMPTY
         self.show_snapshot(None)
 
     def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
@@ -48,8 +51,10 @@ class VaultStage(QGraphicsView):
     def _fit(self) -> None:
         self.fitInView(self._scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
 
-    def reset(self) -> None:
+    def reset(self, empty_text: str = "") -> None:
+        """Clear the vault. ``empty_text`` is shown until a snapshot arrives."""
         self._last = {}
+        self.empty_text = empty_text or VAULT_EMPTY
         self.show_snapshot(None)
 
     def show_snapshot(self, snapshot: dict[str, Any] | None) -> None:
@@ -73,7 +78,7 @@ class VaultStage(QGraphicsView):
 
         if not bindings:
             text = (
-                "The vault is empty. Run some code!"
+                self.empty_text
                 if snapshot is None
                 else "No name tags yet. Printed text is in the Output tab."
             )

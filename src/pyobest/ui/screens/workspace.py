@@ -32,6 +32,11 @@ from pyobest.ui.widgets.common import (
 
 TAB_OUTPUT, TAB_ERRORS, TAB_VARIABLES, TAB_EXPLANATION = range(4)
 
+RUN_HINT = "▶ Press Run to see what your code does."
+START_HINT = "These are the starting values for this challenge. " + RUN_HINT
+LOADING_START = "Loading the starting values…"
+BELT_EMPTY = "The belt is empty. Your code will put crates on it."
+
 
 class Workspace(QWidget):
     run_clicked = Signal()
@@ -102,6 +107,8 @@ class Workspace(QWidget):
         rl.addWidget(self.stage, 1)
         rl.addWidget(self.vault, 1)
         rl.addWidget(self.stage_off)
+        self.stage_hint = label(RUN_HINT, "Muted")
+        rl.addWidget(self.stage_hint)
         self.controls = ReplayControls()
         rl.addWidget(self.controls)
         self.feedback = FeedbackBanner()
@@ -160,7 +167,13 @@ class Workspace(QWidget):
         code: str,
         read_only: bool = False,
         hints: bool = True,
+        starting: bool = False,
     ) -> None:
+        """Set up the workspace for a new task.
+
+        ``starting`` means a setup run will deliver the starting values shortly
+        (see ``show_starting_state``); until then the stage says it is loading.
+        """
         self.kind_label.setText(kind)
         self.title_label.setText(title)
         self.instructions.setText(instructions)
@@ -177,9 +190,20 @@ class Workspace(QWidget):
         self.explanation.setPlainText("")
         self.variables.reset()
         self.stage.set_state([])
-        self.stage.set_caption("")
-        self.vault.reset()
+        self.stage.set_caption(LOADING_START if starting else BELT_EMPTY)
+        self.vault.reset(LOADING_START if starting else "")
+        self.stage_hint.setText(RUN_HINT)
+        self.stage_hint.show()
         self._show_stage(True)
+
+    def show_starting_state(self, result: RunResult) -> None:
+        """Show the challenge's starting values (from its setup code) before any run."""
+        self.replay.load(result)
+        bound = bool(result.snapshots and result.snapshots[-1].get("bindings"))
+        if not self.stage.values:
+            self.stage.set_caption(BELT_EMPTY)
+        self.stage_hint.setText(START_HINT if bound else RUN_HINT)
+        self.stage_hint.show()
 
     def show_hint(self, text: str, code: str = "") -> None:
         self.hint_box.setText(text + (f"\n\n{code}" if code else ""))
@@ -208,6 +232,7 @@ class Workspace(QWidget):
         elif self.tabs.currentIndex() == TAB_ERRORS:
             self.tabs.setCurrentIndex(TAB_VARIABLES)
         self.editor.set_error_line(result.error.line if result.error else None)
+        self.stage_hint.hide()
         self.explanation.setPlainText("")
         self.variables.reset()
         self._show_stage(True)

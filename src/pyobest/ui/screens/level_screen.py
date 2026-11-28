@@ -13,7 +13,7 @@ from pyobest.services.grading import blank_feedback, grade_result
 from pyobest.services.level_session import LevelSession
 from pyobest.services.run_service import RunService
 from pyobest.ui.screens.level_pages import LessonPage, PredictPage, RealPythonPage, ResultPage
-from pyobest.ui.screens.workspace import Workspace
+from pyobest.ui.screens.workspace import LOADING_START, Workspace
 from pyobest.ui.widgets.common import Header
 
 KIND_NAMES = {"fill": "Fill the blanks", "fix": "Fix Glitch's bug", "write": "Write it yourself"}
@@ -117,6 +117,7 @@ class LevelScreen(QWidget):
             ch.title,
             ch.instructions,
             state.last_code or ch.starter,
+            starting=bool(ch.setup.strip()),
         )
         self.workspace.next_btn.setText(
             "Next challenge ▶" if n < total else "See it in real Python ▶"
@@ -170,6 +171,8 @@ class LevelScreen(QWidget):
 
     def run_current(self) -> None:
         if self.runner.busy:
+            if self.runner.tag == "setup":
+                self.workspace.feedback.show_status("info", "One moment: " + LOADING_START)
             return
         code = self.workspace.editor.code()
         if self.phase == "challenge":
@@ -193,7 +196,7 @@ class LevelScreen(QWidget):
         self.workspace.set_running(False)
         if tag == "setup":
             if self.phase == "challenge" and result.snapshots:
-                self.workspace.replay.load(result)
+                self.workspace.show_starting_state(result)
                 self.workspace.feedback.clear_status()
             return
         if tag == "observe" and self.phase == "observe":
