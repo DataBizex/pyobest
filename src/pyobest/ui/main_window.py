@@ -114,7 +114,7 @@ class MainWindow(QMainWindow):
             "⏳ Coming soon: a free editor to try any Python you like, with the same replay stage.",
         )
         self.progress_page = ProgressScreen(self.store)
-        self.settings = SettingsScreen(self.settings_data)
+        self.settings = SettingsScreen(self.settings_data, self.store.path.parent)
         self.settings.changed.connect(self.change_settings)
         self.settings.reset_progress.connect(self.reset_progress)
         self._pages = {

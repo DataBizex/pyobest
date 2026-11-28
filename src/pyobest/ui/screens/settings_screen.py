@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -17,7 +19,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from pyobest import __version__
+from pyobest.data.progress import default_data_dir
 from pyobest.data.settings import REPLAY_SPEEDS, TEXT_SIZE_LABELS, TEXT_SIZES, AppSettings
+from pyobest.ui.about import AboutDialog
 from pyobest.ui.widgets.common import button, label, panel
 
 
@@ -35,9 +40,15 @@ class SettingsScreen(QWidget):
     changed = Signal(object)  # AppSettings
     reset_progress = Signal()
 
-    def __init__(self, settings: AppSettings, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        settings: AppSettings,
+        data_dir: Path | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.settings = settings
+        self.data_dir = data_dir or default_data_dir()
         outer = QVBoxLayout(self)
         outer.setContentsMargins(24, 20, 24, 20)
         outer.addWidget(label("Settings", "Title"))
@@ -112,7 +123,24 @@ class SettingsScreen(QWidget):
         self.reset_btn = button("✖ Reset all progress…")
         lay.addWidget(self.reset_btn, 0, Qt.AlignmentFlag.AlignLeft)
         self.body.addWidget(box)
-        self.extra = self.body  # later sections (playtest log, files, about) go here
+        # Files and about.
+        box, lay = _section(
+            "Files and about",
+            "Your progress (progress.db) and the app log (logs/pyobest.log, for crashes and "
+            "errors) are kept in this folder:",
+        )
+        self.data_path = label(str(self.data_dir))
+        self.data_path.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        row = QHBoxLayout()
+        self.open_folder_btn = button("Open data folder")
+        self.about_btn = button(f"About Pyobest (version {__version__})")
+        row.addWidget(self.open_folder_btn)
+        row.addWidget(self.about_btn)
+        row.addStretch(1)
+        lay.addWidget(self.data_path)
+        lay.addLayout(row)
+        self.body.addWidget(box)
+        self.about: AboutDialog | None = None
         self.body.addStretch(1)
 
         self._loading = False
@@ -123,6 +151,8 @@ class SettingsScreen(QWidget):
         self.replay_speed.currentIndexChanged.connect(self._emit)
         self.text_size.currentIndexChanged.connect(self._emit)
         self.reset_btn.clicked.connect(self._reset)
+        self.open_folder_btn.clicked.connect(self.open_data_folder)
+        self.about_btn.clicked.connect(self.show_about)
 
     def add_section(self, widget: QWidget) -> None:
         """Add a section above the bottom stretch."""
@@ -158,6 +188,18 @@ class SettingsScreen(QWidget):
         self.volume.setEnabled(self.settings.sound_on)
         self.status.setText("✔ Saved")
         self.changed.emit(self.settings)
+
+    # ----- files and about --------------------------------------------------------------
+    def open_data_folder(self) -> bool:
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        return QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.data_dir)))
+
+    def show_about(self) -> AboutDialog:
+        if self.about is None:
+            self.about = AboutDialog(self)
+        self.about.show()
+        self.about.raise_()
+        return self.about
 
     # ----- reset ---------------------------------------------------------------------
     def confirm_reset(self) -> bool:

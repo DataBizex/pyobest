@@ -36,9 +36,12 @@ def apply_text_size(ui_pt: int, code_pt: int) -> None:
 
 
 def run_app(argv: list[str] | None = None) -> int:
+    from pyobest.services.applog import install_qt_message_handler, setup_logging
     from pyobest.ui.main_window import MainWindow
 
+    setup_logging()
     app = create_app(argv)
+    install_qt_message_handler()
     window = MainWindow()
     window.show()
     return app.exec()

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyobest"
-version = "0.1.0"
+dynamic = ["version"]
 description = "A desktop game that teaches Python through real code and visual replays."
 readme = "README.md"
 license = { text = "MIT" }
@@ -24,6 +24,10 @@ dev = ["pytest>=8", "pytest-qt>=4.3", "ruff>=0.5", "mypy>=1.10"]
 
 [project.scripts]
 pyobest = "pyobest.__main__:main"
+
+[tool.setuptools.dynamic]
+# The version lives in one place: pyobest.__version__ (src/pyobest/__init__.py).
+version = { attr = "pyobest.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

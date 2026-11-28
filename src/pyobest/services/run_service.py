@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import logging
+
 from PySide6.QtCore import QObject, QThread, Signal
 
 from pyobest.engine.sandbox import ErrorInfo, RunRequest, RunResult, run_code
+
+log = logging.getLogger("pyobest.run")
 
 
 class _RunThread(QThread):
@@ -18,6 +22,7 @@ class _RunThread(QThread):
         try:
             result = run_code(self.request)
         except Exception as exc:  # noqa: BLE001 - never crash the UI on a run
+            log.exception("The code runner failed")
             result = RunResult(error=ErrorInfo("WorkerError", str(exc), None, "limit"))
         self.done.emit(result)
 
@@ -56,6 +61,8 @@ class RunService(QObject):
 
     def _on_done(self, result: RunResult) -> None:
         self._thread = None
+        if result.error is not None and result.error.type in ("WorkerCrash", "WorkerError"):
+            log.warning("Code runner problem: %s: %s", result.error.type, result.error.message)
         self.finished.emit(self._tag, result)
 
     def wait(self, ms: int = 10_000) -> None:
