@@ -1,0 +1,139 @@
+{
+  "id": "L04",
+  "number": 4,
+  "title": "Text Tools",
+  "objective": "Use string methods such as upper(), strip() and replace(), keep the new string they give back, join text with + and str(), and count characters with len().",
+  "concepts": ["string methods", "strings do not change", "concatenation", "str()", "len of a string"],
+  "scene": "memory_vault",
+  "mastery_text": "Mastery: work with text",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "This is the workshop, Pixel. Text in Python is a string, and strings come with tools: upper(), strip(), replace() and more."},
+      {"speaker": "Glitch", "text": "Tools? I'll make sure nothing you shout ever gets louder."},
+      {"speaker": "Pixel", "text": "Then I'll keep every result."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Well done. A string method always hands you a new string. Keep it with =, or it is gone."},
+      {"speaker": "Glitch", "text": "You kept the result? How annoying."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "Strings have tools",
+      "text": "A tool that belongs to a value is called a method. You call it with a dot: name.upper() gives you the text in capital letters.",
+      "code": "name = \"pixel\"\nloud = name.upper()\nprint(loud)   # PIXEL"
+    },
+    {
+      "title": "The original never changes",
+      "text": "A string can not be changed. A method gives back a new string and leaves the old one as it was. To keep the result, store it with =, often under the same name.",
+      "code": "name = \"pixel\"\nname.upper()          # the new text is made, then lost\nprint(name)           # pixel\nname = name.upper()   # keep it\nprint(name)           # PIXEL"
+    },
+    {
+      "title": "Cleaning text",
+      "text": "strip() removes spaces at both ends. lower() gives small letters. replace(old, new) swaps every old part for a new one. Each gives back a new string.",
+      "code": "raw = \"  Hello  \"\nprint(raw.strip())               # Hello\nprint(\"BYTE\".lower())            # byte\nprint(\"a-b-c\".replace(\"-\", \" \"))  # a b c"
+    },
+    {
+      "title": "Joining text and counting it",
+      "text": "+ joins two strings. A number is not text, so turn it into text with str() first: \"Level \" + 3 stops with a TypeError. len(text) counts the characters, spaces included.",
+      "code": "level = 3\nprint(\"Level \" + str(level))   # Level 3\nprint(len(\"Pixel\"))            # 5"
+    }
+  ],
+  "predict": {
+    "code": "word = \"glitch\"\nword.upper()\nprint(word)",
+    "question": "What does this program print?",
+    "options": ["GLITCH", "glitch", "Glitch", "An error"],
+    "answer": 1,
+    "explanation": "upper() made a new string, \"GLITCH\", but nothing kept it. word still points to the old string, \"glitch\"."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Clean up the label",
+      "instructions": "The label raw has extra spaces. Fill the blanks: clean is raw without the spaces, loud is clean in capitals, and size is how many characters clean has.",
+      "setup": "raw = \"  pixel  \"",
+      "starter": "clean = raw.___()\nloud = clean.___()\nsize = ___(clean)\n",
+      "checks": [
+        {"type": "var_equals", "name": "clean", "value": "pixel"},
+        {"type": "var_equals", "name": "loud", "value": "PIXEL"},
+        {"type": "var_equals", "name": "size", "value": 5},
+        {"type": "required_methods", "methods": ["strip", "upper", "len"]}
+      ],
+      "hints": {
+        "clue": "One tool trims spaces, one makes capital letters, and one counts characters.",
+        "pointer": "Line 1 removes the spaces at both ends of raw. Line 2 makes clean louder. Line 3 uses the counting function from the last card.",
+        "partial": "clean = raw.strip()\nloud = clean.___()\nsize = len(clean)\n",
+        "solution": "clean = raw.strip()\nloud = clean.upper()\nsize = len(clean)\n"
+      },
+      "solutions": ["clean = raw.strip()\nloud = clean.upper()\nsize = len(clean)\n"],
+      "wrong_attempts": [
+        {"code": "clean = raw.___()\nloud = clean.___()\nsize = ___(clean)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "clean = raw.upper()\nloud = clean.upper()\nsize = len(clean)\n", "expected_feedback": "'clean' should be 'pixel', but it is '  PIXEL  '", "note": "upper instead of strip"},
+        {"code": "clean = raw.strip()\nloud = clean.lower()\nsize = len(clean)\n", "expected_feedback": "'loud' should be 'PIXEL', but it is 'pixel'", "note": "lower instead of upper"},
+        {"code": "clean = raw.strip()\nloud = clean.upper()\nsize = len(raw)\n", "expected_feedback": "'size' should be 5, but it is 9", "note": "counted the spaces too"}
+      ],
+      "success_text": "The label is clean!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's silent shout",
+      "instructions": "This code should make Byte's name loud, but it still prints byte. Fix it so name holds \"BYTE\" and the program prints it.",
+      "setup": "name = \"byte\"",
+      "starter": "name.upper()\nprint(name)\n",
+      "checks": [
+        {"type": "var_equals", "name": "name", "value": "BYTE"},
+        {"type": "stdout_contains", "text": "BYTE", "message": "Print name at the end with print(name)."},
+        {"type": "required_methods", "methods": ["upper"]}
+      ],
+      "hints": {
+        "clue": "upper() does its job. Where does the new string go?",
+        "pointer": "Line 1 makes \"BYTE\" and then drops it, because nothing keeps it. Keep the result with name = on that same line.",
+        "partial": "name = name.___()\nprint(name)\n",
+        "solution": "name = name.upper()\nprint(name)\n"
+      },
+      "solutions": [
+        "name = name.upper()\nprint(name)\n",
+        "loud = name.upper()\nname = loud\nprint(name)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "name.upper()\nprint(name)\n", "expected_feedback": "'name' should be 'BYTE', but it is 'byte'", "note": "the planted bug"},
+        {"code": "print(name.upper())\n", "expected_feedback": "'name' should be 'BYTE', but it is 'byte'", "note": "printed the loud text but never kept it"},
+        {"code": "name = \"BYTE\"\nprint(name)\n", "expected_feedback": "Now try it with upper()", "note": "typed the answer"}
+      ],
+      "success_text": "Byte's name is loud and clear!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Make a badge",
+      "instructions": "Make badge hold \"ADA - level 3\": first in capital letters, then \" - level \", then the level number. Use upper() and str(), then print badge.",
+      "setup": "first = \"ada\"\nlevel = 3",
+      "starter": "# badge = ... then print it\n",
+      "checks": [
+        {"type": "var_equals", "name": "badge", "value": "ADA - level 3"},
+        {"type": "stdout_contains", "text": "ADA - level 3", "message": "Print the badge with print(badge)."},
+        {"type": "required_methods", "methods": ["upper", "str"]}
+      ],
+      "hints": {
+        "clue": "Build the badge from three pieces joined with +.",
+        "pointer": "level is a number, not text. Turn it into text with str(level) before you join it, or Python stops with a TypeError.",
+        "partial": "badge = first.upper() + \" - level \" + ___\nprint(badge)\n",
+        "solution": "badge = first.upper() + \" - level \" + str(level)\nprint(badge)\n"
+      },
+      "solutions": [
+        "badge = first.upper() + \" - level \" + str(level)\nprint(badge)\n",
+        "name = first.upper()\nnumber = str(level)\nbadge = name + \" - level \" + number\nprint(badge)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "badge = first.upper() + \" - level \" + level\nprint(badge)\n", "expected_feedback": "can only concatenate str (not \"int\") to str", "note": "joined a number to text"},
+        {"code": "badge = first + \" - level \" + str(level)\nprint(badge)\n", "expected_feedback": "'badge' should be 'ADA - level 3', but it is 'ada - level 3'", "note": "forgot upper()"},
+        {"code": "badge = first.upper() + \"- level\" + str(level)\nprint(badge)\n", "expected_feedback": "'badge' should be 'ADA - level 3', but it is 'ADA- level3'", "note": "spaces missing"},
+        {"code": "badge = \"ADA - level 3\"\nprint(badge)\n", "expected_feedback": "Now try it with upper() and str()", "note": "typed the answer"}
+      ],
+      "success_text": "The badge is ready!"
+    }
+  ],
+  "real_python_tip": "In real Python, strings are immutable: every string method returns a new string and the old one stays the same, which is why name.upper() on a line of its own does nothing useful. Real code often builds text with f-strings, such as f\"{first.upper()} - level {level}\", which turn numbers into text for you."
+}

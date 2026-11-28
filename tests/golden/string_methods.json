@@ -1,0 +1,70 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "name",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": "byte",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "name": "loud",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": "BYTE",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "name",
+   "object_id": "obj_3",
+   "previous_object_id": "obj_1",
+   "value": "byte!",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "name": "size",
+   "object_id": "obj_4",
+   "previous_object_id": null,
+   "value": 5,
+   "type_name": "int",
+   "kind": "binding"
+  }
+ ]
+}

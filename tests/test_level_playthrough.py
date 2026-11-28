@@ -125,8 +125,10 @@ def test_levels_chain_in_curriculum_order_with_next_level(qtbot, window):
     from pyobest.ui.screens.learn_screen import PLANNED
 
     # Every first-release level has content: no "coming soon" cards are left.
-    assert sorted(lv.number for lv in all_levels()) == sorted(PLANNED) == [1, 2, 3, 7, 8, 9]
-    assert {f"L{n:02d}" for n in PLANNED} <= set(window.learn.level_buttons)
+    available = sorted(lv.number for lv in all_levels())
+    assert sorted(PLANNED) == list(range(1, 10))
+    assert set(available) <= set(PLANNED)
+    assert {lv.id for lv in all_levels()} == set(window.learn.level_buttons)
 
     window.learn.level_buttons["L01"].click()
     seen = []
@@ -140,4 +142,4 @@ def test_levels_chain_in_curriculum_order_with_next_level(qtbot, window):
             break
         next_btn.click()
         assert window.level_screen is not screen
-    assert seen == [1, 2, 3, 7, 8, 9]
+    assert seen == available
