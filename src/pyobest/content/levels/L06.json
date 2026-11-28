@@ -1,136 +1,146 @@
 {
   "id": "L06",
   "number": 6,
-  "title": "Loop Line",
-  "objective": "Repeat a block with a for loop and range(): range(stop) starts at 0, range(start, stop) never includes stop, and a running total starts before the loop.",
-  "concepts": ["for loop", "range", "loop variable", "running total"],
+  "title": "Logic Gates",
+  "objective": "Build true/false tests with ==, !=, <, >, <= and >=, combine them with and, or and not, and let if and else act on the result.",
+  "concepts": ["comparisons", "True and False", "and", "or", "not", "if and else"],
   "scene": "memory_vault",
-  "mastery_text": "Mastery: repeat with for and range()",
+  "scene_style": "lights",
+  "review": "Math",
+  "mastery_text": "Mastery: build true/false tests",
   "story": {
     "intro": [
-      {"speaker": "Byte", "text": "Welcome to the assembly line, Pixel. When a job repeats, a for loop does it for you, once for each number."},
-      {"speaker": "Glitch", "text": "I set the line to stop one step early. Nobody counts that carefully."},
-      {"speaker": "Pixel", "text": "I do."}
+      {"speaker": "Byte", "text": "This is the gate room, Pixel. Each gate has a light: ON when its test is True, OFF when it is False."},
+      {"speaker": "Glitch", "text": "I rewired one gate with a single equals sign. Let's see who notices."},
+      {"speaker": "Pixel", "text": "I will check every test."}
     ],
     "outro": [
-      {"speaker": "Byte", "text": "Good work. range() stops just before its end number, and a total starts before the loop."},
-      {"speaker": "Glitch", "text": "You counted all the way to the end? Fine."}
+      {"speaker": "Byte", "text": "Well done. You built tests with comparisons, combined them with and, or and not, and let if choose."},
+      {"speaker": "Glitch", "text": "Two equals signs. Who has time for two equals signs?"}
     ]
   },
   "lesson_cards": [
     {
-      "title": "for repeats a block",
-      "text": "for n in range(3): runs the indented block once for each number. n is a name tag that moves to the next number every round. Watch it move in the vault.",
-      "code": "for n in range(3):\n    print(n)\n# 0\n# 1\n# 2"
+      "title": "Comparisons give True or False",
+      "text": "A comparison is a test. Its answer is True or False. The signs are == (equal), != (not equal), < and > (less, more), <= and >= (or equal).",
+      "code": "print(70 > 50)     # True\nprint(3 == 4)      # False\nprint(50 >= 50)    # True"
     },
     {
-      "title": "range(stop) starts at 0",
-      "text": "range(5) gives five numbers: 0, 1, 2, 3 and 4. It stops just before 5.",
-      "code": "for n in range(5):\n    print(n)   # 0 1 2 3 4, one per line"
+      "title": "== asks, = stores",
+      "text": "One = puts a name tag on a value. Two == ask whether two values are equal. A test always needs the question, so it needs ==.",
+      "code": "energy = 50            # store\nprint(energy == 50)    # ask: True"
     },
     {
-      "title": "range(start, stop) leaves out stop",
-      "text": "range(1, 4) gives 1, 2 and 3. The stop number is never included, so to count from 1 to 10 you write range(1, 11).",
-      "code": "for n in range(1, 4):\n    print(n)   # 1 2 3, one per line"
+      "title": "and, or, not",
+      "text": "and is True only when both sides are True. or is True when at least one side is True. not flips True and False. In the vault, every True or False value is a light.",
+      "code": "energy = 70\nhas_key = False\nprint(energy > 50 and has_key)   # False\nprint(energy > 50 or has_key)    # True\nprint(not has_key)               # True"
     },
     {
-      "title": "A running total",
-      "text": "Set the total before the loop. Inside the loop, add to it: total = total + n. If the total = 0 line were inside the loop, it would start again from 0 every round.",
-      "code": "total = 0\nfor n in range(1, 4):\n    total = total + n\nprint(total)   # 6"
+      "title": "if and else act on a test",
+      "text": "if runs the indented lines under it only when the test is True. else runs when it is False. The line with if or else ends with a colon, and the block below is indented by 4 spaces.",
+      "code": "energy = 30\nif energy >= 50:\n    print(\"gate opens\")\nelse:\n    print(\"gate stays shut\")   # this one"
+    },
+    {
+      "title": "Review: math",
+      "text": "A test can compare the result of a calculation. Python works out the math first, then compares.",
+      "code": "energy = 40\nprint(energy * 2 >= 70)   # 80 >= 70, so True"
     }
   ],
   "predict": {
-    "code": "total = 0\nfor n in range(1, 4):\n    total = total + n\nprint(total)",
+    "code": "energy = 60\nhas_key = False\nprint(energy > 50 and has_key)",
     "question": "What does this program print?",
-    "options": ["6", "10", "3", "0"],
-    "answer": 0,
-    "explanation": "range(1, 4) gives 1, 2 and 3 (not 4). The total grows 0 + 1 = 1, 1 + 2 = 3, 3 + 3 = 6."
+    "options": ["True", "False", "60", "An error"],
+    "answer": 1,
+    "explanation": "energy > 50 is True, but has_key is False. and needs both sides to be True, so the answer is False."
   },
   "challenges": [
     {
       "id": "fill",
       "kind": "fill",
-      "title": "Count the crates in",
-      "instructions": "Print the numbers 1 to 5, one per line. Fill the blank with the right stop number.",
-      "starter": "for n in range(1, ___):\n    print(n)\n",
+      "title": "Light the gates",
+      "instructions": "A gate has enough energy at 50 or more. Put the same comparison into every blank so the lights show ON, OFF, ON.",
+      "setup": "energy_a = 50\nenergy_b = 30\nenergy_c = 80",
+      "starter": "gate_a = energy_a ___ 50\ngate_b = energy_b ___ 50\ngate_c = energy_c ___ 50\n",
       "checks": [
-        {"type": "var_equals", "name": "n", "value": 5},
-        {"type": "stdout_contains", "text": "1\n2\n3\n4\n5\n", "message": "The output should be the numbers 1 to 5, one per line."},
-        {"type": "required_syntax", "syntax": ["for"]},
-        {"type": "required_methods", "methods": ["range"]}
+        {"type": "var_equals", "name": "gate_a", "value": true},
+        {"type": "var_equals", "name": "gate_b", "value": false},
+        {"type": "var_equals", "name": "gate_c", "value": true},
+        {"type": "required_syntax", "syntax": ["compare"]}
       ],
       "hints": {
-        "clue": "range() stops just before its second number.",
-        "pointer": "Line 1: to reach 5, the stop number has to be one more than 5.",
-        "partial": "for n in range(1, ___):   # one more than the last number you want\n    print(n)\n",
-        "solution": "for n in range(1, 6):\n    print(n)\n"
+        "clue": "\"50 or more\" includes 50 itself.",
+        "pointer": "Gate A has exactly 50 and must light up, so you need the sign that means greater than or equal.",
+        "partial": "gate_a = energy_a >= 50\ngate_b = energy_b ___ 50\ngate_c = energy_c ___ 50\n",
+        "solution": "gate_a = energy_a >= 50\ngate_b = energy_b >= 50\ngate_c = energy_c >= 50\n"
       },
-      "solutions": ["for n in range(1, 6):\n    print(n)\n"],
+      "solutions": ["gate_a = energy_a >= 50\ngate_b = energy_b >= 50\ngate_c = energy_c >= 50\n"],
       "wrong_attempts": [
-        {"code": "for n in range(1, ___):\n    print(n)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
-        {"code": "for n in range(1, 5):\n    print(n)\n", "expected_feedback": "'n' should be 5, but it is 4", "note": "stop is not included"},
-        {"code": "for n in range(1, 7):\n    print(n)\n", "expected_feedback": "'n' should be 5, but it is 6", "note": "one too far"}
+        {"code": "gate_a = energy_a ___ 50\ngate_b = energy_b ___ 50\ngate_c = energy_c ___ 50\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "gate_a = energy_a > 50\ngate_b = energy_b > 50\ngate_c = energy_c > 50\n", "expected_feedback": "'gate_a' should be True, but it is False", "note": "> leaves out 50 itself"},
+        {"code": "gate_a = energy_a == 50\ngate_b = energy_b == 50\ngate_c = energy_c == 50\n", "expected_feedback": "'gate_c' should be True, but it is False", "note": "== only lights exactly 50"},
+        {"code": "gate_a = energy_a = 50\ngate_b = energy_b >= 50\ngate_c = energy_c >= 50\n", "expected_feedback": "'gate_a' should be True, but it is 50", "note": "= stores 50 instead of testing"}
       ],
-      "success_text": "Five crates counted!"
+      "success_text": "The gates light up!"
     },
     {
       "id": "fix",
       "kind": "fix",
-      "title": "Glitch's short count",
-      "instructions": "This code should add up every number from 1 to 10, so total should be 55. Glitch's version stops one step early. Fix it.",
-      "starter": "total = 0\nfor n in range(1, 10):\n    total = total + n\n",
+      "title": "Glitch's rewired gate",
+      "instructions": "The gate should open when code is 7, but Glitch's code does not even run. Fix it so gate is \"open\".",
+      "setup": "code = 7",
+      "starter": "if code = 7:\n    gate = \"open\"\nelse:\n    gate = \"closed\"\n",
       "checks": [
-        {"type": "var_equals", "name": "total", "value": 55},
-        {"type": "required_syntax", "syntax": ["for"]}
+        {"type": "var_equals", "name": "gate", "value": "open"},
+        {"type": "required_syntax", "syntax": ["if", "compare"], "message": "Let the if decide. Do not just write gate = \"open\"."}
       ],
       "hints": {
-        "clue": "Count the numbers range(1, 10) gives you. Is 10 one of them?",
-        "pointer": "Line 2: range() stops just before its second number, so 10 is never added to total.",
-        "partial": "total = 0\nfor n in range(1, ___):\n    total = total + n\n",
-        "solution": "total = 0\nfor n in range(1, 11):\n    total = total + n\n"
+        "clue": "One = stores a value. How do you ask whether two values are equal?",
+        "pointer": "Line 1 is the problem. Inside an if you need a question, and the question \"is it equal?\" is written with two equals signs.",
+        "partial": "if code ___ 7:\n    gate = \"open\"\nelse:\n    gate = \"closed\"\n",
+        "solution": "if code == 7:\n    gate = \"open\"\nelse:\n    gate = \"closed\"\n"
       },
       "solutions": [
-        "total = 0\nfor n in range(1, 11):\n    total = total + n\n",
-        "total = 0\nfor n in range(11):\n    total = total + n\n"
+        "if code == 7:\n    gate = \"open\"\nelse:\n    gate = \"closed\"\n",
+        "if code != 7:\n    gate = \"closed\"\nelse:\n    gate = \"open\"\n"
       ],
       "wrong_attempts": [
-        {"code": "total = 0\nfor n in range(1, 10):\n    total = total + n\n", "expected_feedback": "'total' should be 55, but it is 45", "note": "the planted bug"},
-        {"code": "total = 0\nfor n in range(10):\n    total = total + n\n", "expected_feedback": "'total' should be 55, but it is 45", "note": "range(10) is 0 to 9"},
-        {"code": "for n in range(1, 11):\n    total = 0\n    total = total + n\n", "expected_feedback": "'total' should be 55, but it is 10", "note": "total starts again every round"},
-        {"code": "total = 55\n", "expected_feedback": "Now try it with a for loop", "note": "typed the answer"}
+        {"code": "if code = 7:\n    gate = \"open\"\nelse:\n    gate = \"closed\"\n", "expected_feedback": "To compare two values use == (two equals signs)", "note": "the planted bug"},
+        {"code": "if code == \"7\":\n    gate = \"open\"\nelse:\n    gate = \"closed\"\n", "expected_feedback": "'gate' should be 'open', but it is 'closed'", "note": "the text \"7\" is not the number 7"},
+        {"code": "gate = \"open\"\n", "expected_feedback": "Let the if decide", "note": "skipped the test"}
       ],
-      "success_text": "All ten numbers added!"
+      "success_text": "The gate is open!"
     },
     {
       "id": "write",
       "kind": "write",
-      "title": "A row of stars",
-      "instructions": "Make stars hold \"*****\": start with an empty string \"\" and add one \"*\" each time a for loop runs, five times in all. Then print stars.",
-      "starter": "# stars = \"\" then a for loop, then print(stars)\n",
+      "title": "Match the goal picture",
+      "instructions": "Goal picture: gate A ON, gate B OFF, gate C OFF. A gate may open only if both are true: its energy is 50 or more, and it has its key. Make open_a, open_b and open_c from the energy and key values so the lights match the goal picture.",
+      "setup": "energy_a = 80\nkey_a = True\nenergy_b = 90\nkey_b = False\nenergy_c = 40\nkey_c = True",
+      "starter": "# open_a = ...\n# open_b = ...\n# open_c = ...\n",
       "checks": [
-        {"type": "var_equals", "name": "stars", "value": "*****"},
-        {"type": "stdout_contains", "text": "*****", "message": "Print the row with print(stars)."},
-        {"type": "required_syntax", "syntax": ["for"]},
-        {"type": "required_methods", "methods": ["range"]}
+        {"type": "var_equals", "name": "open_a", "value": true},
+        {"type": "var_equals", "name": "open_b", "value": false},
+        {"type": "var_equals", "name": "open_c", "value": false},
+        {"type": "required_syntax", "syntax": ["and"]}
       ],
       "hints": {
-        "clue": "Start with an empty row, then let the loop add one star each round.",
-        "pointer": "Put stars = \"\" before the loop. Inside the loop, add a star with stars = stars + \"*\". range(5) runs five times.",
-        "partial": "stars = \"\"\nfor n in range(5):\n    stars = ___\nprint(stars)\n",
-        "solution": "stars = \"\"\nfor n in range(5):\n    stars = stars + \"*\"\nprint(stars)\n"
+        "clue": "Each gate needs two tests to be True at the same time.",
+        "pointer": "Combine the energy test (>= 50) and the key with the word that needs both sides to be True.",
+        "partial": "open_a = energy_a >= 50 and key_a\nopen_b = ___\nopen_c = ___\n",
+        "solution": "open_a = energy_a >= 50 and key_a\nopen_b = energy_b >= 50 and key_b\nopen_c = energy_c >= 50 and key_c\n"
       },
       "solutions": [
-        "stars = \"\"\nfor n in range(5):\n    stars = stars + \"*\"\nprint(stars)\n",
-        "stars = \"\"\nfor n in range(1, 6):\n    stars = stars + \"*\"\nprint(stars)\n"
+        "open_a = energy_a >= 50 and key_a\nopen_b = energy_b >= 50 and key_b\nopen_c = energy_c >= 50 and key_c\n",
+        "open_a = key_a and energy_a >= 50\nopen_b = key_b and energy_b >= 50\nopen_c = key_c and energy_c >= 50\n"
       ],
       "wrong_attempts": [
-        {"code": "stars = \"\"\nfor n in range(1, 5):\n    stars = stars + \"*\"\nprint(stars)\n", "expected_feedback": "'stars' should be '*****', but it is '****'", "note": "range(1, 5) runs four times"},
-        {"code": "for n in range(5):\n    stars = stars + \"*\"\nprint(stars)\n", "expected_feedback": "does not know the name 'stars'", "note": "no empty string before the loop"},
-        {"code": "for n in range(5):\n    stars = \"\"\n    stars = stars + \"*\"\nprint(stars)\n", "expected_feedback": "'stars' should be '*****', but it is '*'", "note": "the row starts again every round"},
-        {"code": "stars = \"*\" * 5\nprint(stars)\n", "expected_feedback": "Now try it with a for loop", "note": "no loop"}
+        {"code": "open_a = energy_a >= 50 or key_a\nopen_b = energy_b >= 50 or key_b\nopen_c = energy_c >= 50 or key_c\n", "expected_feedback": "'open_b' should be False, but it is True", "note": "or opens a gate with only one test"},
+        {"code": "open_a = energy_a >= 50 and not key_a\nopen_b = energy_b >= 50 and not key_b\nopen_c = energy_c >= 50 and not key_c\n", "expected_feedback": "'open_a' should be True, but it is False", "note": "not flips the key"},
+        {"code": "open_a = energy_a >= 50\nopen_b = energy_b >= 50\nopen_c = energy_c >= 50\n", "expected_feedback": "'open_b' should be False, but it is True", "note": "forgot the key"},
+        {"code": "open_a = True\nopen_b = False\nopen_c = False\n", "expected_feedback": "Now try it with and", "note": "typed the answer"}
       ],
-      "success_text": "Five stars in a row!"
+      "success_text": "The gates match the goal picture!"
     }
   ],
-  "real_python_tip": "In real Python, for loops repeat work everywhere: going through numbers with range(), through the letters of a string, or through the lines of a file. range(start, stop) never includes stop, so counting from 1 to 10 is range(1, 11). The same \"stop is left out\" rule shows up all over Python."
+  "real_python_tip": "In real Python, every if, every while and every filter rests on a true/false test like these. and and or also stop early: in a and b, Python never looks at b when a is already False, which real code uses to skip checks that would fail."
 }

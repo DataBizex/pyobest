@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -144,16 +145,21 @@ INTRODUCED = {
     "str": 5,
     "split": 4,
     "len": 4,
-    "compare": 5,
-    "if": 5,
-    "elif": 5,
-    "else": 5,
+    "compare": 6,
+    "if": 6,
+    "elif": 6,
+    "else": 6,
+    "and": 6,
+    "or": 6,
+    "not": 6,
     "bool": 5,
     "int": 5,
     "float": 5,
     "input": 5,
-    "for": 6,
-    "range": 6,
+    "for": 10,
+    "range": 10,
+    "break": 10,
+    "continue": 10,
     "list": 7,
     "index": 4,
     "append": 8,
@@ -168,7 +174,7 @@ INTRODUCED = {
     "augassign": 99,
     "tuple_unpack": 99,
     "def": 99,
-    "while": 99,
+    "while": 10,
     "slice": 4,
     "import": 99,
 }
@@ -210,6 +216,14 @@ def _features(code: str) -> set[str]:
             found.add("import")
         elif isinstance(n, ast.Constant) and isinstance(n.value, bool):
             found.add("bool")
+        elif isinstance(n, ast.BoolOp):
+            found.add("and" if isinstance(n.op, ast.And) else "or")
+        elif isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not):
+            found.add("not")
+        elif isinstance(n, ast.Break):
+            found.add("break")
+        elif isinstance(n, ast.Continue):
+            found.add("continue")
     return found & set(INTRODUCED)
 
 
@@ -232,3 +246,52 @@ def test_no_level_teaches_or_requires_a_later_concept():
         if early:
             problems.append((level.id, early))
     assert problems == []
+
+
+# ----- conformance with the specification in docs/curriculum.md ---------------------------
+def _curriculum_tables() -> tuple[dict[int, dict[str, str]], dict[int, dict[str, str]]]:
+    """Level rows (| # | Level | Concepts | ... | Scene |) and Fill/Fix/Write/Review rows."""
+    text = (Path(__file__).resolve().parents[1] / "docs" / "curriculum.md").read_text(
+        encoding="utf-8"
+    )
+    levels: dict[int, dict[str, str]] = {}
+    tasks: dict[int, dict[str, str]] = {}
+    header: list[str] = []
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            header = []
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[0] == "#":
+            header = cells
+            continue
+        if not header or set(cells[0]) <= set("-") or not cells[0].isdigit():
+            continue
+        row = dict(zip(header, cells))
+        if "Level" in header and "Scene" in header:
+            levels[int(cells[0])] = row
+        elif "Review" in header:
+            tasks[int(cells[0])] = row
+    return levels, tasks
+
+
+def test_built_levels_match_the_curriculum_specification():
+    spec, tasks = _curriculum_tables()
+    for level in all_levels():
+        row = spec.get(level.number)
+        assert row is not None, level.id
+        assert level.title == row["Level"], (level.id, level.title, row["Level"])
+        assert level.boss == row["Level"].startswith(("BOSS", "FINAL BOSS")), level.id
+        scene = row["Scene"]
+        if "letter boxes" in scene:
+            assert level.scene_style == "letters", level.id
+        if "gate lights" in scene:
+            assert level.scene_style == "lights", level.id
+        if level.number in tasks:
+            review = tasks[level.number]["Review"]
+            assert level.review == review, (level.id, level.review, review)
+            titles = [card.title for card in level.lesson_cards]
+            assert any(t.lower() == f"review: {review.lower()}" for t in titles), (
+                level.id,
+                titles,
+            )

@@ -88,16 +88,16 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
     w.close_level()
 
     screen = w.open_level("L04")
-    run_solution(qtbot, screen, 1)  # Glitch's silent shout, fixed
+    run_solution(qtbot, screen, 1)  # Glitch's missing letter, fixed
     taken.append(snap(qtbot, w, out_dir, "07_level4_after_run"))
 
     screen = w.open_level("L05")
-    run_solution(qtbot, screen, 2)  # grade the crate with if / elif / else
+    run_solution(qtbot, screen, 2)  # defeat the Type Glitch
     screen.workspace.tabs.setCurrentWidget(screen.workspace.output)
     taken.append(snap(qtbot, w, out_dir, "08_level5_after_run"))
 
     screen = w.open_level("L06")
-    run_solution(qtbot, screen, 1)  # the loop adds 1 to 10
+    run_solution(qtbot, screen, 1)  # Glitch's rewired gate, fixed
     taken.append(snap(qtbot, w, out_dir, "09_level6_after_run"))
     screen.shutdown()
     w.close_level()

@@ -17,7 +17,7 @@ PLANNED = {
     3: "Number Forge",
     4: "Text Lab",
     5: "BOSS: Type Glitch",
-    6: "Loop Line",
+    6: "Logic Gates",
     7: "Stack the Belt",
     8: "Cargo Train",
     9: "Crate Smasher",
