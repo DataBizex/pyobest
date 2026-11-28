@@ -322,3 +322,73 @@ every level completed and demonstrated). Screenshots of Levels 4, 5 and 6 were a
   cleanly once more (there is no record of whether a solution was viewed back then).
 - Python 3.11 instead of 3.12 (unchanged).
 
+
+## Update 2026-11-28: Windows build 0.1.0
+
+### What changed
+
+- **Version** 0.1.0 comes only from `pyobest.__version__`: `pyproject.toml` (dynamic
+  version), the About dialog, the exe's Windows file details (written by the spec) and
+  the installer (`/DAppVersion`, passed by the build script) all read it.
+- **PyInstaller** (6.22.3) installed into `.venv` only, with approval (DECISIONS 48);
+  listed as the `build` extra.
+- **`packaging/pyobest.spec`**: one-folder window app `dist\Pyobest\Pyobest.exe` with the
+  level JSON and sounds; `packaging/launcher.py` calls `freeze_support()` first so each
+  worker process (the exe started again by multiprocessing, spawn) becomes the worker.
+- **Frozen worker fix**: the guard now allows reading exactly the running exe, where
+  PyInstaller stores the modules (DECISIONS 49).
+- **`--self-test`**: worker checks (runs, guard on, module route and blocked import
+  refused, endless loop stopped, lazy import, error line, recursion) and every level's
+  solutions and wrong attempts, no window, exit code 0 only on success.
+- **`--smoke-test setup|verify`**: scripted window session in two launches (DECISIONS 50).
+- **`tools/build_windows.ps1`**: clean, build, self-test, smoke test, installer when Inno
+  Setup is present. The build only succeeds when the self-test and smoke test pass.
+- **`installer/pyobest.iss`**: per-user, no admin rights, Start menu and optional desktop
+  shortcut, uninstaller that asks before deleting `%LOCALAPPDATA%\Pyobest` (default No;
+  a silent uninstall keeps it).
+- **Docs**: README rewritten, `CHANGELOG.md`, `docs/RELEASE_NOTES_v0.1.0.md`,
+  `LICENSE-ART.md` (CC BY-NC 4.0 for original art and media; code stays MIT).
+
+### Build results
+
+`tools/build_windows.ps1` ran successfully in the working tree and in a fresh `git clone`
+of commit 455a7be (with `-Python` pointing at the existing interpreter, DECISIONS 51):
+150.2 MB in `dist\Pyobest`, exit code 0, "BUILD SUCCEEDED". The only PyInstaller warning
+is the unused optional `tzdata` module.
+
+### Self-test results (frozen exe)
+
+```
+Pyobest 0.1.0 self-test (frozen build)
+Levels: L01, L02, L03, L04, L05, L06, L07, L08, L09
+168 attempts and 8 worker checks, 0 problems (20.2 s)
+SELF-TEST PASSED
+```
+
+### Smoke-test results (frozen exe, native Windows window)
+
+All 22 checks passed. Setup launch: welcome on first launch, Home opens, settings saved,
+Level 1 runs code and shows its output, the replay plays to the end, Level 1 completed,
+progress saved, the Level 9 belt shows its starting crates, crates animate and end in the
+right state, app log written. Verify launch (restart): no welcome, settings persist and
+large text is applied at start, the Settings screen shows the saved values, progress and
+XP persist, the Progress page and Learn card show them, playtest log export works, app log
+written. The screenshots the exe took of itself were reviewed by eye.
+
+### Tests
+
+```
+All 168 attempts and 223 tests pass.
+ruff check .: All checks passed!   ruff format --check: all files formatted
+mypy (core and engine): Success: no issues found in 19 source files
+```
+
+### Known issues
+
+- **Installer not compiled**: Inno Setup is not installed on the build machine. Once it is:
+  `iscc /DAppVersion=0.1.0 installer\pyobest.iss` (the build script then does it itself).
+  The script has not been through the compiler yet.
+- **Unsigned**: Windows SmartScreen warns on first run ("More info", then "Run anyway").
+- The exe has no custom icon yet (Windows default).
+- Network and file access for learner code are blocked inside Python, not by the OS.
+- Python 3.11 instead of 3.12 (unchanged).
