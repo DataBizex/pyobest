@@ -318,8 +318,18 @@ def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -
         cause = "Count the values in the brackets and compare with what the function expects."
     elif "not supported between instances" in msg:
         cause = "sort() and < can not compare different kinds, such as numbers and text."
+    elif "'set' object is not subscriptable" in msg:
+        cause = (
+            "A set has no positions, so it can not use [ ]. To check whether a value is "
+            'in it, use in, for example "red" in tags.'
+        )
     elif "not subscriptable" in msg:
         cause = "Only lists, text and similar values can use [ ]."
+    elif "'tuple' object does not support item assignment" in msg:
+        cause = (
+            "A tuple is sealed: its items can not be changed. Make a new tuple with the "
+            "values you want instead."
+        )
     elif "not callable" in msg:
         cause = "Round brackets ( ) call a function. Use [ ] to get an item from a list."
     return Explanation(title, friendly, "", possible_cause=cause)
@@ -414,6 +424,64 @@ def _safety(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str])
     )
 
 
+# ----- KeyError and changing a dict while looping -------------------------------------------
+def _key_target(
+    text: str, variables: dict[str, Any], key: Any
+) -> tuple[str, dict[Any, Any]] | None:
+    tree = _parse_line(text)
+    if tree is None:
+        return None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
+            value = decode(variables.get(node.value.id)) if node.value.id in variables else None
+            if isinstance(value, dict) and key not in value:
+                return node.value.id, value
+    return None
+
+
+def _key(error: ErrorInfo, code: str, variables: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    raw = error.message or ""
+    try:
+        key = ast.literal_eval(raw)
+    except (ValueError, SyntaxError):
+        key = raw
+    found = _key_target(_line_text(code, error.line), variables, key)
+    if found is None:
+        return Explanation(
+            f"There is no key {raw} in that dictionary.",
+            "Keys must match exactly, capital letters included.",
+            "",
+        )
+    name, value = found
+    keys = ", ".join(repr(k) for k in list(value)[:8]) or "no keys yet"
+    return Explanation(
+        f"There is no key {key!r} in {name}.",
+        f"Keys must match exactly, capital letters included. {name} has: {keys}.",
+        "",
+        possible_cause=f"A spelling or capital-letter mistake, or the key was never added "
+        f"with {name}[key] = value.",
+    )
+
+
+def _runtime(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    msg = error.message or ""
+    if "changed size during iteration" in msg:
+        kind = "set" if msg.startswith("Set") else "dictionary"
+        return Explanation(
+            f"The {kind} changed size while a loop was going through it.",
+            f"Inside a loop over a {kind}, do not add or remove items. Changing the value "
+            "of a key that is already there is fine; adding or removing keys is not.",
+            "",
+            possible_cause="Loop over a copy instead (for key in stock.copy():), or collect "
+            "the keys in a list first and remove them after the loop.",
+        )
+    return Explanation(
+        "Python stopped with a RuntimeError.",
+        "Read the line it points to and check each part.",
+        "",
+    )
+
+
 _HANDLERS = {
     "SyntaxError": _syntax,
     "IndentationError": _syntax,
@@ -426,6 +494,8 @@ _HANDLERS = {
     "AttributeError": _attribute,
     "ZeroDivisionError": _zero,
     "RecursionError": _recursion,
+    "KeyError": _key,
+    "RuntimeError": _runtime,
     "Timeout": _timeout,
     "OutputLimit": _output,
     "MemoryLimit": _memory,

@@ -215,6 +215,11 @@ def run_check(
     if kind == "var_equals":
         name = spec["name"]
         expected = spec["value"]
+        # JSON has no tuples or sets, so a check can say which one it means.
+        if spec.get("value_type") == "tuple":
+            expected = tuple(expected)
+        elif spec.get("value_type") == "set":
+            expected = set(expected)
         if name not in result.final_variables:
             return outcome(False, f"I could not find a variable called '{name}' at the end.")
         actual_encoded = result.final_variables[name]
@@ -264,6 +269,14 @@ def run_check(
 
 
 def _equal(actual: Any, expected: Any) -> bool:
+    if isinstance(expected, tuple):
+        return (
+            isinstance(actual, tuple)
+            and len(actual) == len(expected)
+            and all(_equal(a, e) for a, e in zip(actual, expected))
+        )
+    if isinstance(expected, set):
+        return isinstance(actual, (set, frozenset)) and set(actual) == expected
     if isinstance(expected, list) and isinstance(actual, (list, tuple)):
         return (
             isinstance(actual, list)

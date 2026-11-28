@@ -187,3 +187,14 @@ def test_required_syntax_for_text_logic_and_loops():
         'Now try it with a slice such as text[0:3] and an f-string such as f"{name}", '
         "the tools from this lesson."
     ]
+
+
+def test_var_equals_compares_tuples_and_sets():
+    spec_t = [{"type": "var_equals", "name": "dock", "value": ["A", 8], "value_type": "tuple"}]
+    assert check("dock = ('A', 8)\n", spec_t, setup="").passed
+    ev = check("dock = ['A', 8]\n", spec_t, setup="")
+    assert ev.failed_messages == ["'dock' should be ('A', 8), but it is ['A', 8]."]
+    spec_s = [{"type": "var_equals", "name": "both", "value": ["S7", "S2"], "value_type": "set"}]
+    assert check("both = {'S2', 'S7'}\n", spec_s, setup="").passed
+    ev = check("both = ['S2', 'S7']\n", spec_s, setup="")
+    assert ev.failed_messages == ["'both' should be {'S2', 'S7'}, but it is ['S2', 'S7']."]

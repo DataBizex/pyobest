@@ -103,3 +103,33 @@ def test_index_error_fallback_never_invents_numbers():
     exp = explain("x = crates[n * 2]\n", setup="crates = ['A']\nn = 4\n")
     assert "3 " not in exp.friendly and "0, 1 and 2" not in exp.friendly
     assert "Variables tab" in exp.friendly
+
+
+def test_key_error_names_the_missing_key_and_the_real_keys():
+    exp = explain("where = labs['s2']\n", setup="labs = {'S1': 'Lab B', 'S2': 'Lab C'}\n")
+    assert exp.title == "There is no key 's2' in labs."
+    assert exp.friendly.endswith("labs has: 'S1', 'S2'.")
+    assert exp.real == "KeyError: 's2'"
+
+
+def test_changing_a_dict_while_looping_explains_keys_versus_values():
+    code = "for part in stock:\n    if stock[part] == 0:\n        del stock[part]\n"
+    exp = explain(code, setup="stock = {'bolts': 0, 'nuts': 5}\n")
+    assert exp.title == "The dictionary changed size while a loop was going through it."
+    assert "Changing the value of a key that is already there is fine" in exp.friendly
+    assert "copy()" in (exp.possible_cause or "")
+
+
+def test_changing_values_while_looping_is_not_an_error():
+    from pyobest.engine.sandbox import RunRequest, run_code
+
+    code = "for part in stock:\n    stock[part] = stock[part] + 1\n"
+    result = run_code(RunRequest(code=code, setup_code="stock = {'bolts': 0, 'nuts': 5}\n"))
+    assert result.ok
+
+
+def test_set_and_tuple_type_errors_explain_why():
+    exp = explain("x = tags[0]\n", setup="tags = {'red'}\n")
+    assert "A set has no positions" in (exp.possible_cause or "")
+    exp = explain("dock[1] = 8\n", setup="dock = ('A', 7)\n")
+    assert "A tuple is sealed" in (exp.possible_cause or "")

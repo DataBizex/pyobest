@@ -80,6 +80,8 @@ class Check(_Strict):
     methods: list[str] | None = None
     count: int | None = None
     syntax: list[SyntaxName] | None = None
+    # var_equals only: compare as a tuple or a set (JSON can only write lists).
+    value_type: Literal["tuple", "set"] | None = None
     message: str | None = None
     axis: Literal["goal", "concept"] | None = None
 
