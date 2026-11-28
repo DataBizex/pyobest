@@ -91,6 +91,11 @@ HIDDEN_MODULE_ATTRS: dict[str, frozenset[str]] = {
     "string": frozenset({"Formatter"}),
 }
 
+# Modules the standard library imports by itself while learner code runs (for example
+# datetime.strftime() imports time). Learner source can never import them: the safety
+# scan only allows ALLOWED_MODULES in import statements.
+LIBRARY_INTERNAL_MODULES = frozenset({"time", "_strptime"})
+
 NO_INPUT_MESSAGE = "input() is not used in this challenge."
 INPUT_USED_UP_MESSAGE = "input() was called, but there are no more input values."
 
@@ -190,7 +195,7 @@ def make_builtins(output: OutputBuffer, inputs: list[str], files: Any = None) ->
         level: int = 0,
     ) -> Any:
         root = name.split(".")[0]
-        if level != 0 or root not in ALLOWED_MODULES:
+        if level != 0 or root not in ALLOWED_MODULES | LIBRARY_INTERNAL_MODULES:
             allowed = ", ".join(sorted(ALLOWED_MODULES))
             raise ImportError(f"The module '{name}' is not available. You can import: {allowed}.")
         importlib.import_module(name)  # real import, but the learner gets a view

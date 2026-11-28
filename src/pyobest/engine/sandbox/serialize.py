@@ -11,11 +11,14 @@ Encoding (JSON-safe):
 - big int / nan / inf -> {"t": "int"|"float", "r": text}
 - truncated container -> last element {"t": "more", "n": hidden_count}
 - too deep -> {"t": "deep"}
+- exact datetime, date, timedelta -> {"t": "datetime", "r": "datetime(2026, 3, 14, 9, 0)"}
+  (their own repr is C code of the exact standard type, never learner code)
 - anything else -> {"t": "object", "type": name}
 """
 
 from __future__ import annotations
 
+import datetime as _dt
 import json
 import math
 from typing import Any
@@ -55,7 +58,15 @@ def encode(value: Any, depth: int = 0) -> Any:
         if depth >= MAX_DEPTH:
             return {"t": "deep"}
         return _encode_container(value, t, depth)
+    if t in _TIME_TYPES:
+        return {
+            "t": "datetime",
+            "r": type.__getattribute__(t, "__repr__")(value).replace("datetime.", "", 1),
+        }
     return {"t": "object", "type": safe_type_name(value)}
+
+
+_TIME_TYPES = (_dt.datetime, _dt.date, _dt.timedelta)
 
 
 def _encode_container(value: Any, t: type, depth: int) -> Any:
@@ -150,7 +161,7 @@ def display(data: Any) -> str:
                 else:
                     parts.append(f"{display(item[0])}: {display(item[1])}")
             return "{" + ", ".join(parts) + "}"
-        if tag in ("int", "float"):
+        if tag in ("int", "float", "datetime"):
             return str(data["r"])
         if tag == "more":
             return f"... {data['n']} more"

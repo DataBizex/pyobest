@@ -102,3 +102,20 @@ def test_named_except_syntax():
     check = [{"type": "required_syntax", "syntax": ["except_named"]}]
     assert evaluate(check, named, run(named)).passed
     assert not evaluate(check, bare, run(bare)).concept_passed
+
+
+def test_datetime_formatting_works_and_shows_readably():
+    code = (
+        "from datetime import datetime, timedelta\n"
+        "start = datetime(2026, 3, 14, 9, 0)\n"
+        "stamp = (start + timedelta(minutes=25)).strftime('%H:%M')\n"
+    )
+    result = run(code)
+    assert result.ok, result.error
+    assert result.final_variables["stamp"] == "09:25"
+    assert result.final_variables["start"] == {"t": "datetime", "r": "datetime(2026, 3, 14, 9, 0)"}
+
+
+def test_learner_code_still_can_not_import_library_internals():
+    result = run("import time\n")
+    assert result.error is not None and result.error.kind == "safety"
