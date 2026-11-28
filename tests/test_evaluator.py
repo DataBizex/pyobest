@@ -161,3 +161,29 @@ def test_several_missing_tools_read_as_plural():
     assert ev.failed_messages == [
         "Now try it with remove() and sort(), the tools from this lesson."
     ]
+
+
+def test_required_syntax_for_text_logic_and_loops():
+    code = (
+        "word = 'SAMPLE'\n"
+        "first = word[0:3]\n"
+        "letter = word[0]\n"
+        "label = f'{first}!'\n"
+        "ok = len(word) > 3 and not word == 'x' or False\n"
+        "n = 0\n"
+        "while True:\n"
+        "    n = n + 1\n"
+        "    if n < 2:\n"
+        "        continue\n"
+        "    break\n"
+    )
+    names = ["slice", "index", "fstring", "and", "or", "not", "while", "break", "continue"]
+    ev = check(code, [{"type": "required_syntax", "syntax": names}], setup="")
+    assert ev.passed, ev.failed_messages
+    ev = check(
+        "x = 'abc'\n", [{"type": "required_syntax", "syntax": ["slice", "fstring"]}], setup=""
+    )
+    assert ev.failed_messages == [
+        'Now try it with a slice such as text[0:3] and an f-string such as f"{name}", '
+        "the tools from this lesson."
+    ]

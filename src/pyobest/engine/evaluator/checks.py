@@ -46,6 +46,14 @@ SYNTAX_NAMES = {
     "for": "a for loop",
     "while": "a while loop",
     "compare": "a comparison such as == or <",
+    "and": "and",
+    "or": "or",
+    "not": "not",
+    "slice": "a slice such as text[0:3]",
+    "index": "an index such as text[0]",
+    "fstring": 'an f-string such as f"{name}"',
+    "break": "break",
+    "continue": "continue",
 }
 
 
@@ -121,6 +129,18 @@ def _syntax_used(tree: ast.AST) -> set[str]:
             found.add("while")
         elif isinstance(node, ast.Compare):
             found.add("compare")
+        elif isinstance(node, ast.BoolOp):
+            found.add("and" if isinstance(node.op, ast.And) else "or")
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            found.add("not")
+        elif isinstance(node, ast.Subscript):
+            found.add("slice" if isinstance(node.slice, ast.Slice) else "index")
+        elif isinstance(node, ast.JoinedStr):
+            found.add("fstring")
+        elif isinstance(node, ast.Break):
+            found.add("break")
+        elif isinstance(node, ast.Continue):
+            found.add("continue")
     # An else block holding only an if reads the same as elif in the AST; both count.
     return found
 

@@ -17,7 +17,22 @@ CheckType = Literal[
     "no_reassign",
     "required_syntax",
 ]
-SyntaxName = Literal["if", "elif", "else", "for", "while", "compare"]
+SyntaxName = Literal[
+    "if",
+    "elif",
+    "else",
+    "for",
+    "while",
+    "compare",
+    "and",
+    "or",
+    "not",
+    "slice",
+    "index",
+    "fstring",
+    "break",
+    "continue",
+]
 
 BLANK = "___"
 
