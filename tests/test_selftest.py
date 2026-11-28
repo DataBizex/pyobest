@@ -39,7 +39,7 @@ def test_cli_self_test_fails_when_no_level_matches(tmp_path):
 
 
 def test_a_problem_gives_a_non_zero_exit_code(tmp_path, monkeypatch):
-    monkeypatch.setattr(selftest, "check_worker", lambda: (5, []))
+    monkeypatch.setattr(selftest, "check_worker", lambda: (8, []))
     monkeypatch.setattr(
         selftest,
         "check_levels",
@@ -54,4 +54,4 @@ def test_a_problem_gives_a_non_zero_exit_code(tmp_path, monkeypatch):
 
 def test_worker_checks_pass_in_source_mode():
     count, problems = selftest.check_worker()
-    assert count == 5 and problems == []
+    assert count == 8 and problems == []

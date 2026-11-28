@@ -84,7 +84,24 @@ def check_worker() -> tuple[int, list[Problem]]:
 
     result = run_code(RunRequest(code="while True:\n    pass\n", time_limit_s=1.0))
     expect("time limit", result.timed_out, f"an endless loop was not stopped: {result.error}")
-    return 5, problems
+
+    # Paths that import modules lazily inside the worker after the guard is on (in a
+    # frozen build those modules come from the bundle, so this proves they still load).
+    result = run_code(RunRequest(code="data = 'café'.encode('utf-16')\nsize = len(data)\n"))
+    expect("lazy import", result.ok, f"a codec could not be loaded: {result.error}")
+    result = run_code(RunRequest(code="crates = [1]\nx = crates[5]\n"))
+    expect(
+        "error line",
+        result.error is not None and result.error.type == "IndexError" and result.error.line == 2,
+        f"a runtime error was not reported with its line: {result.error}",
+    )
+    result = run_code(RunRequest(code="def f(n):\n    return f(n + 1)\nf(0)\n"))
+    expect(
+        "recursion",
+        result.error is not None and result.error.type == "RecursionError",
+        f"deep recursion was not stopped cleanly: {result.error}",
+    )
+    return 8, problems
 
 
 def run_self_test(
