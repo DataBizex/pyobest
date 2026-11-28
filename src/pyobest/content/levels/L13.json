@@ -1,0 +1,138 @@
+{
+  "id": "L13",
+  "number": 13,
+  "title": "Locker Room",
+  "objective": "Store values by name in a dictionary: create it, read a value by its key, add and update keys, remove one with del, and understand KeyError.",
+  "concepts": ["dictionaries", "keys and values", "add and update", "del", "KeyError"],
+  "scene": "locker_wall",
+  "review": "Lists",
+  "mastery_text": "Mastery: store data by name",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "This is the Locker Room, Pixel. Every locker has a label, its key, and you open it by name instead of by position."},
+      {"speaker": "Glitch", "text": "I relabeled a locker. Just one little letter."},
+      {"speaker": "Pixel", "text": "Then I'll read every label carefully."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Well done. You can add, change, read and remove lockers by their keys."},
+      {"speaker": "Glitch", "text": "Wait until you have to count what is inside them."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A dictionary stores values by key",
+      "text": "Curly brackets make a dictionary of key: value pairs. Each key is a locker label, and the value is what is inside. The Locker Wall shows one locker per key.",
+      "code": "samples = {\"S1\": \"Lab B\", \"S2\": \"Lab C\"}\nprint(len(samples))   # 2 lockers"
+    },
+    {
+      "title": "Read a value by its key",
+      "text": "samples[\"S1\"] opens the locker labeled S1. The key must match exactly, capital letters included.",
+      "code": "samples = {\"S1\": \"Lab B\"}\nprint(samples[\"S1\"])   # Lab B"
+    },
+    {
+      "title": "Add and update",
+      "text": "Assigning to a new key adds a locker. Assigning to a key that already exists replaces its value; a key appears only once.",
+      "code": "samples = {\"S1\": \"Lab B\"}\nsamples[\"S2\"] = \"Lab A\"   # new locker\nsamples[\"S1\"] = \"Lab C\"   # new value for S1\nprint(samples)   # {'S1': 'Lab C', 'S2': 'Lab A'}"
+    },
+    {
+      "title": "Remove with del",
+      "text": "del samples[\"S2\"] takes the locker away, key and value together.",
+      "code": "samples = {\"S1\": \"Lab B\", \"S2\": \"Lab A\"}\ndel samples[\"S2\"]\nprint(samples)   # {'S1': 'Lab B'}"
+    },
+    {
+      "title": "A missing key is a KeyError",
+      "text": "Reading a key that is not there stops with a KeyError. key in samples tells you first whether the locker exists (True or False).",
+      "code": "samples = {\"S1\": \"Lab B\"}\nprint(\"S9\" in samples)   # False\n# samples[\"S9\"]  -> KeyError: 'S9'"
+    },
+    {
+      "title": "Review: lists",
+      "text": "Lists and dictionaries work together: a loop over a dictionary gives its keys in order, and append() can collect some of them in a list.",
+      "code": "samples = {\"S1\": \"Lab A\", \"S2\": \"Lab B\"}\nin_a = []\nfor key in samples:\n    if samples[key] == \"Lab A\":\n        in_a.append(key)\nprint(in_a)   # ['S1']"
+    }
+  ],
+  "predict": {
+    "code": "samples = {\"S1\": \"Lab B\"}\nsamples[\"S1\"] = \"Lab A\"\nprint(samples[\"S1\"])",
+    "question": "What does this program print?",
+    "options": ["Lab B", "Lab A", "{'S1': 'Lab A'}", "An error"],
+    "answer": 1,
+    "explanation": "S1 already exists, so the second line replaces its value. The locker S1 now holds Lab A."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "A new locker",
+      "instructions": "Add sample S3 to Lab A: fill the blank with the new key.",
+      "setup": "samples = {\"S1\": \"Lab B\", \"S2\": \"Lab C\"}",
+      "starter": "samples[\"___\"] = \"Lab A\"\n",
+      "checks": [
+        {"type": "var_equals", "name": "samples", "value": {"S1": "Lab B", "S2": "Lab C", "S3": "Lab A"}}
+      ],
+      "hints": {
+        "clue": "The key is the sample's name.",
+        "pointer": "The blank is the label of the new locker: the sample S3, written exactly like the other keys.",
+        "partial": "samples[\"S___\"] = \"Lab A\"\n",
+        "solution": "samples[\"S3\"] = \"Lab A\"\n"
+      },
+      "solutions": ["samples[\"S3\"] = \"Lab A\"\n"],
+      "wrong_attempts": [
+        {"code": "samples[\"___\"] = \"Lab A\"\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "samples[\"S1\"] = \"Lab A\"\n", "expected_feedback": "'samples' should be {'S1': 'Lab B', 'S2': 'Lab C', 'S3': 'Lab A'}, but it is {'S1': 'Lab A', 'S2': 'Lab C'}", "note": "replaced S1 instead of adding S3"},
+        {"code": "samples[\"s3\"] = \"Lab A\"\n", "expected_feedback": "but it is {'S1': 'Lab B', 'S2': 'Lab C', 's3': 'Lab A'}", "note": "a small s makes a different key"}
+      ],
+      "success_text": "Locker S3 is in place!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's relabeled locker",
+      "instructions": "where should be the lab of sample S2, but Glitch's code stops with an error. Fix it.",
+      "setup": "labs = {\"S1\": \"Lab B\", \"S2\": \"Lab C\"}",
+      "starter": "where = labs[\"s2\"]\n",
+      "checks": [
+        {"type": "var_equals", "name": "where", "value": "Lab C"}
+      ],
+      "hints": {
+        "clue": "Compare the key on line 1 with the keys on the Locker Wall, letter by letter.",
+        "pointer": "Line 1 asks for \"s2\" with a small s, but the key is \"S2\". Keys must match exactly.",
+        "partial": "where = labs[\"___\"]\n",
+        "solution": "where = labs[\"S2\"]\n"
+      },
+      "solutions": ["where = labs[\"S2\"]\n", "key = \"S2\"\nwhere = labs[key]\n"],
+      "wrong_attempts": [
+        {"code": "where = labs[\"s2\"]\n", "expected_feedback": "There is no key 's2' in labs.", "note": "the planted bug"},
+        {"code": "where = labs[1]\n", "expected_feedback": "There is no key 1 in labs.", "note": "a dictionary has keys, not positions"},
+        {"code": "where = labs[\"S1\"]\n", "expected_feedback": "'where' should be 'Lab C', but it is 'Lab B'", "note": "the wrong sample"}
+      ],
+      "success_text": "The right locker is open!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Fill the Locker Room",
+      "instructions": "Store 5 samples in the dictionary samples: S1 in Lab A, S2 in Lab B, S3 in Lab A, S4 in Lab C, S5 in Lab B. Then move S2 to Lab C and delete S5. Finally, make lab_a: a list of the samples now in Lab A, in order.",
+      "starter": "# samples = {...}\n",
+      "checks": [
+        {"type": "var_equals", "name": "samples", "value": {"S1": "Lab A", "S2": "Lab C", "S3": "Lab A", "S4": "Lab C"}},
+        {"type": "var_equals", "name": "lab_a", "value": ["S1", "S3"]}
+      ],
+      "hints": {
+        "clue": "Create first, then update one key, then delete one key, then collect.",
+        "pointer": "Update S2 with samples[\"S2\"] = ..., remove S5 with del. For lab_a, loop over the keys and append the ones whose value is \"Lab A\".",
+        "partial": "samples = {\"S1\": \"Lab A\", \"S2\": \"Lab B\", \"S3\": \"Lab A\", \"S4\": \"Lab C\", \"S5\": \"Lab B\"}\nsamples[\"S2\"] = ___\ndel ___\nlab_a = []\nfor key in samples:\n    if samples[key] == \"Lab A\":\n        lab_a.append(key)\n",
+        "solution": "samples = {\"S1\": \"Lab A\", \"S2\": \"Lab B\", \"S3\": \"Lab A\", \"S4\": \"Lab C\", \"S5\": \"Lab B\"}\nsamples[\"S2\"] = \"Lab C\"\ndel samples[\"S5\"]\nlab_a = []\nfor key in samples:\n    if samples[key] == \"Lab A\":\n        lab_a.append(key)\n"
+      },
+      "solutions": [
+        "samples = {\"S1\": \"Lab A\", \"S2\": \"Lab B\", \"S3\": \"Lab A\", \"S4\": \"Lab C\", \"S5\": \"Lab B\"}\nsamples[\"S2\"] = \"Lab C\"\ndel samples[\"S5\"]\nlab_a = []\nfor key in samples:\n    if samples[key] == \"Lab A\":\n        lab_a.append(key)\n",
+        "samples = {}\nsamples[\"S1\"] = \"Lab A\"\nsamples[\"S2\"] = \"Lab B\"\nsamples[\"S3\"] = \"Lab A\"\nsamples[\"S4\"] = \"Lab C\"\nsamples[\"S5\"] = \"Lab B\"\nsamples[\"S2\"] = \"Lab C\"\ndel samples[\"S5\"]\nlab_a = [\"S1\", \"S3\"]\n"
+      ],
+      "wrong_attempts": [
+        {"code": "samples = {\"S1\": \"Lab A\", \"S2\": \"Lab B\", \"S3\": \"Lab A\", \"S4\": \"Lab C\", \"S5\": \"Lab B\"}\nsamples[\"S2\"] = \"Lab C\"\nlab_a = [\"S1\", \"S3\"]\n", "expected_feedback": "but it is {'S1': 'Lab A', 'S2': 'Lab C', 'S3': 'Lab A', 'S4': 'Lab C', 'S5': 'Lab B'}", "note": "forgot to delete S5"},
+        {"code": "samples = {\"S1\": \"Lab A\", \"S2\": \"Lab B\", \"S3\": \"Lab A\", \"S4\": \"Lab C\", \"S5\": \"Lab B\"}\nsamples[\"s2\"] = \"Lab C\"\ndel samples[\"S5\"]\nlab_a = [\"S1\", \"S3\"]\n", "expected_feedback": "but it is {'S1': 'Lab A', 'S2': 'Lab B', 'S3': 'Lab A', 'S4': 'Lab C', 's2': 'Lab C'}", "note": "a small s added a new key instead of updating S2"},
+        {"code": "samples = {\"S1\": \"Lab A\", \"S2\": \"Lab C\", \"S3\": \"Lab A\", \"S4\": \"Lab C\"}\nlab_a = [\"S3\", \"S1\"]\n", "expected_feedback": "'lab_a' should be ['S1', 'S3'], but it is ['S3', 'S1']", "note": "not in order"}
+      ],
+      "success_text": "The Locker Room is in order!"
+    }
+  ],
+  "real_python_tip": "In real Python, dictionaries are everywhere: JSON data from the web, settings, lookup tables and counts. Reading a key that is not there raises KeyError, so real code checks with in first, or uses .get(), which comes next."
+}
