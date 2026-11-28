@@ -19,6 +19,7 @@ from pyobest.ui.editor.code_editor import CodeEditor
 from pyobest.ui.fonts import code_font, code_size
 from pyobest.ui.shortcuts import bind
 from pyobest.ui.stage.belt import BeltStage
+from pyobest.ui.stage.frames import CallStackStage
 from pyobest.ui.stage.grid import GridStage
 from pyobest.ui.stage.lockers import LockerStage
 from pyobest.ui.stage.replay import ReplayController
@@ -123,11 +124,14 @@ class Workspace(QWidget):
         self.use_vault = scene == "memory_vault"
         self.grid = GridStage()
         self.lockers = LockerStage()
+        self.frames = CallStackStage("Lab console: exception path" if scene == "console" else "")
         # The scene drawn from snapshots, or None for the animated conveyor belt.
-        self.scene_view: VaultStage | GridStage | LockerStage | None = {
+        self.scene_view: VaultStage | GridStage | LockerStage | CallStackStage | None = {
             "memory_vault": self.vault,
             "cargo_grid": self.grid,
             "locker_wall": self.lockers,
+            "machine_forge": self.frames,
+            "console": self.frames,
         }.get(scene)
         self.reduced_motion = False
         self.motion_off = label(MOTION_OFF, "Muted")
@@ -136,6 +140,7 @@ class Workspace(QWidget):
         rl.addWidget(self.vault, 1)
         rl.addWidget(self.grid, 1)
         rl.addWidget(self.lockers, 1)
+        rl.addWidget(self.frames, 1)
         rl.addWidget(self.stage_off)
         rl.addWidget(self.motion_off, 1)
         self.stage_hint = label(RUN_HINT, "Muted")
@@ -170,7 +175,7 @@ class Workspace(QWidget):
         )
         if self.use_vault:
             self.replay.snapshot_changed.connect(self.vault.show_snapshot)
-        for scene_stage in (self.grid, self.lockers):
+        for scene_stage in (self.grid, self.lockers, self.frames):
             if self.scene_view is scene_stage:
                 self.replay.step_shown.connect(scene_stage.show_step)
                 scene_stage.failed.connect(self._on_stage_failed)
@@ -267,7 +272,7 @@ class Workspace(QWidget):
         self.stage.set_state([])
         self.stage.set_caption(LOADING_START if starting else BELT_EMPTY)
         self.vault.reset(LOADING_START if starting else "")
-        for scene_stage in (self.grid, self.lockers):
+        for scene_stage in (self.grid, self.lockers, self.frames):
             scene_stage.reset(LOADING_START if starting else "Nothing here yet. Run your code!")
         self.stage_hint.setText(RUN_HINT)
         self.stage_hint.show()
@@ -337,7 +342,7 @@ class Workspace(QWidget):
         self.stage.setVisible(visible and moving and view is None)
         # The vault never fails over to text; the grid and lockers can (see failed).
         self.vault.setVisible(moving and view is self.vault)
-        for scene_stage in (self.grid, self.lockers):
+        for scene_stage in (self.grid, self.lockers, self.frames):
             scene_stage.setVisible(visible and moving and view is scene_stage)
         self.stage_off.setVisible(not visible and moving and not self.use_vault)
         self.motion_off.setVisible(not moving)
@@ -348,8 +353,10 @@ class Workspace(QWidget):
         self.reduced_motion = on
         self.replay.pause()
         self.replay.stage_enabled = not on
+        self.frames.animate = not on
         if on:
             self.stage.stop()
+            self.frames.finish_animation()
             self.tabs.setCurrentIndex(TAB_VARIABLES)
         self._show_stage(True)
 

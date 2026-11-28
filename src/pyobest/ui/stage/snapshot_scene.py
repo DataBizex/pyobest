@@ -1,7 +1,8 @@
 """Base for scenes drawn from recorded snapshots and the step's versioned events.
 
 A snapshot scene never keeps its own model of the program: every step it draws the
-snapshot the replay controller hands it (``bindings`` + ``objects``, schema "1"). The
+snapshot the replay controller hands it (``bindings`` + ``objects``, and since schema "2"
+the open function ``frames``). The
 step's events (binding, mutation and fallback with an object id) say which objects
 changed; comparing the previous and current snapshot of those objects says which keys or
 cells changed. Anything the scene can not draw is listed as text, and if drawing ever
@@ -121,7 +122,7 @@ class SnapshotScene(QGraphicsView):
             self._text(self.TITLE, 0, -60, ui_font(10), theme.MUTED)
             if self.caption:
                 self._text(short(self.caption, 64), 0, -38, ui_font(10), theme.CYAN)
-            if snapshot is None or not snapshot.get("bindings"):
+            if snapshot is None or not (snapshot.get("bindings") or snapshot.get("frames")):
                 self._text(
                     self.empty_text
                     if snapshot is None

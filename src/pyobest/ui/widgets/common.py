@@ -157,9 +157,18 @@ class VariablesTable(QTableWidget):
         self._last: dict[str, tuple[str, str]] = {}
 
     def show_snapshot(self, snapshot: dict[str, Any] | None) -> None:
-        bindings = (snapshot or {}).get("bindings", {})
+        bindings = dict((snapshot or {}).get("bindings", {}))
         objects = (snapshot or {}).get("objects", {})
-        self.setRowCount(len(bindings))
+        # Local names of open function calls get rows like "double() › x".
+        for frame in (snapshot or {}).get("frames", []):
+            for local, oid in dict(frame.get("locals", {})).items():
+                bindings[f"{frame.get('function')}() › {local}"] = oid
+        hidden = int((snapshot or {}).get("hidden_frames", 0))
+        self.setRowCount(len(bindings) + (1 if hidden else 0))
+        if hidden:
+            note = ("…", "", f"{hidden} more open calls not shown", "")
+            for col, text in enumerate(note):
+                self.setItem(len(bindings), col, QTableWidgetItem(text))
         current: dict[str, tuple[str, str]] = {}
         shared = {oid for oid in bindings.values() if list(bindings.values()).count(oid) > 1}
         for row, (name, oid) in enumerate(bindings.items()):

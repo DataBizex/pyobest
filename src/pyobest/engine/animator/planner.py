@@ -205,6 +205,26 @@ def describe_step(events: list[dict[str, Any]]) -> list[str]:
             elif ev["operation"] in ("sort", "reverse", "remove", "clear", "append", "insert"):
                 text += " It gave back None."
             lines.append(text)
+        elif kind == "call":
+            args = ", ".join(f"{a[0]}={display(a[2])}" for a in ev.get("args") or [])
+            lines.append(
+                f"Line {ev['caller_line']}: called {ev['function']}({args}). A new frame "
+                f"opens with its own local names."
+            )
+        elif kind == "return":
+            value = display(ev["value"])
+            text = f"{ev['function']}() gave back {value}"
+            if ev["line"]:
+                text += f" to line {ev['line']}"
+            text += ". Its frame and local names are gone."
+            if ev["value"] is None:
+                text += " (A function without return gives back None.)"
+            lines.append(text)
+        elif kind == "local":
+            lines.append(
+                f"Line {line}: inside {ev['function']}(), the local name '{ev['name']}' "
+                f"points to {display(ev['value'])} ({ev['object_id']})."
+            )
         elif kind == "output":
             lines.append(f"Line {line}: printed {ev['text'].rstrip()!r}.")
         elif kind == "exception":

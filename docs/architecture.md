@@ -12,7 +12,8 @@ Layers, from top to bottom. A layer may only import layers below it.
 | data | `pyobest.data` | SQLite progress storage in the platformdirs data folder. |
 
 ## Run pipeline
-1. UI collects code → `RunRequest` (code, setup code, inputs, watched names, limits).
+1. UI collects code → `RunRequest` (code, setup code, inputs, watched names, limits, and
+   the function calls a `call_returns` check needs; built by `services/grading.request_for`).
 2. Run service calls `engine.sandbox.run_code` in a `QThread` worker, so the UI never blocks.
 3. `run_code` starts a fresh `spawn` process (`python -m pyobest --worker` style entry via
    multiprocessing). On Windows the process is put in a Job Object (memory, CPU time,
@@ -20,7 +21,20 @@ Layers, from top to bottom. A layer may only import layers below it.
 4. Inside the worker: AST safety scan → compile with filename `<learner>` → run with
    restricted builtins and the tracer installed.
 5. The tracer snapshots watched variables after each learner line, assigns run-local
-   object IDs and emits events (`engine/events.py`, schema "1").
+   object IDs and emits events (`engine/events.py`, schema "2"). Only frames compiled as
+   `<learner>` are traced, so library code never appears. Named learner functions also
+   produce `call`, `return` and `local` events, and every snapshot lists the open
+   function frames with their local names (`frames`); object ids are shared across
+   frames, so a list passed into a function has one id in both. Snapshots are plain
+   dicts built fresh each step and never changed afterwards. Recursion stays bounded: a
+   snapshot keeps at most 8 frames (the first 2 and the newest 6, with `hidden_frames`
+   counting the rest), and if the tracer itself runs out of depth it stops with a
+   `call_depth` fallback so Python reports the RecursionError on the learner's line.
+   Lambdas and comprehensions are not shown as frames.
+5a. After the program, the worker calls the learner functions named by `call_returns`
+   checks (untraced, same limits) and returns what each gave back and printed. Errors
+   carry the learner's part of the traceback (`ErrorInfo.traceback`), which the
+   translator prints the way Python does, under `File "<your code>"`.
 6. The result comes back as plain JSON-safe data (`RunResult`). Learner objects are never
    `repr()`-ed in the parent; serialization only walks safe built-in types.
 7. Evaluator checks the result against level checks; error translator explains errors.
@@ -38,10 +52,11 @@ of truth. A level picks its stage with `scene` in its JSON:
 | `memory_vault` | `ui/stage/vault.py` | each step's snapshot | name tags with arrows to value boxes; `scene_style` `letters` (one cell per letter with its index) or `lights` (True/False as ON/OFF lights with words) |
 | `cargo_grid` | `ui/stage/grid.py` | `ReplayController.step_shown` | lists of lists as grids with row and column numbers; tuples and lists of tuples as sealed boxes |
 | `locker_wall` | `ui/stage/lockers.py` | `ReplayController.step_shown` | dicts as walls of lockers labeled by key; sets (and plain lists, for comparison) as token pools |
+| `machine_forge`, `console` | `ui/stage/frames.py` | `ReplayController.step_shown` | the call stack: the main program's names, then one card per open function call with its local names; `console` titles it "Lab console: exception path" |
 
 **Snapshot scenes (grid, lockers).** `ReplayController.step_shown(prev, snapshot,
 events)` hands a scene the previous and current recorded snapshot and the versioned
-events of the step (schema "1"). The scene keeps no model of its own: it draws the
+events of the step. The scene keeps no model of its own: it draws the
 current snapshot, uses the step's `binding`, `mutation` and `fallback` events (with an
 object id) to know which objects changed, and compares only those objects between the two
 recorded snapshots to mark changed cells or keys (lime border and a "◆"; "◆ new" for a
@@ -51,6 +66,22 @@ are grouped by object id, so two names sharing one container are drawn once and 
 very large containers are cut (8 x 10 cells, 24 lockers) with a pointer to the Variables
 tab. If drawing raises, the scene emits `failed`, stops drawing for that run, and the
 workspace shows the "animation is off" note while the Variables panel goes on.
+
+**Call-stack scene (Machine Forge, Lab console).** Built on the same snapshot-scene base.
+The top card holds the global names; each frame in the snapshot's `frames` is a card
+indented under its caller, titled with the function and its state ("running line 2",
+"waiting at line 6", "◆ new frame" on the step with its `call` event). Local names
+changed by a `local` event, by a `mutation` of their object, or arriving as parameters
+are marked "◆". A list, dict or set whose object id appears in more than one card is
+labeled "shared with ..." in every card (small numbers and text are not, although Python
+shares them too, because that only confuses). On a step with a `return` event an orange
+token "↩ f() gave back v" travels (450 ms, `QVariantAnimation`) from where the finished
+frame was to just under the caller's card; with reduced motion or a jump it is placed
+directly. On a step with an `exception` event the innermost card turns red ("✖ KeyError
+here, line 2") and the exception path is written out ("Main program → report() →
+read()"). Hidden recursion frames are counted on one line. The Variables panel shows
+local names too (rows like `double() › x`), so the text fallback has everything the
+scene draws.
 
 **Shared behavior.** Reduced motion hides every stage and shows the text note; the replay
 controls (step, back, skip, jump to end) work the same for every scene because every
