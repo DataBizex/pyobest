@@ -131,6 +131,7 @@ def test_at_most_one_new_error_type_per_level():
         8: [],
         9: [],
         10: ["Timeout"],
+        11: [],
     }
 
 

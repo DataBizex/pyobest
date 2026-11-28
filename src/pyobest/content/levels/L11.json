@@ -1,0 +1,142 @@
+{
+  "id": "L11",
+  "number": 11,
+  "title": "Stack Master",
+  "objective": "Store a grid as a list of lists, read and change a container by row and column, and visit every container with nested loops.",
+  "concepts": ["lists of lists", "row and column access", "nested loops"],
+  "scene": "cargo_grid",
+  "review": "for loops",
+  "mastery_text": "Mastery: work with 2D data",
+  "vocab": {"item": "row", "items": "rows", "container": "grid"},
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "Welcome to the Data Docks, Pixel. Containers arrive stacked in rows, and a list of lists keeps each one in its place."},
+      {"speaker": "Glitch", "text": "I counted the stacks for you. Well, most of them."},
+      {"speaker": "Pixel", "text": "I'll count them myself, row by row."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Well done. You can find any container by row and column, and visit every one with nested loops."},
+      {"speaker": "Glitch", "text": "Fine. Next time I seal the boxes shut."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A grid is a list of rows",
+      "text": "Each row is a list, and the grid is a list of those rows. The Cargo Grid shows the row numbers on the left and the column numbers on top.",
+      "code": "grid = [[\"red\", \"blue\", \"red\"],\n        [\"blue\", \"red\", \"red\"]]\nprint(len(grid))      # 2 rows\nprint(len(grid[0]))   # 3 columns"
+    },
+    {
+      "title": "grid[row][column]",
+      "text": "The first index picks the row, the second picks the column in that row. Both start at 0.",
+      "code": "grid = [[\"red\", \"blue\", \"red\"],\n        [\"blue\", \"red\", \"red\"]]\nprint(grid[1][0])   # blue: row 1, column 0"
+    },
+    {
+      "title": "Changing one container",
+      "text": "Use the same two indexes on the left of = to change one cell. The grid marks the changed cell.",
+      "code": "grid = [[\"red\", \"red\"], [\"red\", \"red\"]]\ngrid[1][0] = \"gold\"\nprint(grid)   # [['red', 'red'], ['gold', 'red']]"
+    },
+    {
+      "title": "Nested loops visit every cell",
+      "text": "The outer loop takes one row at a time; the inner loop goes through every container in that row before the outer loop moves on.",
+      "code": "grid = [[\"red\", \"blue\"], [\"blue\", \"red\"]]\nfor row in grid:\n    for box in row:\n        print(box)   # red, blue, blue, red"
+    },
+    {
+      "title": "Rows and columns by number",
+      "text": "To know where you are, loop over the numbers instead: range(len(grid)) for the rows, range(len(grid[r])) for the columns of row r.",
+      "code": "grid = [[\"red\", \"blue\"], [\"blue\", \"red\"]]\nfor r in range(len(grid)):\n    for c in range(len(grid[r])):\n        print(r, c, grid[r][c])"
+    },
+    {
+      "title": "Review: for loops",
+      "text": "A counter works inside nested loops too: start it before the outer loop and add to it in the inner one.",
+      "code": "grid = [[\"red\", \"blue\"], [\"blue\", \"blue\"]]\nblue = 0\nfor row in grid:\n    for box in row:\n        if box == \"blue\":\n            blue = blue + 1\nprint(blue)   # 3"
+    }
+  ],
+  "predict": {
+    "code": "grid = [[1, 2], [3, 4]]\nprint(grid[1][0])",
+    "question": "What does this program print?",
+    "options": ["2", "3", "1", "4"],
+    "answer": 1,
+    "explanation": "grid[1] is the second row, [3, 4]. Index 0 of that row is 3."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Find the gold container",
+      "instructions": "The gold container is in row 1, column 2 (counting from 0). Fill the blanks so special is that container.",
+      "setup": "grid = [[\"red\", \"blue\", \"red\", \"green\"], [\"blue\", \"red\", \"gold\", \"red\"], [\"green\", \"silver\", \"blue\", \"white\"]]",
+      "starter": "special = grid[___][___]\n",
+      "checks": [
+        {"type": "var_equals", "name": "special", "value": "gold"},
+        {"type": "required_syntax", "syntax": ["index"]}
+      ],
+      "hints": {
+        "clue": "The first number picks the row, the second the column.",
+        "pointer": "Row 1 is the second row on the grid; column 2 is the third container in it. Both indexes count from 0.",
+        "partial": "special = grid[1][___]\n",
+        "solution": "special = grid[1][2]\n"
+      },
+      "solutions": ["special = grid[1][2]\n"],
+      "wrong_attempts": [
+        {"code": "special = grid[___][___]\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "special = grid[2][3]\n", "expected_feedback": "'special' should be 'gold', but it is 'white'", "note": "counted from 1"},
+        {"code": "special = grid[2][1]\n", "expected_feedback": "'special' should be 'gold', but it is 'silver'", "note": "column first, then row"}
+      ],
+      "success_text": "Gold found!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's short count",
+      "instructions": "count should be the number of containers in the grid: 3 rows of 4, so 12. Glitch's loop skips something. Fix it.",
+      "setup": "grid = [[\"red\", \"blue\", \"red\", \"green\"], [\"blue\", \"red\", \"gold\", \"red\"], [\"green\", \"silver\", \"blue\", \"white\"]]",
+      "starter": "count = 0\nfor r in range(1, len(grid)):\n    for c in range(len(grid[r])):\n        count = count + 1\n",
+      "checks": [
+        {"type": "var_equals", "name": "count", "value": 12}
+      ],
+      "hints": {
+        "clue": "Which row numbers does range(1, len(grid)) give?",
+        "pointer": "Line 2 starts at row 1, so row 0 is never counted. range(len(grid)) gives every row number.",
+        "partial": "count = 0\nfor r in range(___):\n    for c in range(len(grid[r])):\n        count = count + 1\n",
+        "solution": "count = 0\nfor r in range(len(grid)):\n    for c in range(len(grid[r])):\n        count = count + 1\n"
+      },
+      "solutions": [
+        "count = 0\nfor r in range(len(grid)):\n    for c in range(len(grid[r])):\n        count = count + 1\n",
+        "count = 0\nfor row in grid:\n    for box in row:\n        count = count + 1\n"
+      ],
+      "wrong_attempts": [
+        {"code": "count = 0\nfor r in range(1, len(grid)):\n    for c in range(len(grid[r])):\n        count = count + 1\n", "expected_feedback": "'count' should be 12, but it is 8", "note": "the planted bug"},
+        {"code": "count = 0\nfor r in range(len(grid) + 1):\n    for c in range(len(grid[r])):\n        count = count + 1\n", "expected_feedback": "You asked for row 3, but the grid has 3 rows (numbers 0 to 2)", "note": "one row too far"}
+      ],
+      "success_text": "All 12 containers counted!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Stack the containers",
+      "instructions": "Build grid: 3 rows of 4 containers, all \"red\". Then make the container in row 1, column 2 and the one in row 2, column 0 \"blue\". Finally, count the blue containers in the whole grid into blue_count.",
+      "starter": "# grid = ...\n",
+      "checks": [
+        {"type": "var_equals", "name": "grid", "value": [["red", "red", "red", "red"], ["red", "red", "blue", "red"], ["blue", "red", "red", "red"]]},
+        {"type": "var_equals", "name": "blue_count", "value": 2}
+      ],
+      "hints": {
+        "clue": "Build the grid first, change two cells, then count.",
+        "pointer": "Write the grid as three lists of four \"red\" inside one list. grid[1][2] and grid[2][0] are the two blue cells. Count with a loop inside a loop.",
+        "partial": "grid = [[\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"]]\ngrid[1][2] = \"blue\"\ngrid[2][0] = \"blue\"\nblue_count = 0\n# loop over rows and boxes here\n",
+        "solution": "grid = [[\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"]]\ngrid[1][2] = \"blue\"\ngrid[2][0] = \"blue\"\nblue_count = 0\nfor row in grid:\n    for box in row:\n        if box == \"blue\":\n            blue_count = blue_count + 1\n"
+      },
+      "solutions": [
+        "grid = [[\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"]]\ngrid[1][2] = \"blue\"\ngrid[2][0] = \"blue\"\nblue_count = 0\nfor row in grid:\n    for box in row:\n        if box == \"blue\":\n            blue_count = blue_count + 1\n",
+        "grid = []\nfor r in range(3):\n    row = []\n    for c in range(4):\n        row.append(\"red\")\n    grid.append(row)\ngrid[1][2] = \"blue\"\ngrid[2][0] = \"blue\"\nblue_count = 0\nfor r in range(len(grid)):\n    for c in range(len(grid[r])):\n        if grid[r][c] == \"blue\":\n            blue_count = blue_count + 1\n"
+      ],
+      "wrong_attempts": [
+        {"code": "row = [\"red\", \"red\", \"red\", \"red\"]\ngrid = [row, row, row]\ngrid[1][2] = \"blue\"\ngrid[2][0] = \"blue\"\nblue_count = 0\nfor r in grid:\n    for box in r:\n        if box == \"blue\":\n            blue_count = blue_count + 1\n", "expected_feedback": "'grid' should be [['red', 'red', 'red', 'red'], ['red', 'red', 'blue', 'red'], ['blue', 'red', 'red', 'red']], but it is [['blue', 'red', 'blue', 'red'], ['blue', 'red', 'blue', 'red'], ['blue', 'red', 'blue', 'red']]", "note": "three names for one row: changing one changes all"},
+        {"code": "grid = [[\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"]]\ngrid[2][1] = \"blue\"\ngrid[0][2] = \"blue\"\nblue_count = 2\n", "expected_feedback": "'grid' should be [['red', 'red', 'red', 'red'], ['red', 'red', 'blue', 'red'], ['blue', 'red', 'red', 'red']], but it is [['red', 'red', 'blue', 'red'], ['red', 'red', 'red', 'red'], ['red', 'blue', 'red', 'red']]", "note": "column and row swapped"},
+        {"code": "grid = [[\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"], [\"red\", \"red\", \"red\", \"red\"]]\ngrid[1][2] = \"blue\"\ngrid[2][0] = \"blue\"\nblue_count = 0\nfor box in grid[0]:\n    if box == \"blue\":\n        blue_count = blue_count + 1\n", "expected_feedback": "'blue_count' should be 2, but it is 0", "note": "only looked at the first row"}
+      ],
+      "success_text": "The containers are stacked!"
+    }
+  ],
+  "real_python_tip": "In real Python, lists of lists are a simple way to hold tables, game boards and pixel images, and grid[row][col] reads one cell. Bigger data projects use libraries such as NumPy or pandas for tables, but the idea of rows first, then columns, stays the same."
+}
