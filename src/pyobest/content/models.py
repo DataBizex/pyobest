@@ -172,3 +172,25 @@ class Level(_Strict):
             if ch.id == kind_or_id or ch.kind == kind_or_id:
                 return ch
         raise KeyError(kind_or_id)
+
+
+class Concept(_Strict):
+    """One entry of the concept inventory (content/concepts.json)."""
+
+    id: str
+    name: str
+    definition: str
+    requires: list[str] = Field(default_factory=list)
+    introduced: str
+    reviewed: list[str] = Field(default_factory=list)
+    misconceptions: list[str] = Field(default_factory=list)
+    # Code features that show the concept is used (see tests/feature_scan.py).
+    features: list[str] = Field(default_factory=list)
+    mastery_evidence: str
+
+
+class ConceptInventory(_Strict):
+    about: str = ""
+    # Features no level in the curriculum so far teaches.
+    not_taught: list[str] = Field(default_factory=list)
+    concepts: list[Concept] = Field(min_length=1)

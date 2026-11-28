@@ -139,100 +139,23 @@ def test_at_most_one_new_error_type_per_level():
     }
 
 
-# Level that introduces each feature (docs/curriculum.md). 99 = not taught in Levels 1-9.
-INTRODUCED = {
-    "print": 1,
-    "type": 2,
-    "round": 3,
-    "upper": 4,
-    "lower": 4,
-    "strip": 4,
-    "replace": 4,
-    "str": 5,
-    "split": 4,
-    "len": 4,
-    "compare": 6,
-    "if": 6,
-    "elif": 6,
-    "else": 6,
-    "and": 6,
-    "or": 6,
-    "not": 6,
-    "bool": 5,
-    "int": 5,
-    "float": 5,
-    "input": 5,
-    "for": 10,
-    "range": 10,
-    "break": 10,
-    "continue": 10,
-    "list": 7,
-    "index": 4,
-    "append": 8,
-    "insert": 8,
-    "copy": 8,
-    "pop": 9,
-    "remove": 9,
-    "clear": 9,
-    "reverse": 9,
-    "sort": 9,
-    "fstring": 4,
-    "augassign": 99,
-    "tuple_unpack": 12,
-    "enumerate": 12,
-    "zip": 12,
-    "def": 99,
-    "while": 10,
-    "slice": 4,
-    "import": 99,
-}
+from feature_scan import features as _scan  # noqa: E402
+from pyobest.content.loader import load_concepts  # noqa: E402
+
+
+def _introduced_table() -> dict[str, int]:
+    """Feature -> level that introduces it, from the concept inventory (99 = not taught)."""
+    inventory = load_concepts()
+    table = {f: int(c.introduced[1:]) for c in inventory.concepts for f in c.features}
+    table.update({f: 99 for f in inventory.not_taught})
+    return table
+
+
+INTRODUCED = _introduced_table()
 
 
 def _features(code: str) -> set[str]:
-    import ast
-
-    try:
-        tree = ast.parse(code.replace("___", "x"))
-    except SyntaxError:
-        return set()
-    found: set[str] = set()
-    for n in ast.walk(tree):
-        if isinstance(n, ast.Call):
-            name = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")
-            found.add(name)
-        elif isinstance(n, ast.If):
-            found.add("if")
-        elif isinstance(n, ast.Compare):
-            found.add("compare")
-        elif isinstance(n, ast.For):
-            found.add("for")
-        elif isinstance(n, ast.While):
-            found.add("while")
-        elif isinstance(n, ast.List):
-            found.add("list")
-        elif isinstance(n, ast.Subscript):
-            found.add("slice" if isinstance(n.slice, ast.Slice) else "index")
-        elif isinstance(n, ast.JoinedStr):
-            found.add("fstring")
-        elif isinstance(n, ast.AugAssign):
-            found.add("augassign")
-        elif isinstance(n, ast.Assign) and any(isinstance(x, ast.Tuple) for x in n.targets):
-            found.add("tuple_unpack")
-        elif isinstance(n, ast.FunctionDef):
-            found.add("def")
-        elif isinstance(n, (ast.Import, ast.ImportFrom)):
-            found.add("import")
-        elif isinstance(n, ast.Constant) and isinstance(n.value, bool):
-            found.add("bool")
-        elif isinstance(n, ast.BoolOp):
-            found.add("and" if isinstance(n.op, ast.And) else "or")
-        elif isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not):
-            found.add("not")
-        elif isinstance(n, ast.Break):
-            found.add("break")
-        elif isinstance(n, ast.Continue):
-            found.add("continue")
-    return found & set(INTRODUCED)
+    return _scan(code) & set(INTRODUCED)
 
 
 def test_no_level_teaches_or_requires_a_later_concept():
