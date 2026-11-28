@@ -71,7 +71,7 @@
         {"type": "required_methods", "methods": ["append", "insert", "len"]}
       ],
       "hints": {
-        "clue": "append() adds at the end. insert(position, value) adds at a position. len() counts.",
+        "clue": "One blank adds at the end, one adds at a chosen place, and one counts.",
         "pointer": "Line 1 adds at the end, line 2 adds at a position, line 3 counts. Each blank is the name of one method or function.",
         "partial": "crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = ___(crates)\n",
         "solution": "crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = len(crates)\n"
@@ -125,7 +125,7 @@
         {"type": "no_reassign", "name": "crates", "message": "Add the crates with insert() and append(). Do not write crates = [...]."}
       ],
       "hints": {
-        "clue": "Put \"A\" at position 0 first. After that, \"C\" goes at position 2. \"E\" goes at the end.",
+        "clue": "Every insert moves the crates after it one step to the right. Plan the order of your steps.",
         "pointer": "Positions move after each insert. Put \"A\" at position 0 first; after that, \"C\" belongs at position 2.",
         "partial": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\n# add E at the end, then print the length\n",
         "solution": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\ncrates.append(\"E\")\nprint(len(crates))\n"

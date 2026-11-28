@@ -65,7 +65,7 @@
         {"type": "required_methods", "methods": ["remove", "pop"]}
       ],
       "hints": {
-        "clue": "To take a crate off by its value, use remove(). To take the last crate, use pop() with nothing in the brackets.",
+        "clue": "One crate goes by its value, the other by its place at the end.",
         "pointer": "Line 1 takes a crate off by its value. Line 2 takes off the last crate. Those are two different list methods.",
         "partial": "crates.remove(\"junk\")\ncrates.___()\n",
         "solution": "crates.remove(\"junk\")\ncrates.pop()\n"
@@ -118,7 +118,7 @@
         {"type": "no_reassign", "name": "crates", "message": "Change the belt with list methods. Do not write crates = [...]."}
       ],
       "hints": {
-        "clue": "Three steps: remove() the junk, sort() the letters, then flip them with reverse().",
+        "clue": "Get rid of the junk first. Then think about putting the letters in order.",
         "pointer": "Three steps on the same belt: remove the junk, put the letters in order, then flip the order.",
         "partial": "crates.remove(\"junk\")\ncrates.sort()\n# one more step to flip the order\n",
         "solution": "crates.remove(\"junk\")\ncrates.sort()\ncrates.reverse()\n"

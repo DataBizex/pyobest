@@ -85,7 +85,7 @@
         {"type": "max_lines", "count": 3}
       ],
       "hints": {
-        "clue": "After left = right, nothing points to \"gold\" any more. Put a third tag on \"gold\" first.",
+        "clue": "Follow the arrows in the vault after each line. What happens to \"gold\"?",
         "pointer": "After line 1, left points to \"silver\" and nothing points to \"gold\" any more, so line 2 only copies \"silver\" back.",
         "partial": "temp = left\nleft = right\nright = ___\n",
         "solution": "temp = left\nleft = right\nright = temp\n"

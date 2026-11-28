@@ -94,7 +94,7 @@
         {"type": "required_methods", "methods": ["print"]}
       ],
       "hints": {
-        "clue": "Every string needs a quote at the start and at the end. And Python skips any line that starts with #.",
+        "clue": "Two things are wrong: one piece of text is not finished, and one line never runs.",
         "pointer": "Line 1 opens a string with a quote but never closes it. Line 2 starts with #, so Python skips the whole line.",
         "partial": "print(\"Pixel online\")\n# print(\"All systems go\")   <- remove the #\n",
         "solution": "print(\"Pixel online\")\nprint(\"All systems go\")\n"
@@ -121,7 +121,7 @@
         {"type": "required_methods", "methods": ["print"]}
       ],
       "hints": {
-        "clue": "Use two print() lines. Text goes in quotes; put a comma between \"Score:\" and 100.",
+        "clue": "Each line of output comes from one print().",
         "pointer": "You need two print() lines. The second one shows a piece of text and a number, with a comma between them.",
         "partial": "# Show that Pixel is ready\nprint(\"Pixel is ready\")\n# now print the score\n",
         "solution": "# Show that Pixel is ready\nprint(\"Pixel is ready\")\nprint(\"Score:\", 100)\n"
