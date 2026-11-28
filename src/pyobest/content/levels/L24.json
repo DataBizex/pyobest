@@ -1,0 +1,237 @@
+{
+  "id": "L24",
+  "number": 24,
+  "title": "Toolbox",
+  "objective": "Use Python's standard library: import a module or from a module import a tool, and use math, random (with a seed), datetime and statistics. Know what pip is.",
+  "concepts": [
+    "import",
+    "from ... import",
+    "math",
+    "random with a seed",
+    "datetime",
+    "statistics",
+    "what pip is"
+  ],
+  "scene": "lab_toolbox",
+  "review": "Functions",
+  "mastery_text": "Mastery: use Python's standard library",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Python comes with a huge toolbox, the standard library. You never have to write your own square root or standard deviation."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "I ordered a tool called square_root. It never arrived. Probably your fault."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Or it never existed. Let's check what math really has."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "You import tools by their real names, and a seed makes random results repeatable. That's how real lab code is tested."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Tools, tools. My next data is so messy no tool will save you."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "import a module",
+      "text": "import math gives you the whole module under its name: math.sqrt(), math.pi, math.floor(). The Lab toolbox lists what you imported.",
+      "code": "import math\nprint(math.sqrt(16))    # 4.0\nprint(math.floor(7.9))  # 7"
+    },
+    {
+      "title": "from ... import",
+      "text": "from statistics import mean, stdev brings just those tools in, so you can call them without the module name. The names must be the module's real names.",
+      "code": "from statistics import mean, median\nlevels = [12, 15, 9]\nprint(mean(levels), median(levels))   # 12 12"
+    },
+    {
+      "title": "random with a seed",
+      "text": "random gives different numbers every run, unless you set a seed first. The same seed always gives the same numbers, so a test can be repeated exactly.",
+      "code": "import random\nrandom.seed(42)\nprint(random.randint(1, 6))   # always the same number for seed 42"
+    },
+    {
+      "title": "datetime",
+      "text": "datetime(2026, 3, 14, 9, 30) is a moment in time; adding a timedelta moves it. strftime() writes it as text in the format you choose.",
+      "code": "from datetime import datetime, timedelta\nstart = datetime(2026, 3, 14, 9, 30)\nlater = start + timedelta(minutes=45)\nprint(later.strftime(\"%H:%M\"))   # 10:15"
+    },
+    {
+      "title": "What pip is",
+      "text": "The standard library comes with Python. Thousands of other packages live on PyPI, and pip installs them on your computer: pip install requests. Pyobest only uses the standard library, and installing is something you do in real Python, after the game.",
+      "code": ""
+    },
+    {
+      "title": "Review: functions",
+      "text": "Your own function can use imported tools inside it.",
+      "code": "import math\n\ndef circle_area(r):\n    return round(math.pi * r * r, 1)\n\nprint(circle_area(2))   # 12.6"
+    }
+  ],
+  "predict": {
+    "code": "import math\nprint(math.floor(7.9))",
+    "question": "What does this program print?",
+    "options": [
+      "8",
+      "7",
+      "7.9",
+      "An error"
+    ],
+    "answer": 1,
+    "explanation": "math.floor() rounds down to the whole number below: 7."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Borrow the right tool",
+      "instructions": "Fill the blank so line 4 can use mean(), and average ends as 12.",
+      "starter": "from statistics import ___\n\nlevels = [12, 15, 9]\naverage = mean(levels)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "average",
+          "value": 12
+        }
+      ],
+      "hints": {
+        "clue": "Line 4 calls a tool by its name. That name must come in with import.",
+        "pointer": "from statistics import ... lists the tools you want. Line 4 uses mean.",
+        "partial": "from statistics import m___\n\nlevels = [12, 15, 9]\naverage = mean(levels)\n",
+        "solution": "from statistics import mean\n\nlevels = [12, 15, 9]\naverage = mean(levels)\n"
+      },
+      "solutions": [
+        "from statistics import mean\n\nlevels = [12, 15, 9]\naverage = mean(levels)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "from statistics import ___\n\nlevels = [12, 15, 9]\naverage = mean(levels)\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "from statistics import average\n\nlevels = [12, 15, 9]\naverage = mean(levels)\n",
+          "expected_feedback": "The module statistics has no 'average'.",
+          "note": "a name the module does not have"
+        },
+        {
+          "code": "from statistics import median\n\nlevels = [12, 15, 9]\naverage = mean(levels)\n",
+          "expected_feedback": "Python does not know the name 'mean'.",
+          "note": "imported a different tool"
+        }
+      ],
+      "success_text": "The right tool, borrowed by its real name!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's missing tool",
+      "instructions": "side should be the square root of 49, 7.0. Glitch imports a tool that does not exist. Fix the import (and the call).",
+      "starter": "from math import square_root\n\nside = square_root(49)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "side",
+          "value": 7.0
+        }
+      ],
+      "hints": {
+        "clue": "Read the error: which name does math not have?",
+        "pointer": "math has no square_root. Its square root tool is called sqrt. Change it in the import and in the call.",
+        "partial": "from math import s___\n\nside = s___(49)\n",
+        "solution": "from math import sqrt\n\nside = sqrt(49)\n"
+      },
+      "solutions": [
+        "from math import sqrt\n\nside = sqrt(49)\n",
+        "import math\n\nside = math.sqrt(49)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "from math import square_root\n\nside = square_root(49)\n",
+          "expected_feedback": "The module math has no 'square_root'.",
+          "note": "the planted bug: a tool name that does not exist"
+        },
+        {
+          "code": "from math import sqrt\n\nside = square_root(49)\n",
+          "expected_feedback": "Python does not know the name 'square_root'.",
+          "note": "fixed the import but not the call"
+        },
+        {
+          "code": "from math import sqrt\n\nside = sqrt(49) / 2\n",
+          "expected_feedback": "'side' should be 7.0, but it is 3.5.",
+          "note": "changed the math as well"
+        }
+      ],
+      "success_text": "The tool is real, and it works!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "A repeatable lab test",
+      "instructions": "Simulate a lab test that gives the same numbers every time: call random.seed(7), then make readings from 5 calls of random.randint(10, 20). The test starts at datetime(2026, 3, 14, 9, 0) and takes 5 minutes per reading: stamp is the end time as text, \"2026-03-14 09:25\". average is the mean of the readings and spread their standard deviation (statistics.stdev), rounded to 2 decimals.",
+      "starter": "import random\nfrom datetime import datetime, timedelta\nfrom statistics import mean, stdev\n\n# seed, readings, stamp, average, spread\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "readings",
+          "value": [
+            15,
+            12,
+            16,
+            20,
+            10
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "stamp",
+          "value": "2026-03-14 09:25"
+        },
+        {
+          "type": "var_equals",
+          "name": "average",
+          "value": 14.6
+        },
+        {
+          "type": "var_equals",
+          "name": "spread",
+          "value": 3.85
+        }
+      ],
+      "hints": {
+        "clue": "The seed must come before the first random number. Everything else follows from the readings.",
+        "pointer": "random.seed(7), then a loop that appends random.randint(10, 20) five times. Add timedelta(minutes=5 * len(readings)) to the start and use strftime(\"%Y-%m-%d %H:%M\"). Then mean(readings) and round(stdev(readings), 2).",
+        "partial": "import random\nfrom datetime import datetime, timedelta\nfrom statistics import mean, stdev\n\n___\nreadings = []\nfor i in range(5):\n    readings.append(random.randint(10, 20))\n\nstart = datetime(2026, 3, 14, 9, 0)\nfinished = start + timedelta(minutes=5 * len(readings))\nstamp = finished.strftime(\"%Y-%m-%d %H:%M\")\naverage = mean(readings)\nspread = round(stdev(readings), 2)\n",
+        "solution": "import random\nfrom datetime import datetime, timedelta\nfrom statistics import mean, stdev\n\nrandom.seed(7)\nreadings = []\nfor i in range(5):\n    readings.append(random.randint(10, 20))\n\nstart = datetime(2026, 3, 14, 9, 0)\nfinished = start + timedelta(minutes=5 * len(readings))\nstamp = finished.strftime(\"%Y-%m-%d %H:%M\")\naverage = mean(readings)\nspread = round(stdev(readings), 2)\n"
+      },
+      "solutions": [
+        "import random\nfrom datetime import datetime, timedelta\nfrom statistics import mean, stdev\n\nrandom.seed(7)\nreadings = []\nfor i in range(5):\n    readings.append(random.randint(10, 20))\n\nstart = datetime(2026, 3, 14, 9, 0)\nfinished = start + timedelta(minutes=5 * len(readings))\nstamp = finished.strftime(\"%Y-%m-%d %H:%M\")\naverage = mean(readings)\nspread = round(stdev(readings), 2)\n",
+        "import random\nimport statistics\nfrom datetime import datetime, timedelta\n\nrandom.seed(7)\nreadings = [random.randint(10, 20) for i in range(5)]\nstart = datetime(2026, 3, 14, 9, 0)\nstamp = (start + timedelta(minutes=25)).strftime(\"%Y-%m-%d %H:%M\")\naverage = statistics.mean(readings)\nspread = round(statistics.stdev(readings), 2)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "import random\nfrom datetime import datetime, timedelta\nfrom statistics import mean, stdev\n\nreadings = []\nfor i in range(5):\n    readings.append(random.randint(10, 20))\n\nstart = datetime(2026, 3, 14, 9, 0)\nfinished = start + timedelta(minutes=5 * len(readings))\nstamp = finished.strftime(\"%Y-%m-%d %H:%M\")\naverage = mean(readings)\nspread = round(stdev(readings), 2)\n",
+          "expected_feedback": "'readings' should be [15, 12, 16, 20, 10]",
+          "note": "no seed: different numbers every run"
+        },
+        {
+          "code": "import random\nfrom datetime import datetime, timedelta\nfrom statistics import mean, stdev\n\nrandom.seed(7)\nreadings = []\nfor i in range(5):\n    readings.append(random.randint(10, 20))\n\nstart = datetime(2026, 3, 14, 9, 0)\nfinished = start + timedelta(minutes=5 * len(readings))\nstamp = finished.strftime(\"%Y-%m-%d %H:%M\")\naverage = mean(readings)\nspread = round(stdev(readings))\n",
+          "expected_feedback": "'spread' should be 3.85, but it is 4.",
+          "note": "rounded to a whole number"
+        },
+        {
+          "code": "import random\nfrom datetime import datetime, timedelta\nfrom statistics import mean\n\nrandom.seed(7)\nreadings = []\nfor i in range(5):\n    readings.append(random.randint(10, 20))\n\nstart = datetime(2026, 3, 14, 9, 0)\nfinished = start + timedelta(minutes=5 * len(readings))\nstamp = finished.strftime(\"%Y-%m-%d %H:%M\")\naverage = mean(readings)\nspread = round(stdev(readings), 2)\n",
+          "expected_feedback": "Python does not know the name 'stdev'.",
+          "note": "stdev was never imported"
+        }
+      ],
+      "success_text": "A lab test anyone can repeat!"
+    }
+  ],
+  "real_python_tip": "In real Python, imports go at the top of the file, standard library first. Outside Pyobest you can also install packages from PyPI with pip (python -m pip install requests), ideally inside a virtual environment per project. Seeding random is how real tests and simulations stay repeatable; for security tokens, use the secrets module instead of random."
+}

@@ -20,7 +20,7 @@ one gap), full solution (marks the challenge "solution viewed").
   concept (Levels 4 to 30; the Review column below).
 - **Fix challenges contain exactly one bug,** except Level 30, the only multi-bug
   challenge. The bug follows the level's main mistake pattern.
-- **Write checks:** in Zone 1 (Levels 1 to 23), Write challenges check the exact
+- **Write checks:** in Zone 1 (Levels 1 to 24), Write challenges check the exact
   required approach; from Zone 2 (Level 11) onward, any correct solution passes.
 - **Write challenges accept at least two reasonable solutions,** and every solution and
   planted wrong attempt is checked by `tools/run_solutions.py`.
@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 23)
+## Mistake patterns and new error types (Levels 1 to 24)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -213,6 +213,7 @@ certificate.
 | 21 | Fixing the line Python stopped on instead of the caller that passed the bad value | – |
 | 22 | A bare `except:` that hides a real bug; catching the wrong error type | – |
 | 23 | A misspelled file name; mode `"w"` where reading was meant; the header line read as data | FileNotFoundError |
+| 24 | Importing a name the module does not have; forgetting to import a tool; no seed for random | ImportError |
 
 ---
 
@@ -285,7 +286,7 @@ times. Example:
 | `SET.DEDUP` | De-duplication | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.SHARED_COPY` | Shared references and copies | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.CHOOSE` | Choosing a structure | L15 | – | – |
-| `FUNC.DEF` | Defining and calling a function | L16 | L20, L21 | `FUNCTION_WITHOUT_CALL` |
+| `FUNC.DEF` | Defining and calling a function | L16 | L20, L21, L24 | `FUNCTION_WITHOUT_CALL` |
 | `FUNC.RETURN` | return versus print | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.NONE` | None from a function | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.FRAMES` | Call frames | L16 | – | – |
@@ -319,6 +320,12 @@ times. Example:
 | `IMPORT.MODULE` | import | L23 | – | – |
 | `FILE.CSV` | The csv module | L23 | – | `HEADER_READ_AS_DATA` |
 | `FILE.JSON` | The json module | L23 | – | – |
+| `IMPORT.FROM` | from ... import | L24 | – | `IMPORT_WRONG_NAME` |
+| `LIB.MATH` | math | L24 | – | – |
+| `LIB.RANDOM_SEED` | random with a seed | L24 | – | `NO_SEED` |
+| `LIB.DATETIME` | datetime | L24 | – | – |
+| `LIB.STATISTICS` | statistics | L24 | – | – |
+| `LIB.PIP` | What pip is | L24 | – | – |
 
-86 concepts in Levels 1 to 23. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+92 concepts in Levels 1 to 24. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->
