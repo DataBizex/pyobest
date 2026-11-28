@@ -10,6 +10,12 @@ def make_script(level: Level, challenge: Challenge, code: str) -> str:
         f"# {level.title} - {challenge.title}",
         "# This is a normal Python script. Save it as a .py file and run it with:",
         "#     python my_script.py",
+    ]
+    if challenge.inputs:
+        # In Pyobest the challenge typed the answers; outside it, the user types them.
+        answers = ", then ".join(challenge.inputs)
+        lines.append(f"# It asks for {len(challenge.inputs)} answers: type {answers}.")
+    lines += [
         "",
     ]
     setup = challenge.setup.strip()

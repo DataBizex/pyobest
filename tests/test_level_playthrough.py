@@ -99,9 +99,15 @@ def test_real_python_script_runs_for_every_level(tmp_path, level_id):
     script = make_script(level, ch, ch.solutions[0])
     path = tmp_path / "script.py"
     path.write_text(script, encoding="utf-8")
-    out = subprocess.run([sys.executable, str(path)], capture_output=True, text=True, timeout=20)
+    # A person typing the challenge's answers (Level 5 reads them with input()).
+    typed = "".join(f"{answer}\n" for answer in ch.inputs)
+    out = subprocess.run(
+        [sys.executable, str(path)], capture_output=True, text=True, timeout=20, input=typed
+    )
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip()
+    if ch.inputs:
+        assert f"type {', then '.join(ch.inputs)}." in script
 
 
 def test_l07_belt_shows_start_crates_and_a_new_list(qtbot, window):
