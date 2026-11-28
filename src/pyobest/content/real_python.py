@@ -22,7 +22,10 @@ def make_script(level: Level, challenge: Challenge, code: str) -> str:
     if setup:
         lines += ["# Starting values (Pyobest set these up for you)", setup, ""]
     lines += ["# Your code", code.rstrip(), ""]
-    watched = _setup_names(challenge.setup)
+    # Without a print(), show the values the challenge checks (what the learner built),
+    # then any starting values, so the script never runs silently.
+    checked = [c.name for c in challenge.checks if c.type == "var_equals" and c.name]
+    watched = list(dict.fromkeys(checked + _setup_names(challenge.setup)))
     if watched and "print(" not in code:
         lines += ["# Show the result"] + [f"print({name!r}, {name})" for name in watched] + [""]
     return "\n".join(lines)
