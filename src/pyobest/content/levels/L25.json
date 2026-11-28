@@ -1,0 +1,250 @@
+{
+  "id": "L25",
+  "number": 25,
+  "title": "BOSS: Messy Data",
+  "objective": "Clean a real-looking dataset: split, join, strip, replace and lower or upper text in the right order, validate each value, and build a tidy list of dictionaries.",
+  "concepts": [
+    "a string cleaning pipeline",
+    "the order of chained methods",
+    "join()",
+    "validating values",
+    "a list of dictionaries"
+  ],
+  "scene": "lab_shelves",
+  "boss": true,
+  "review": "Comprehensions",
+  "mastery_text": "Mastery: clean a real-looking dataset",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Glitch",
+        "text": "Behold my masterpiece: a lab report typed by a hundred tired robots. Spaces everywhere, capital letters wherever they felt like it, and an n/a for good measure!"
+      },
+      {
+        "speaker": "Byte",
+        "text": "Messy data is normal, Pixel. Clean it in small steps, in the right order, and check each value."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Three challenges, three hearts. Strip first."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Glitch Labs are clean. You read errors calmly, survive bad data, use files and the standard library, and turn chaos into tidy records."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Fine! But data is boring. In the Robot Academy I build my own kinds of things, and you can't even imagine them yet."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A cleaning pipeline",
+      "text": "Methods can be chained: each one works on the result of the one before. Read the chain from left to right.",
+      "code": "raw = \"  S1 , Lab A \"\nparts = raw.strip().split(\",\")\nprint(parts)   # ['S1 ', ' Lab A']"
+    },
+    {
+      "title": "Order matters",
+      "text": "strip() only removes spaces at the very start and end. If replace(\" \", \"-\") runs first, those spaces have already become dashes, and strip() has nothing left to remove.",
+      "code": "raw = \"  Lab A \"\nprint(raw.strip().replace(\" \", \"-\"))   # Lab-A\nprint(raw.replace(\" \", \"-\").strip())   # --Lab-A-"
+    },
+    {
+      "title": "join(): the opposite of split()",
+      "text": "\"-\".join(parts) glues a list of texts together with \"-\" between them.",
+      "code": "parts = [\"2026\", \"03\", \"14\"]\nprint(\"-\".join(parts))   # 2026-03-14"
+    },
+    {
+      "title": "Validate every value",
+      "text": "Before using a value, check that it really is what you expect. A try around float() is a quick test for numbers; skip and count what does not pass.",
+      "code": "values = []\nfor text in [\"12.5\", \"n/a\"]:\n    try:\n        values.append(float(text))\n    except ValueError:\n        print(\"skipped\", text)"
+    },
+    {
+      "title": "A list of dictionaries",
+      "text": "Tidy data is often a list of dictionaries: one dictionary per record, the same keys in each.",
+      "code": "samples = [{\"id\": \"S1\", \"value\": 12.5}, {\"id\": \"S2\", \"value\": 13.0}]\nprint(samples[1][\"value\"])   # 13.0"
+    },
+    {
+      "title": "Review: comprehensions",
+      "text": "A comprehension cleans every part of a split line in one go.",
+      "code": "line = \" S1 , Lab A ,12.5 \"\nparts = [p.strip() for p in line.split(\",\")]\nprint(parts)   # ['S1', 'Lab A', '12.5']"
+    }
+  ],
+  "predict": {
+    "code": "raw = \"  lab a  \"\nprint(raw.strip().upper().replace(\" \", \"_\"))",
+    "question": "What does this program print?",
+    "options": [
+      "__LAB_A__",
+      "LAB_A",
+      "lab_a",
+      "LAB A"
+    ],
+    "answer": 1,
+    "explanation": "strip() removes the outer spaces first, upper() gives LAB A, and replace() turns the one space left into an underscore: LAB_A."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "First wave: the outer spaces",
+      "instructions": "Fill the blank so the spaces and the newline around the first line are removed before it is split: parts should be ['S1 ', ' Lab A', ' 12.5'].",
+      "files": {
+        "report.txt": "  S1 , Lab A, 12.5 \ns2,lab b , 13.0\nS3,LAB A,n/a\n s4 ,Lab C,  9.5\n"
+      },
+      "starter": "with open(\"report.txt\") as f:\n    first = f.readline()\nparts = first.___().split(\",\")\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "parts",
+          "value": [
+            "S1 ",
+            " Lab A",
+            " 12.5"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Which text method removes spaces only at the start and the end?",
+        "pointer": "Line 3: the blank is the method that cleans the outer edges, including the newline: strip.",
+        "partial": "with open(\"report.txt\") as f:\n    first = f.readline()\nparts = first.s____().split(\",\")\n",
+        "solution": "with open(\"report.txt\") as f:\n    first = f.readline()\nparts = first.strip().split(\",\")\n"
+      },
+      "solutions": [
+        "with open(\"report.txt\") as f:\n    first = f.readline()\nparts = first.strip().split(\",\")\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "with open(\"report.txt\") as f:\n    first = f.readline()\nparts = first.___().split(\",\")\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "with open(\"report.txt\") as f:\n    first = f.readline()\nparts = first.upper().split(\",\")\n",
+          "expected_feedback": "'parts' should be ['S1 ', ' Lab A', ' 12.5'], but it is ['  S1 ', ' LAB A', ' 12.5 \\n'].",
+          "note": "upper() changes letters, not spaces"
+        },
+        {
+          "code": "with open(\"report.txt\") as f:\n    first = f.readline()\nparts = first.lower().split(\",\")\n",
+          "expected_feedback": "but it is ['  s1 ', ' lab a', ' 12.5 \\n'].",
+          "note": "lower() changes letters, not spaces"
+        }
+      ],
+      "success_text": "First wave cleaned!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's backwards chain",
+      "instructions": "Turn each raw label into a tidy one with dashes: labels should be ['Lab-A', 'Cold-Room', 'Lab-B']. Glitch's chain runs the right methods in the wrong order. Fix it.",
+      "starter": "raw_labels = [\"  Lab A  \", \" Cold Room \", \"Lab B \"]\nlabels = []\nfor raw in raw_labels:\n    labels.append(raw.replace(\" \", \"-\").strip())\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "labels",
+          "value": [
+            "Lab-A",
+            "Cold-Room",
+            "Lab-B"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Look at the result: where do the extra dashes come from?",
+        "pointer": "Line 4 replaces every space with a dash first, so the outer spaces become dashes that strip() can no longer remove. Strip first, then replace.",
+        "partial": "raw_labels = [\"  Lab A  \", \" Cold Room \", \"Lab B \"]\nlabels = []\nfor raw in raw_labels:\n    labels.append(raw.___().replace(\" \", \"-\"))\n",
+        "solution": "raw_labels = [\"  Lab A  \", \" Cold Room \", \"Lab B \"]\nlabels = []\nfor raw in raw_labels:\n    labels.append(raw.strip().replace(\" \", \"-\"))\n"
+      },
+      "solutions": [
+        "raw_labels = [\"  Lab A  \", \" Cold Room \", \"Lab B \"]\nlabels = []\nfor raw in raw_labels:\n    labels.append(raw.strip().replace(\" \", \"-\"))\n",
+        "raw_labels = [\"  Lab A  \", \" Cold Room \", \"Lab B \"]\nlabels = [\"-\".join(raw.split()) for raw in raw_labels]\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "raw_labels = [\"  Lab A  \", \" Cold Room \", \"Lab B \"]\nlabels = []\nfor raw in raw_labels:\n    labels.append(raw.replace(\" \", \"-\").strip())\n",
+          "expected_feedback": "'labels' should be ['Lab-A', 'Cold-Room', 'Lab-B'], but it is ['--Lab-A--', '-Cold-Room-', 'Lab-B-'].",
+          "note": "the planted bug: replace before strip"
+        },
+        {
+          "code": "raw_labels = [\"  Lab A  \", \" Cold Room \", \"Lab B \"]\nlabels = []\nfor raw in raw_labels:\n    labels.append(raw.strip())\n",
+          "expected_feedback": "but it is ['Lab A', 'Cold Room', 'Lab B'].",
+          "note": "forgot the dashes"
+        },
+        {
+          "code": "raw_labels = [\"  Lab A  \", \" Cold Room \", \"Lab B \"]\nlabels = []\nfor raw in raw_labels:\n    labels.append(raw.replace(\" \", \"\"))\n",
+          "expected_feedback": "but it is ['LabA', 'ColdRoom', 'LabB'].",
+          "note": "removed every space instead"
+        }
+      ],
+      "success_text": "Second wave cleaned! Glitch is wobbling."
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Tidy the whole report",
+      "instructions": "Clean report.txt into samples, a list of dictionaries with the keys \"id\" (upper case, like \"S2\"), \"lab\" (just the lab letter, upper case, like \"B\") and \"value\" (a float). Skip lines whose value is not a number, and count them in skipped.",
+      "files": {
+        "report.txt": "  S1 , Lab A, 12.5 \ns2,lab b , 13.0\nS3,LAB A,n/a\n s4 ,Lab C,  9.5\n"
+      },
+      "starter": "samples = []\nskipped = 0\n# read report.txt line by line and clean each one\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "samples",
+          "value": [
+            {
+              "id": "S1",
+              "lab": "A",
+              "value": 12.5
+            },
+            {
+              "id": "S2",
+              "lab": "B",
+              "value": 13.0
+            },
+            {
+              "id": "S4",
+              "lab": "C",
+              "value": 9.5
+            }
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "skipped",
+          "value": 1
+        }
+      ],
+      "hints": {
+        "clue": "One line at a time: split at the commas, strip every part, then check the value before you use it.",
+        "pointer": "For each line: parts = [p.strip() for p in line.split(\",\")]. The id is parts[0].upper(), the lab letter is parts[1][-1].upper(). Wrap float(parts[2]) in try, and in except ValueError add 1 to skipped and continue.",
+        "partial": "samples = []\nskipped = 0\nwith open(\"report.txt\") as f:\n    for line in f:\n        sample_id, lab, value = [part.strip() for part in line.split(\",\")]\n        try:\n            number = float(value)\n        except ValueError:\n            skipped = skipped + 1\n            continue\n        samples.append(___)\n",
+        "solution": "samples = []\nskipped = 0\nwith open(\"report.txt\") as f:\n    for line in f:\n        sample_id, lab, value = [part.strip() for part in line.split(\",\")]\n        try:\n            number = float(value)\n        except ValueError:\n            skipped = skipped + 1\n            continue\n        samples.append({\"id\": sample_id.upper(), \"lab\": lab[-1].upper(), \"value\": number})\n"
+      },
+      "solutions": [
+        "samples = []\nskipped = 0\nwith open(\"report.txt\") as f:\n    for line in f:\n        sample_id, lab, value = [part.strip() for part in line.split(\",\")]\n        try:\n            number = float(value)\n        except ValueError:\n            skipped = skipped + 1\n            continue\n        samples.append({\"id\": sample_id.upper(), \"lab\": lab[-1].upper(), \"value\": number})\n",
+        "samples = []\nskipped = 0\nwith open(\"report.txt\") as f:\n    lines = f.readlines()\nfor line in lines:\n    parts = line.split(\",\")\n    value = parts[2].strip()\n    if value.replace(\".\", \"\").isdigit():\n        samples.append({\"id\": parts[0].strip().upper(), \"lab\": parts[1].strip()[-1].upper(), \"value\": float(value)})\n    else:\n        skipped = skipped + 1\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "samples = []\nskipped = 0\nwith open(\"report.txt\") as f:\n    for line in f:\n        sample_id, lab, value = [part.strip() for part in line.split(\",\")]\n        try:\n            number = float(value)\n        except ValueError:\n            skipped = skipped + 1\n            continue\n        samples.append({\"id\": sample_id, \"lab\": lab[-1].upper(), \"value\": number})\n",
+          "expected_feedback": "but it is [{'id': 'S1', 'lab': 'A', 'value': 12.5}, {'id': 's2', 'lab': 'B', 'value': 13.0}, {'id': 's4', 'lab': 'C', 'value': 9.5}].",
+          "note": "ids left in lower case"
+        },
+        {
+          "code": "samples = []\nskipped = 0\nwith open(\"report.txt\") as f:\n    for line in f:\n        sample_id, lab, value = [part.strip() for part in line.split(\",\")]\n        number = float(value)\n        samples.append({\"id\": sample_id.upper(), \"lab\": lab[-1].upper(), \"value\": number})\n",
+          "expected_feedback": "float() could not turn that text into a number.",
+          "note": "no check for n/a"
+        },
+        {
+          "code": "samples = []\nskipped = 0\nwith open(\"report.txt\") as f:\n    for line in f:\n        sample_id, lab, value = line.split(\",\")\n        try:\n            number = float(value)\n        except ValueError:\n            skipped = skipped + 1\n            continue\n        samples.append({\"id\": sample_id.upper(), \"lab\": lab[-1].upper(), \"value\": number})\n",
+          "expected_feedback": "'samples' should be",
+          "note": "parts not stripped"
+        }
+      ],
+      "success_text": "The report is tidy! Glitch is defeated!"
+    }
+  ],
+  "real_python_tip": "In real Python, data cleaning is a big part of any data job, and it pays to write each step as a small function you can test: clean_id(), clean_lab(), parse_value(). Keep a count of what you skipped and why, so nobody is surprised later. For large tables, the pandas library does the same steps for whole columns at once, but the ideas are exactly these."
+}

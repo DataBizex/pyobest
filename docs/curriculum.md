@@ -20,7 +20,7 @@ one gap), full solution (marks the challenge "solution viewed").
   concept (Levels 4 to 30; the Review column below).
 - **Fix challenges contain exactly one bug,** except Level 30, the only multi-bug
   challenge. The bug follows the level's main mistake pattern.
-- **Write checks:** in Zone 1 (Levels 1 to 24), Write challenges check the exact
+- **Write checks:** in Zone 1 (Levels 1 to 25), Write challenges check the exact
   required approach; from Zone 2 (Level 11) onward, any correct solution passes.
 - **Write challenges accept at least two reasonable solutions,** and every solution and
   planted wrong attempt is checked by `tools/run_solutions.py`.
@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 24)
+## Mistake patterns and new error types (Levels 1 to 25)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -214,6 +214,7 @@ certificate.
 | 22 | A bare `except:` that hides a real bug; catching the wrong error type | – |
 | 23 | A misspelled file name; mode `"w"` where reading was meant; the header line read as data | FileNotFoundError |
 | 24 | Importing a name the module does not have; forgetting to import a tool; no seed for random | ImportError |
+| 25 | Chained methods in the wrong order (`replace` before `strip`); values used without checking | – |
 
 ---
 
@@ -303,7 +304,7 @@ times. Example:
 | `SORT.MINMAX_KEY` | min() and max() with key= | L19 | – | `WRONG_SORT_KEY` |
 | `ITER.MAP_FILTER` | map() and filter() | L19 | – | – |
 | `BOOL.ANY_ALL` | any() and all() | L19 | – | `AND_VS_OR` |
-| `COMP.LIST` | List comprehensions | L20 | – | – |
+| `COMP.LIST` | List comprehensions | L20 | L25 | – |
 | `COMP.FILTER` | Filtering in a comprehension | L20 | – | `COMPREHENSION_IF_ELSE_PLACE` |
 | `COMP.CHOOSE` | Choosing a value in a comprehension | L20 | – | `COMPREHENSION_IF_ELSE_PLACE` |
 | `COMP.DICT_SET` | Dict and set comprehensions | L20 | – | – |
@@ -326,6 +327,11 @@ times. Example:
 | `LIB.DATETIME` | datetime | L24 | – | – |
 | `LIB.STATISTICS` | statistics | L24 | – | – |
 | `LIB.PIP` | What pip is | L24 | – | – |
+| `CLEAN.PIPELINE` | A cleaning pipeline | L25 | – | – |
+| `CLEAN.ORDER` | Order of chained methods | L25 | – | `REPLACE_BEFORE_STRIP` |
+| `STR.JOIN` | join() | L25 | – | – |
+| `CLEAN.VALIDATE` | Validating values | L25 | – | – |
+| `DATA.RECORDS` | A list of dictionaries | L25 | – | – |
 
-92 concepts in Levels 1 to 24. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+97 concepts in Levels 1 to 25. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

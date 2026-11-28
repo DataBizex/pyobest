@@ -17,6 +17,7 @@ REVIEW_TOPICS = {
     "Loops": ["LOOP.FOR"],
     "Tuples": ["TUPLE.RECORD"],
     "Functions": ["FUNC.DEF"],
+    "Comprehensions": ["COMP.LIST"],
 }
 
 
