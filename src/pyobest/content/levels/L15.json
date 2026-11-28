@@ -1,0 +1,151 @@
+{
+  "id": "L15",
+  "number": 15,
+  "title": "BOSS: Memory Beast",
+  "objective": "Remove duplicates and compare groups with sets (add, union, intersection, difference), know when two names share one collection and when to copy it, and choose the right structure for a job.",
+  "concepts": ["sets", "add", "union", "intersection", "difference", "de-duplication", "shared references and copies", "choosing a structure"],
+  "scene": "locker_wall",
+  "boss": true,
+  "review": "Dicts",
+  "mastery_text": "Mastery: remove duplicates and compare groups",
+  "story": {
+    "intro": [
+      {"speaker": "Glitch", "text": "I am the Memory Beast! I copied every sample twice. Or three times. Who's counting?"},
+      {"speaker": "Byte", "text": "A set keeps each value only once, Pixel. Duplicates can't hide in a set."},
+      {"speaker": "Pixel", "text": "Then let's tame the beast."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "The Memory Beast is defeated. You can remove duplicates, compare groups and pick the right structure for the job."},
+      {"speaker": "Glitch", "text": "The Function Forge is next. Machines everywhere. I'll be waiting."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A set keeps each value once",
+      "text": "set(items) keeps every value only once. A set has no order and no positions, so the Locker Wall shows it as a pool of tokens.",
+      "code": "ids = set([\"S1\", \"S2\", \"S1\"])\nprint(len(ids))   # 2"
+    },
+    {
+      "title": "add() and in",
+      "text": "add() puts a value in a set (nothing happens if it is already there). in checks whether a value is in the set, and it stays fast even for very big sets.",
+      "code": "tags = {\"red\", \"blue\"}\ntags.add(\"red\")          # already there\nprint(len(tags))          # 2\nprint(\"blue\" in tags)     # True"
+    },
+    {
+      "title": "Union, intersection, difference",
+      "text": "a | b holds everything in either set, a & b only what is in both, and a - b what is in a but not in b. union(), intersection() and difference() do the same with names.",
+      "code": "a = {\"S1\", \"S2\", \"S3\"}\nb = {\"S2\", \"S3\", \"S4\"}\nprint(a & b)   # {'S2', 'S3'}\nprint(a - b)   # {'S1'}"
+    },
+    {
+      "title": "Removing duplicates, keeping the order",
+      "text": "A set forgets the order. To keep the first-seen order, walk the list and remember what you have seen in a set.",
+      "code": "seen = set()\nunique = []\nfor x in [\"S2\", \"S1\", \"S2\"]:\n    if x not in seen:\n        seen.add(x)\n        unique.append(x)\nprint(unique)   # ['S2', 'S1']"
+    },
+    {
+      "title": "Shared references and copies",
+      "text": "b = a never copies a list, a dictionary or a set: both names point to the same collection, and the Locker Wall marks it as shared. a.copy() makes a separate one.",
+      "code": "a = {\"S1\"}\nb = a\nb.add(\"S2\")\nprint(a)          # {'S1', 'S2'}: one set, two names\nc = a.copy()\nc.add(\"S3\")\nprint(len(a))     # still 2"
+    },
+    {
+      "title": "Choosing a structure",
+      "text": "A list keeps order and allows duplicates. A tuple is a fixed record. A dictionary finds a value by its key. A set keeps unique values and answers \"is it in there?\" quickly.",
+      "code": "queue = [\"S1\", \"S1\", \"S2\"]        # order matters\ndock = (\"A\", 7)                     # fixed record\nlabs = {\"S1\": \"Lab A\"}             # look up by key\nseen = {\"S1\", \"S2\"}                # unique, fast in"
+    },
+    {
+      "title": "Review: dicts",
+      "text": "A dictionary counts how often each value appears, which a set alone can not do.",
+      "code": "counts = {}\nfor x in [\"S1\", \"S2\", \"S1\"]:\n    counts[x] = counts.get(x, 0) + 1\nprint(counts)   # {'S1': 2, 'S2': 1}"
+    }
+  ],
+  "predict": {
+    "code": "ids = [\"S1\", \"S2\", \"S1\", \"S3\"]\nprint(len(set(ids)))",
+    "question": "What does this program print?",
+    "options": ["4", "3", "2", "An error"],
+    "answer": 1,
+    "explanation": "The list has four items, but S1 appears twice. The set keeps each value once: S1, S2 and S3, so its length is 3."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Each sample once",
+      "instructions": "Fill the blank so unique holds every sample ID from ids only once. count then says how many different samples there are.",
+      "setup": "ids = [\"S1\", \"S2\", \"S1\", \"S3\", \"S2\"]",
+      "starter": "unique = set(___)\ncount = len(unique)\n",
+      "checks": [
+        {"type": "var_equals", "name": "unique", "value": ["S1", "S2", "S3"], "value_type": "set"},
+        {"type": "var_equals", "name": "count", "value": 3}
+      ],
+      "hints": {
+        "clue": "set() needs the collection you want to remove duplicates from.",
+        "pointer": "Line 1: put the name of the list of IDs inside set(...), without quotes.",
+        "partial": "unique = set(i___)\ncount = len(unique)\n",
+        "solution": "unique = set(ids)\ncount = len(unique)\n"
+      },
+      "solutions": ["unique = set(ids)\ncount = len(unique)\n"],
+      "wrong_attempts": [
+        {"code": "unique = set(___)\ncount = len(unique)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "unique = set(\"ids\")\ncount = len(unique)\n", "expected_feedback": "'unique' should be {'S1', 'S2', 'S3'}, but it is {'d', 'i', 's'}", "note": "the word ids, one letter at a time"},
+        {"code": "unique = set(count)\ncount = len(unique)\n", "expected_feedback": "does not know the name 'count'", "note": "count does not exist yet"}
+      ],
+      "success_text": "Three different samples!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's missing position",
+      "instructions": "has_red should be True when \"red\" is one of the tags. Glitch reads a position from a set, but sets have no positions. Fix it.",
+      "setup": "tags = {\"red\", \"blue\"}",
+      "starter": "has_red = tags[0] == \"red\"\n",
+      "checks": [
+        {"type": "var_equals", "name": "has_red", "value": true}
+      ],
+      "hints": {
+        "clue": "You do not need a position, only a yes or no.",
+        "pointer": "Line 1 uses [0] on a set. Ask the set directly whether \"red\" is in it.",
+        "partial": "has_red = \"red\" ___ tags\n",
+        "solution": "has_red = \"red\" in tags\n"
+      },
+      "solutions": [
+        "has_red = \"red\" in tags\n",
+        "has_red = False\nfor tag in tags:\n    if tag == \"red\":\n        has_red = True\n"
+      ],
+      "wrong_attempts": [
+        {"code": "has_red = tags[0] == \"red\"\n", "expected_feedback": "'set' object is not subscriptable", "note": "the planted bug"},
+        {"code": "has_red = \"Red\" in tags\n", "expected_feedback": "'has_red' should be True, but it is False", "note": "a capital R is a different value"},
+        {"code": "has_red = tags == \"red\"\n", "expected_feedback": "'has_red' should be True, but it is False", "note": "compares the whole set with one word"}
+      ],
+      "success_text": "Red is in the set!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Tame the Memory Beast",
+      "instructions": "The Memory Beast filled both labs with duplicates. Make unique_a: lab_a without duplicates, keeping the first-seen order (a list). Make both: a set of the samples that appear in both labs. Make repeats: a dictionary that counts how often each sample appears in lab_a.",
+      "setup": "lab_a = [\"S1\", \"S4\", \"S2\", \"S4\", \"S7\", \"S1\"]\nlab_b = [\"S2\", \"S9\", \"S7\", \"S3\"]",
+      "starter": "# unique_a = ...\n# both = ...\n# repeats = ...\n",
+      "checks": [
+        {"type": "var_equals", "name": "unique_a", "value": ["S1", "S4", "S2", "S7"]},
+        {"type": "var_equals", "name": "both", "value": ["S2", "S7"], "value_type": "set"},
+        {"type": "var_equals", "name": "repeats", "value": {"S1": 2, "S4": 2, "S2": 1, "S7": 1}}
+      ],
+      "hints": {
+        "clue": "Three small jobs: one list, one set, one dictionary.",
+        "pointer": "unique_a: walk lab_a and append each sample the first time you see it. both: turn both labs into sets and keep what is in both (&). repeats: count with .get(sample, 0) + 1.",
+        "partial": "unique_a = []\nfor s in lab_a:\n    if s not in unique_a:\n        unique_a.append(s)\nboth = set(lab_a) ___ set(lab_b)\nrepeats = {}\nfor s in lab_a:\n    repeats[s] = ___\n",
+        "solution": "unique_a = []\nfor s in lab_a:\n    if s not in unique_a:\n        unique_a.append(s)\nboth = set(lab_a) & set(lab_b)\nrepeats = {}\nfor s in lab_a:\n    repeats[s] = repeats.get(s, 0) + 1\n"
+      },
+      "solutions": [
+        "unique_a = []\nfor s in lab_a:\n    if s not in unique_a:\n        unique_a.append(s)\nboth = set(lab_a) & set(lab_b)\nrepeats = {}\nfor s in lab_a:\n    repeats[s] = repeats.get(s, 0) + 1\n",
+        "seen = set()\nunique_a = []\nrepeats = {}\nfor s in lab_a:\n    if s not in seen:\n        seen.add(s)\n        unique_a.append(s)\n        repeats[s] = 1\n    else:\n        repeats[s] = repeats[s] + 1\nboth = seen.intersection(lab_b)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "unique_a = lab_a\nboth = set(lab_a) & set(lab_b)\nrepeats = {}\nfor s in lab_a:\n    repeats[s] = repeats.get(s, 0) + 1\n", "expected_feedback": "'unique_a' should be ['S1', 'S4', 'S2', 'S7'], but it is ['S1', 'S4', 'S2', 'S4', 'S7', 'S1']", "note": "a second name for the same list, duplicates and all"},
+        {"code": "unique_a = []\nfor s in lab_a:\n    if s not in unique_a:\n        unique_a.append(s)\nboth = set(lab_a) | set(lab_b)\nrepeats = {}\nfor s in lab_a:\n    repeats[s] = repeats.get(s, 0) + 1\n", "expected_feedback": "'both' should be {'S2', 'S7'}, but it is {'S1', 'S2', 'S3', 'S4', 'S7', 'S9'}", "note": "| is everything in either lab"},
+        {"code": "unique_a = []\nfor s in lab_a:\n    if s not in unique_a:\n        unique_a.append(s)\nboth = set(lab_a) - set(lab_b)\nrepeats = {}\nfor s in lab_a:\n    repeats[s] = repeats.get(s, 0) + 1\n", "expected_feedback": "'both' should be {'S2', 'S7'}, but it is {'S1', 'S4'}", "note": "- keeps what is only in lab_a"},
+        {"code": "unique_a = []\nfor s in lab_a:\n    if s not in unique_a:\n        unique_a.append(s)\nboth = set(lab_a) & set(lab_b)\nrepeats = {}\nfor s in lab_a:\n    repeats[s] = repeats.get(s, 1) + 1\n", "expected_feedback": "'repeats' should be {'S1': 2, 'S4': 2, 'S2': 1, 'S7': 1}, but it is {'S1': 3, 'S4': 3, 'S2': 2, 'S7': 2}", "note": "counting starts at 1 instead of 0"}
+      ],
+      "success_text": "The Memory Beast is defeated!"
+    }
+  ],
+  "real_python_tip": "In real Python, sets make \"is it in there?\" checks and duplicate removal fast even for millions of items, and set operations compare groups in one line. Remember that b = a never copies any collection; use .copy() when you need a separate one, and pick the structure by what you need: order (list), a fixed record (tuple), lookup by key (dict) or uniqueness (set)."
+}
