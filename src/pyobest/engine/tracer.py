@@ -32,9 +32,24 @@ SNAPSHOT_FILE_CHARS = 2000
 FRAMES_KEPT_AT_START = 2
 
 
+_CO_OPTIMIZED = 0x0001  # set for function bodies, not for modules or class bodies
+
+
 def is_function_frame(frame: types.FrameType) -> bool:
-    """A named learner function (not the module, a lambda or a comprehension)."""
-    return frame.f_code.co_filename == LEARNER_FILENAME and not frame.f_code.co_name.startswith("<")
+    """A named learner function or method (not the module, a class body, a lambda or a
+    comprehension)."""
+    code = frame.f_code
+    return (
+        code.co_filename == LEARNER_FILENAME
+        and not code.co_name.startswith("<")
+        and bool(code.co_flags & _CO_OPTIMIZED)
+    )
+
+
+def function_name(code: types.CodeType) -> str:
+    """double, or Robot.charge for a method (nested helper functions keep their own name)."""
+    qualname = getattr(code, "co_qualname", code.co_name)
+    return code.co_name if "<locals>" in qualname else qualname
 
 
 def line_methods(source: str) -> dict[int, list[tuple[str, str]]]:
@@ -274,7 +289,7 @@ class Tracer:
         return [
             {
                 "frame_id": fid,
-                "function": frame.f_code.co_name,
+                "function": function_name(frame.f_code),
                 "depth": depth,
                 "line": line if depth == top else frame.f_lineno,
                 "locals": dict(self._locals.get(fid, {})),
@@ -296,7 +311,7 @@ class Tracer:
                                 step,
                                 line,
                                 fid,
-                                frame.f_code.co_name,
+                                function_name(frame.f_code),
                                 name,
                                 oid,
                                 before.get(name),
@@ -345,7 +360,7 @@ class Tracer:
                 ev.CallEvent(
                     self.step + 1,
                     frame.f_lineno,
-                    code.co_name,
+                    function_name(code),
                     fid,
                     len(self._stack),
                     args,
@@ -377,7 +392,7 @@ class Tracer:
                 ev.ReturnEvent(
                     self.step + 1,
                     caller_line,
-                    frame.f_code.co_name,
+                    function_name(frame.f_code),
                     fid,
                     depth,
                     oid,
@@ -452,6 +467,13 @@ class Tracer:
         for frame_locals in self._locals.values():
             seen |= {n for n, o in frame_locals.items() if o == oid}
         names = sorted(seen)
+        if isinstance(after, dict) and after.get("t") == "obj":
+            self._emit_attributes(step, line, oid, names, before, after)
+            return
+        if type(obj) is list and isinstance(before, list) and _only_items_changed(before, after):
+            # An object inside the list changed (fleet[0].battery = 90), not the list.
+            self.events.append(ev.to_dict(ev.FallbackEvent(step, line, "container_changed", oid)))
+            return
         if type(obj) is not list or not isinstance(before, list):
             self.events.append(ev.to_dict(ev.FallbackEvent(step, line, "container_changed", oid)))
             return
@@ -475,6 +497,22 @@ class Tracer:
                     confidence=confidence,
                     changes=changes,
                 )
+            )
+        )
+
+    def _emit_attributes(
+        self, step: int, line: int, oid: str, names: list[str], before: Any, after: Any
+    ) -> None:
+        old = dict(before.get("v", [])) if isinstance(before, dict) else {}
+        new = dict(after.get("v", []))
+        changes = [
+            [attr, old.get(attr), new.get(attr)]
+            for attr in list(new) + [a for a in old if a not in new]
+            if old.get(attr) != new.get(attr) or (attr in old) != (attr in new)
+        ]
+        self.events.append(
+            ev.to_dict(
+                ev.AttributeEvent(step, line, oid, names, str(after.get("cls", "")), changes)
             )
         )
 
@@ -562,6 +600,17 @@ class Tracer:
     @property
     def final_bindings(self) -> dict[str, str]:
         return dict(self._bindings)
+
+
+def _only_items_changed(before: list[Any], after: list[Any]) -> bool:
+    """Same length, and every item that differs is an instance in both versions."""
+    if len(before) != len(after):
+        return False
+    changed = [(b, a) for b, a in zip(before, after) if b != a]
+    return bool(changed) and all(
+        isinstance(b, dict) and isinstance(a, dict) and b.get("t") == a.get("t") == "obj"
+        for b, a in changed
+    )
 
 
 def _id_order(oid: str) -> int:

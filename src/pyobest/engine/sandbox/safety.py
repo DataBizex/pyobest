@@ -71,6 +71,10 @@ FORBIDDEN_ATTRS = frozenset(
     }
 )
 
+# Special methods a class may call on itself or its parent (super().__init__(...)).
+# They are ordinary methods: none of them leads to frames, code or globals.
+ALLOWED_DUNDER_ATTRS = frozenset({"__init__", "__str__", "__repr__", "__eq__", "__len__"})
+
 # "{x.attr}" style replacement fields in format strings reach attributes at run time.
 _FORMAT_ATTR = re.compile(r"\{[^{}:!]*[.\[][^{}]*\}")
 
@@ -93,7 +97,9 @@ class _Scanner(ast.NodeVisitor):
         self.violations.append(Violation(message, getattr(node, "lineno", None)))
 
     def visit_Attribute(self, node: ast.Attribute) -> None:
-        if node.attr.startswith("_"):
+        if node.attr in ALLOWED_DUNDER_ATTRS:
+            pass
+        elif node.attr.startswith("_"):
             self._add(
                 node,
                 f"'.{node.attr}' is not allowed here. "

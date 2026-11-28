@@ -48,6 +48,8 @@ def request_for(challenge: Challenge, code: str) -> RunRequest:
         inputs=list(challenge.inputs),
         calls=challenge.calls(),
         files=dict(challenge.files),
+        run_tests=challenge.runs_tests(),
+        test_patches=challenge.test_patches(),
     )
 
 

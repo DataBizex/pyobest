@@ -20,6 +20,8 @@ CheckType = Literal[
     "file_contains",
     "file_equals",
     "call_raises",
+    "tests_pass",
+    "tests_catch",
 ]
 SyntaxName = Literal[
     "if",
@@ -102,6 +104,9 @@ class Check(_Strict):
     axis: Literal["goal", "concept"] | None = None
     # file_contains / file_equals only: the virtual lab file to check.
     file: str | None = None
+    # tests_catch only: code that replaces a function with a broken version; at least one
+    # of the learner's tests must fail against it. ``text`` says what is broken.
+    patch: str | None = None
     # call_returns only: the learner's function ``name`` is called with these.
     args: list[Any] | None = None
     kwargs: dict[str, Any] | None = None
@@ -118,6 +123,8 @@ class Check(_Strict):
             "required_syntax": ["syntax"],
             "call_returns": ["name"],
             "call_raises": ["name", "text"],
+            "tests_pass": ["count"],
+            "tests_catch": ["patch", "text"],
             "file_contains": ["file", "text"],
             "file_equals": ["file"],
         }[self.type]
@@ -172,6 +179,12 @@ class Challenge(_Strict):
             for c in self.checks
             if c.type in ("call_returns", "call_raises")
         ]
+
+    def runs_tests(self) -> bool:
+        return any(c.type in ("tests_pass", "tests_catch") for c in self.checks)
+
+    def test_patches(self) -> list[str]:
+        return [c.patch for c in self.checks if c.type == "tests_catch" and c.patch]
 
     @model_validator(mode="after")
     def _fill_has_blanks(self) -> Challenge:

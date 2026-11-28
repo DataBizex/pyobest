@@ -11,6 +11,9 @@ Encoding (JSON-safe):
 - big int / nan / inf -> {"t": "int"|"float", "r": text}
 - truncated container -> last element {"t": "more", "n": hidden_count}
 - too deep -> {"t": "deep"}
+- an instance of a class the learner wrote -> {"t": "obj", "cls": "Robot",
+  "v": [[attribute, value], ...]}: its attributes are read straight from the instance
+  dictionary (object.__getattribute__), so no learner method, property or __repr__ runs
 - exact datetime, date, timedelta -> {"t": "datetime", "r": "datetime(2026, 3, 14, 9, 0)"}
   (their own repr is C code of the exact standard type, never learner code)
 - anything else -> {"t": "object", "type": name}
@@ -58,6 +61,11 @@ def encode(value: Any, depth: int = 0) -> Any:
         if depth >= MAX_DEPTH:
             return {"t": "deep"}
         return _encode_container(value, t, depth)
+    learner_class = _learner_class_name(t)
+    if learner_class is not None:
+        if depth >= MAX_DEPTH:
+            return {"t": "deep"}
+        return _encode_instance(value, learner_class, depth)
     if t in _TIME_TYPES:
         return {
             "t": "datetime",
@@ -67,6 +75,35 @@ def encode(value: Any, depth: int = 0) -> Any:
 
 
 _TIME_TYPES = (_dt.datetime, _dt.date, _dt.timedelta)
+_TYPE_DICT = type.__dict__["__dict__"]
+_LEARNER_MODULE = "__main__"
+
+
+def _learner_class_name(cls: type) -> str | None:
+    """The class name if ``cls`` was written in learner code (module "__main__")."""
+    if type(cls) is not type:
+        return None
+    namespace = _TYPE_DICT.__get__(cls)
+    if namespace.get("__module__") != _LEARNER_MODULE:
+        return None
+    name = _NAME_GETTER.__get__(cls)
+    return name if type(name) is str else None
+
+
+def _encode_instance(value: Any, class_name: str, depth: int) -> Any:
+    try:
+        attrs = object.__getattribute__(value, "__dict__")
+    except AttributeError:
+        return {"t": "object", "type": class_name}
+    if type(attrs) is not dict:
+        return {"t": "object", "type": class_name}
+    items = []
+    for i, (k, v) in enumerate(dict.items(attrs)):
+        if i >= MAX_ITEMS:
+            break
+        if type(k) is str and not k.startswith("_"):
+            items.append([k, encode(v, depth + 1)])
+    return {"t": "obj", "cls": class_name, "v": items}
 
 
 def _encode_container(value: Any, t: type, depth: int) -> Any:
@@ -163,6 +200,9 @@ def display(data: Any) -> str:
             return "{" + ", ".join(parts) + "}"
         if tag in ("int", "float", "datetime"):
             return str(data["r"])
+        if tag == "obj":
+            inner = ", ".join(f"{k}={display(v)}" for k, v in data.get("v", []))
+            return f"{data.get('cls', 'object')}({inner})"
         if tag == "more":
             return f"... {data['n']} more"
         if tag == "deep":
@@ -188,5 +228,7 @@ def type_name_of_encoded(data: Any) -> str:
         return "list"
     if isinstance(data, dict):
         tag = data.get("t", "object")
+        if tag == "obj":
+            return str(data.get("cls", "object"))
         return str(data.get("type", "object")) if tag == "object" else str(tag)
     return "object"

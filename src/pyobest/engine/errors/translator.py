@@ -86,7 +86,7 @@ QUESTIONS = {
     "IndexError": "How long is it really, and which position did you ask for?",
     "ValueError": "What exactly is inside the value you passed in?",
     "TypeError": "What type is each value on this line? The Variables tab shows them.",
-    "AttributeError": "What type is the value before the dot, and does it have that method?",
+    "AttributeError": "What type is the value before the dot, and does it have that?",
     "ZeroDivisionError": "Which value is 0 here, and where did it get that value?",
     "RecursionError": "When should the function stop calling itself?",
     "KeyError": "Which keys does the dictionary really have at this moment?",
@@ -95,6 +95,7 @@ QUESTIONS = {
     "FileNotFoundError": "Which files does the lab really have, and is the name spelled "
     "exactly the same?",
     "ImportError": "Which names does that module really have?",
+    "AssertionError": "Is the test wrong, or is the code it tests wrong?",
 }
 
 
@@ -541,6 +542,9 @@ def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -
     question = None
     functions = _functions(code)
     no_return = sorted(n for n, fn in functions.items() if not _has_return_value(fn))
+    method = _method_mistake(msg, code, _line_text(code, error.line))
+    if method is not None:
+        return method
     args = _arguments(msg, code) if "argument" in msg else None
     if args is not None:
         return args
@@ -598,14 +602,133 @@ def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -
     return Explanation(title, friendly, "", possible_cause=cause, question=question)
 
 
-def _attribute(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+def _classes(code: str) -> dict[str, ast.ClassDef]:
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return {}
+    return {n.name: n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)}
+
+
+def _class_members(cls: ast.ClassDef) -> tuple[list[str], list[str]]:
+    """(attributes set as self.x = ..., method names) of a class in the learner's code."""
+    attrs: list[str] = []
+    methods = [f.name for f in cls.body if isinstance(f, ast.FunctionDef)]
+    for node in ast.walk(cls):
+        if isinstance(node, (ast.Assign, ast.AugAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                if (
+                    isinstance(target, ast.Attribute)
+                    and isinstance(target.value, ast.Name)
+                    and target.value.id == "self"
+                    and target.attr not in attrs
+                ):
+                    attrs.append(target.attr)
+    return attrs, methods
+
+
+def _method_mistake(msg: str, code: str, line_text: str = "") -> Explanation | None:
+    """Forgetting self, calling a method on the class, or missing values for __init__."""
+    match = re.match(r"(\w+)\.(\w+)\(\)", msg)
+    if not match:
+        return None
+    cls_name, method = match.groups()
+    cls = _classes(code).get(cls_name)
+    if cls is None:
+        return None
+    fn = next((n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == method), None)
+    params = [a.arg for a in fn.args.args] if fn else []
+    if method == "__init__":
+        wanted = ", ".join(p for p in params[1:]) or "nothing"
+        missing = re.search(r"missing \d+ required positional arguments?: (.+)", msg)
+        many = re.search(r"takes (\d+) positional arguments? but (\d+) were given", msg)
+        if params and params[0] != "self":
+            return _no_self(cls_name, method)
+        if missing:
+            title = (
+                f"Making a {cls_name} needs a value for {missing.group(1).replace(chr(39), '')}."
+            )
+        elif many:
+            title = f"Making a {cls_name} got too many values."
+        else:
+            return None
+        return Explanation(
+            title,
+            f"{cls_name}(...) passes its values to __init__, which asks for: {wanted}. "
+            "self is filled in by Python.",
+            "",
+            possible_cause=f"Give one value for each of: {wanted}, for example "
+            f"{cls_name}({', '.join(repr(p) for p in params[1:])}).",
+            question="How many values does __init__ ask for after self?",
+        )
+    if fn is not None and (not params or params[0] != "self"):
+        return _no_self(cls_name, method)
+    called_on_class = re.search(rf"\b{cls_name}\.{method}\(", line_text) is not None
+    if "missing 1 required positional argument: 'self'" in msg or called_on_class:
+        return Explanation(
+            f"{method}() was called on the class {cls_name}, not on one {cls_name}.",
+            f"A method works on one object: Python fills in self with the object before "
+            f"the dot. {cls_name}.{method}() has no object to fill in.",
+            "",
+            possible_cause=f"Make an object first, for example bolt = {cls_name}(...), and call "
+            f"bolt.{method}().",
+            question=f"Which {cls_name} should {method}() work on?",
+        )
+    return None
+
+
+def _no_self(cls_name: str, method: str) -> Explanation:
+    return Explanation(
+        f"{method}() is a method of {cls_name}, but its def line has no self.",
+        "When you call bolt.method(), Python passes the object itself as the first value, "
+        "so every method needs self as its first parameter.",
+        "",
+        possible_cause=f"Write def {method}(self, ...): with self first.",
+        question="Which parameter receives the object the method was called on?",
+    )
+
+
+def _attribute(
+    error: ErrorInfo, code: str, variables: dict[str, Any], _w: dict[str, str]
+) -> Explanation:
     msg = error.message or ""
     if "NoneType" in msg:
         return Explanation("You used None as if it were a list.", "", "", possible_cause=_NONE_HINT)
-    match = re.search(r"has no attribute '([^']+)'", msg)
-    attr = match.group(1) if match else "?"
+    match = re.search(r"'(\w+)' object has no attribute '([^']+)'", msg)
+    if not match:
+        return Explanation(
+            "This value does not have that attribute.",
+            "Check the spelling of the method and the type of the value.",
+            "",
+        )
+    type_name, attr = match.groups()
+    classes = _classes(code)
+    owners = [name for name, cls in classes.items() if attr in sum(_class_members(cls), [])]
+    if type_name in ("list", "dict", "tuple", "set") and owners:
+        return Explanation(
+            f"A {type_name} has no '.{attr}': {attr} belongs to each {owners[0]} inside it.",
+            f"The method lives on the objects, not on the {type_name} that holds them.",
+            "",
+            possible_cause=f"Call it on each item, for example: for robot in fleet: robot.{attr}()",
+            question=f"Is the value before the dot one {owners[0]}, or the whole {type_name}?",
+        )
+    cls = classes.get(type_name)
+    if cls is not None:
+        attrs, methods = _class_members(cls)
+        close = difflib.get_close_matches(attr, attrs + methods, n=1, cutoff=0.6)
+        have = ", ".join(attrs + [m + "()" for m in methods if not m.startswith("__")])
+        return Explanation(
+            f"A {type_name} has no attribute '{attr}'.",
+            f"{type_name} objects have: {have or 'no attributes yet'}.",
+            "",
+            possible_cause=f"Did you mean '{close[0]}'?"
+            if close
+            else f"The attribute is never set with self.{attr} = ... in __init__.",
+            question="Where does the class give this attribute its value?",
+        )
     return Explanation(
-        f"This value does not have '.{attr}'.",
+        f"A {type_name} does not have '.{attr}'.",
         "Check the spelling of the method and the type of the value.",
         "",
     )
@@ -820,6 +943,26 @@ def _module_names(module: str) -> list[str]:
     return [n for n in dir(mod) if not n.startswith("_")]
 
 
+def _assertion(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
+    from pyobest.engine.evaluator.checks import describe_assertion
+
+    detail = error.assertion
+    where = f" on line {error.line}" if error.line else ""
+    if not detail:
+        return Explanation(
+            f"An assertion failed{where}.",
+            "assert stops the program when its condition is False.",
+            "",
+        )
+    return Explanation(
+        f"An assertion failed{where}: assert {detail.get('text', '')}",
+        describe_assertion(detail).replace(f"assert {detail.get('text', '')} failed", "It failed"),
+        "",
+        possible_cause="Either the code gives a different value than the test expects, or "
+        "the test expects the wrong value. Work the expected value out by hand.",
+    )
+
+
 _HANDLERS = {
     "SyntaxError": _syntax,
     "IndentationError": _syntax,
@@ -844,4 +987,5 @@ _HANDLERS = {
     "SafetyError": _safety,
     "FileNotFoundError": _file_not_found,
     "ImportError": _import,
+    "AssertionError": _assertion,
 }

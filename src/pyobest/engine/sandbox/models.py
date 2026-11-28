@@ -47,6 +47,10 @@ class RunRequest:
     calls: list[dict[str, Any]] = field(default_factory=list)
     # Virtual lab files the program can open(): {name: text}.
     files: dict[str, str] = field(default_factory=dict)
+    # Run the learner's test functions (names starting with test_) after the program,
+    # and again with each patch (code that replaces something with a broken version).
+    run_tests: bool = False
+    test_patches: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -67,6 +71,9 @@ class ErrorInfo:
     # The learner's part of the traceback, outermost first: [line, function name]
     # ("<module>" for the main program). [0, "+N"] stands for N frames left out.
     traceback: list[list[Any]] = field(default_factory=list)
+    # For an AssertionError: the assertion's text and the values of both sides
+    # (see testing.py), so feedback can say which assertion failed and why.
+    assertion: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -104,6 +111,10 @@ class RunResult:
     call_results: list[dict[str, Any]] = field(default_factory=list)
     # The virtual lab files at the end of the run: {name: text}.
     files: dict[str, str] = field(default_factory=dict)
+    # One entry per test run: {"patch": "" or the patch code, "tests": [{"name",
+    # "passed", "detail"}]}; detail is an assertion dict, {"error": text} or
+    # {"returned": False}.
+    test_runs: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:

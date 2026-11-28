@@ -1,0 +1,497 @@
+{
+ "schema_version": "4",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 10,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 2,
+   "function": "Robot.__init__",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "args": [
+    [
+     "self",
+     "obj_1",
+     {
+      "t": "obj",
+      "cls": "Robot",
+      "v": []
+     }
+    ],
+    [
+     "name",
+     "obj_2",
+     "Bolt"
+    ],
+    [
+     "battery",
+     "obj_3",
+     80
+    ]
+   ],
+   "caller_line": 10,
+   "kind": "call"
+  },
+  {
+   "step": 6,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 3,
+   "object_id": "obj_1",
+   "names": [
+    "self"
+   ],
+   "class_name": "Robot",
+   "changes": [
+    [
+     "name",
+     null,
+     "Bolt"
+    ]
+   ],
+   "kind": "attribute"
+  },
+  {
+   "step": 7,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 7,
+   "line": 4,
+   "object_id": "obj_1",
+   "names": [
+    "self"
+   ],
+   "class_name": "Robot",
+   "changes": [
+    [
+     "battery",
+     null,
+     80
+    ]
+   ],
+   "kind": "attribute"
+  },
+  {
+   "step": 8,
+   "line": 10,
+   "function": "Robot.__init__",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "object_id": "obj_4",
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "return"
+  },
+  {
+   "step": 8,
+   "line": 10,
+   "kind": "step"
+  },
+  {
+   "step": 8,
+   "line": 10,
+   "name": "bolt",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": {
+    "t": "obj",
+    "cls": "Robot",
+    "v": [
+     [
+      "name",
+      "Bolt"
+     ],
+     [
+      "battery",
+      80
+     ]
+    ]
+   },
+   "type_name": "Robot",
+   "kind": "binding"
+  },
+  {
+   "step": 9,
+   "line": 11,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 11,
+   "name": "twin",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": {
+    "t": "obj",
+    "cls": "Robot",
+    "v": [
+     [
+      "name",
+      "Bolt"
+     ],
+     [
+      "battery",
+      80
+     ]
+    ]
+   },
+   "type_name": "Robot",
+   "kind": "binding"
+  },
+  {
+   "step": 10,
+   "line": 12,
+   "kind": "step"
+  },
+  {
+   "step": 11,
+   "line": 2,
+   "function": "Robot.__init__",
+   "frame_id": "frame_2",
+   "depth": 1,
+   "args": [
+    [
+     "self",
+     "obj_5",
+     {
+      "t": "obj",
+      "cls": "Robot",
+      "v": []
+     }
+    ],
+    [
+     "name",
+     "obj_6",
+     "Zip"
+    ],
+    [
+     "battery",
+     "obj_7",
+     45
+    ]
+   ],
+   "caller_line": 12,
+   "kind": "call"
+  },
+  {
+   "step": 11,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 11,
+   "line": 3,
+   "object_id": "obj_5",
+   "names": [
+    "self"
+   ],
+   "class_name": "Robot",
+   "changes": [
+    [
+     "name",
+     null,
+     "Zip"
+    ]
+   ],
+   "kind": "attribute"
+  },
+  {
+   "step": 12,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 12,
+   "line": 4,
+   "object_id": "obj_5",
+   "names": [
+    "self"
+   ],
+   "class_name": "Robot",
+   "changes": [
+    [
+     "battery",
+     null,
+     45
+    ]
+   ],
+   "kind": "attribute"
+  },
+  {
+   "step": 13,
+   "line": 12,
+   "function": "Robot.__init__",
+   "frame_id": "frame_2",
+   "depth": 1,
+   "object_id": "obj_4",
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "return"
+  },
+  {
+   "step": 13,
+   "line": 12,
+   "kind": "step"
+  },
+  {
+   "step": 13,
+   "line": 12,
+   "name": "zip_bot",
+   "object_id": "obj_5",
+   "previous_object_id": null,
+   "value": {
+    "t": "obj",
+    "cls": "Robot",
+    "v": [
+     [
+      "name",
+      "Zip"
+     ],
+     [
+      "battery",
+      45
+     ]
+    ]
+   },
+   "type_name": "Robot",
+   "kind": "binding"
+  },
+  {
+   "step": 14,
+   "line": 13,
+   "kind": "step"
+  },
+  {
+   "step": 15,
+   "line": 6,
+   "function": "Robot.charge",
+   "frame_id": "frame_3",
+   "depth": 1,
+   "args": [
+    [
+     "self",
+     "obj_1",
+     {
+      "t": "obj",
+      "cls": "Robot",
+      "v": [
+       [
+        "name",
+        "Bolt"
+       ],
+       [
+        "battery",
+        80
+       ]
+      ]
+     }
+    ],
+    [
+     "amount",
+     "obj_8",
+     10
+    ]
+   ],
+   "caller_line": 13,
+   "kind": "call"
+  },
+  {
+   "step": 15,
+   "line": 7,
+   "kind": "step"
+  },
+  {
+   "step": 15,
+   "line": 7,
+   "object_id": "obj_1",
+   "names": [
+    "bolt",
+    "self",
+    "twin"
+   ],
+   "class_name": "Robot",
+   "changes": [
+    [
+     "battery",
+     80,
+     90
+    ]
+   ],
+   "kind": "attribute"
+  },
+  {
+   "step": 16,
+   "line": 13,
+   "function": "Robot.charge",
+   "frame_id": "frame_3",
+   "depth": 1,
+   "object_id": "obj_4",
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "return"
+  },
+  {
+   "step": 16,
+   "line": 13,
+   "kind": "step"
+  },
+  {
+   "step": 17,
+   "line": 14,
+   "kind": "step"
+  },
+  {
+   "step": 17,
+   "line": 14,
+   "name": "fleet",
+   "object_id": "obj_9",
+   "previous_object_id": null,
+   "value": [
+    {
+     "t": "obj",
+     "cls": "Robot",
+     "v": [
+      [
+       "name",
+       "Bolt"
+      ],
+      [
+       "battery",
+       90
+      ]
+     ]
+    },
+    {
+     "t": "obj",
+     "cls": "Robot",
+     "v": [
+      [
+       "name",
+       "Zip"
+      ],
+      [
+       "battery",
+       45
+      ]
+     ]
+    }
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 18,
+   "line": 15,
+   "kind": "step"
+  },
+  {
+   "step": 19,
+   "line": 6,
+   "function": "Robot.charge",
+   "frame_id": "frame_4",
+   "depth": 1,
+   "args": [
+    [
+     "self",
+     "obj_5",
+     {
+      "t": "obj",
+      "cls": "Robot",
+      "v": [
+       [
+        "name",
+        "Zip"
+       ],
+       [
+        "battery",
+        45
+       ]
+      ]
+     }
+    ],
+    [
+     "amount",
+     "obj_10",
+     5
+    ]
+   ],
+   "caller_line": 15,
+   "kind": "call"
+  },
+  {
+   "step": 19,
+   "line": 7,
+   "kind": "step"
+  },
+  {
+   "step": 19,
+   "line": 7,
+   "object_id": "obj_5",
+   "names": [
+    "self",
+    "zip_bot"
+   ],
+   "class_name": "Robot",
+   "changes": [
+    [
+     "battery",
+     45,
+     50
+    ]
+   ],
+   "kind": "attribute"
+  },
+  {
+   "step": 19,
+   "line": 7,
+   "reason": "container_changed",
+   "object_id": "obj_9",
+   "kind": "fallback"
+  },
+  {
+   "step": 20,
+   "line": 15,
+   "function": "Robot.charge",
+   "frame_id": "frame_4",
+   "depth": 1,
+   "object_id": "obj_4",
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "return"
+  },
+  {
+   "step": 20,
+   "line": 15,
+   "kind": "step"
+  }
+ ]
+}

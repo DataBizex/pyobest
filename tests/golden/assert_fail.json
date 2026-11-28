@@ -1,0 +1,216 @@
+{
+ "schema_version": "4",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 8,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 1,
+   "function": "total",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "args": [
+    [
+     "readings",
+     "obj_1",
+     [
+      2,
+      3
+     ]
+    ]
+   ],
+   "caller_line": 8,
+   "kind": "call"
+  },
+  {
+   "step": 3,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 2,
+   "frame_id": "frame_1",
+   "function": "total",
+   "name": "result",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": 0,
+   "type_name": "int",
+   "kind": "local"
+  },
+  {
+   "step": 4,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 3,
+   "frame_id": "frame_1",
+   "function": "total",
+   "name": "r",
+   "object_id": "obj_3",
+   "previous_object_id": null,
+   "value": 2,
+   "type_name": "int",
+   "kind": "local"
+  },
+  {
+   "step": 5,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 4,
+   "frame_id": "frame_1",
+   "function": "total",
+   "name": "result",
+   "object_id": "obj_3",
+   "previous_object_id": "obj_2",
+   "value": 2,
+   "type_name": "int",
+   "kind": "local"
+  },
+  {
+   "step": 6,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 3,
+   "frame_id": "frame_1",
+   "function": "total",
+   "name": "r",
+   "object_id": "obj_4",
+   "previous_object_id": "obj_3",
+   "value": 3,
+   "type_name": "int",
+   "kind": "local"
+  },
+  {
+   "step": 7,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 7,
+   "line": 4,
+   "frame_id": "frame_1",
+   "function": "total",
+   "name": "result",
+   "object_id": "obj_5",
+   "previous_object_id": "obj_3",
+   "value": 5,
+   "type_name": "int",
+   "kind": "local"
+  },
+  {
+   "step": 8,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 10,
+   "line": 8,
+   "function": "total",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "object_id": "obj_5",
+   "value": 5,
+   "type_name": "int",
+   "kind": "return"
+  },
+  {
+   "step": 10,
+   "line": 8,
+   "kind": "step"
+  },
+  {
+   "step": 11,
+   "line": 9,
+   "kind": "step"
+  },
+  {
+   "step": 12,
+   "line": 1,
+   "function": "total",
+   "frame_id": "frame_2",
+   "depth": 1,
+   "args": [
+    [
+     "readings",
+     "obj_6",
+     []
+    ]
+   ],
+   "caller_line": 9,
+   "kind": "call"
+  },
+  {
+   "step": 12,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 12,
+   "line": 2,
+   "frame_id": "frame_2",
+   "function": "total",
+   "name": "result",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": 0,
+   "type_name": "int",
+   "kind": "local"
+  },
+  {
+   "step": 13,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 14,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 15,
+   "line": 9,
+   "function": "total",
+   "frame_id": "frame_2",
+   "depth": 1,
+   "object_id": "obj_2",
+   "value": 0,
+   "type_name": "int",
+   "kind": "return"
+  },
+  {
+   "step": 15,
+   "line": 9,
+   "kind": "step"
+  },
+  {
+   "step": 15,
+   "line": 9,
+   "type": "AssertionError",
+   "message": "an empty list should give 1",
+   "kind": "exception"
+  }
+ ]
+}

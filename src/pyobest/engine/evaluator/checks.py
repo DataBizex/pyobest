@@ -17,6 +17,9 @@ Check specs are plain dicts (they come from level JSON):
   (text value: exact text; any other value: the file is read as JSON)
 - ``{"type": "call_returns", "name": "double", "args": [7], "value": 14}``  goal axis
 - ``{"type": "call_raises", "name": "parse", "args": ["x"], "text": "ValueError"}``  goal axis
+- ``{"type": "tests_pass", "count": 3}``  goal axis: at least 3 test_ functions, all passing
+- ``{"type": "tests_catch", "patch": "def average(x): ...", "text": "..."}``  goal axis:
+  at least one of the learner's tests fails when the patch replaces their code
   (the worker calls the learner's function after the program; see RunRequest.calls)
 
 Every spec may add ``"message"`` (feedback when it fails) and ``"axis"``.
@@ -26,6 +29,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -45,6 +49,8 @@ DEFAULT_AXIS = {
     "required_syntax": CONCEPT,
     "call_returns": GOAL,
     "call_raises": GOAL,
+    "tests_pass": GOAL,
+    "tests_catch": GOAL,
     "file_contains": GOAL,
     "file_equals": GOAL,
 }
@@ -268,6 +274,15 @@ def run_check(
     if kind == "var_equals":
         name = spec["name"]
         expected = _expected(spec)
+        if _is_path(name):
+            found, actual_encoded = _follow(name, result.final_variables)
+            if not found:
+                return outcome(False, f"I could not find '{name}' at the end.")
+            return outcome(
+                _equal(decode(actual_encoded), expected),
+                f"'{name}' should be {display(encode(expected))}, but it is "
+                f"{display(actual_encoded)}.",
+            )
         if name not in result.final_variables:
             if name in result.functions:
                 others = [f for f in result.functions if f != name]
@@ -289,6 +304,10 @@ def run_check(
         return _call_outcome(spec, result, outcome)
     if kind == "call_raises":
         return _raises_outcome(spec, result, outcome)
+    if kind == "tests_pass":
+        return _tests_pass(spec, result, outcome)
+    if kind == "tests_catch":
+        return _tests_catch(spec, result, outcome)
     if kind in ("file_contains", "file_equals"):
         return _file_outcome(spec, result, outcome)
     if kind == "stdout_contains":
@@ -374,6 +393,97 @@ def _raises_outcome(spec: dict[str, Any], result: RunResult, outcome: Any) -> Ch
         )
     return outcome(
         error.split(":")[0] == wanted, f"{text} should raise {wanted}, but it raised {error}."
+    )
+
+
+_PATH_PART = re.compile(r"\.(\w+)|\[(-?\d+)\]|\[[\"']([^\"']*)[\"']\]")
+
+
+def _is_path(name: str) -> bool:
+    return "." in name or "[" in name
+
+
+def _follow(path: str, variables: dict[str, Any]) -> tuple[bool, Any]:
+    """Walk an encoded value: bolt.battery, fleet[0].name, stock['bolts']."""
+    head = re.match(r"\w+", path)
+    if head is None or head.group(0) not in variables:
+        return False, None
+    value = variables[head.group(0)]
+    rest = path[head.end() :]
+    for match in _PATH_PART.finditer(rest):
+        attr, index, key = match.groups()
+        if attr is not None:
+            if not (isinstance(value, dict) and value.get("t") == "obj"):
+                return False, None
+            attrs = dict(value.get("v", []))
+            if attr not in attrs:
+                return False, None
+            value = attrs[attr]
+        elif index is not None:
+            items = value if isinstance(value, list) else None
+            if isinstance(value, dict) and value.get("t") == "tuple":
+                items = value.get("v")
+            if items is None or not -len(items) <= int(index) < len(items):
+                return False, None
+            value = items[int(index)]
+        else:
+            if not (isinstance(value, dict) and value.get("t") == "dict"):
+                return False, None
+            pairs = {k: v for k, v in value.get("v", []) if isinstance(k, str)}
+            if key not in pairs:
+                return False, None
+            value = pairs[key]
+    return True, value
+
+
+def describe_assertion(detail: dict[str, Any]) -> str:
+    """'assert total([]) == 0 failed: the left side is 6, the right side is 0.'"""
+    text = detail.get("text") or "the assertion"
+    if "op" in detail:
+        why = (
+            f"the left side is {display(detail.get('left'))}, "
+            f"the right side is {display(detail.get('right'))}"
+        )
+    elif "value" in detail:
+        why = f"it is {display(detail.get('value'))}"
+    else:
+        why = "it was not true"
+    message = f" (message: {detail['message']})" if detail.get("message") else ""
+    return f"assert {text} failed{message}: {why}."
+
+
+def describe_test(test: dict[str, Any]) -> str:
+    detail = test.get("detail") or {}
+    if detail.get("returned") is False:
+        return f"{test['name']} gave back False."
+    if "error" in detail:
+        return f"{test['name']} stopped with {detail['error']}."
+    return f"{test['name']}: {describe_assertion(detail)}"
+
+
+def _tests_pass(spec: dict[str, Any], result: RunResult, outcome: Any) -> CheckOutcome:
+    run = next((r for r in result.test_runs if not r.get("patch")), None)
+    tests = list(run["tests"]) if run else []
+    wanted = int(spec.get("count") or 1)
+    if len(tests) < wanted:
+        names = ", ".join(t["name"] for t in tests) or "none yet"
+        return outcome(
+            False,
+            f"Write at least {wanted} test functions (names that start with test_). "
+            f"Found: {names}.",
+        )
+    failed = [t for t in tests if not t["passed"]]
+    if failed:
+        return outcome(False, describe_test(failed[0]))
+    return outcome(True, "")
+
+
+def _tests_catch(spec: dict[str, Any], result: RunResult, outcome: Any) -> CheckOutcome:
+    run = next((r for r in result.test_runs if r.get("patch") == spec["patch"]), None)
+    caught = bool(run) and any(not t["passed"] for t in run["tests"]) if run else False
+    return outcome(
+        caught,
+        f"Your tests all pass even when {spec['text']}. Add a test that would notice.",
     )
 
 
@@ -468,4 +578,29 @@ def evaluate(
         summary = f"{success_text} {concept_fails[0].message}"
     else:
         summary = f"Not yet. {goal_fails[0].message}"
+        uncalled = _uncalled_method(tree)
+        if uncalled:
+            summary += f" {uncalled}"
     return Evaluation(goal_ok, concept_ok, summary, outcomes)
+
+
+def _uncalled_method(tree: ast.AST | None) -> str:
+    """'Line 7: bolt.charge does nothing without ( ).' for a method named but not called."""
+    if tree is None:
+        return ""
+    methods = {
+        f.name
+        for cls in ast.walk(tree)
+        if isinstance(cls, ast.ClassDef)
+        for f in cls.body
+        if isinstance(f, ast.FunctionDef)
+    }
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Attribute)
+            and node.value.attr in methods
+        ):
+            text = ast.unparse(node.value)
+            return f"Line {node.lineno}: {text} does nothing without ( ). Call it: {text}()."
+    return ""

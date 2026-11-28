@@ -27,6 +27,7 @@ from pyobest.engine.sandbox.models import (
 from pyobest.engine.sandbox.restricted import OutputBuffer, OutputLimitError, make_builtins
 from pyobest.engine.sandbox.safety import scan
 from pyobest.engine.sandbox.serialize import encode, safe_type_name
+from pyobest.engine.sandbox.testing import AssertRecorder, learner_tests, rewrite_asserts
 from pyobest.engine.sandbox.vfs import VirtualFiles
 from pyobest.engine.tracer import LEARNER_FILENAME, Tracer
 
@@ -67,6 +68,67 @@ def _learner_traceback(exc: BaseException) -> list[list[Any]]:
     return frames
 
 
+def _resolve(namespace: dict[str, Any], dotted: str) -> Any:
+    """namespace["fleet"].total for "fleet.total" (attribute access runs inside the worker)."""
+    head, *rest = dotted.split(".")
+    value = namespace.get(head)
+    for part in rest:
+        if value is None or part.startswith("_"):
+            return None
+        try:
+            value = getattr(value, part)
+        except Exception:  # noqa: BLE001 - a missing attribute means "no such function"
+            return None
+    return value
+
+
+def _is_learner_function(value: Any) -> bool:
+    return isinstance(value, types.FunctionType) and value.__code__.co_filename == LEARNER_FILENAME
+
+
+def _run_test_functions(
+    namespace: dict[str, Any], recorder: AssertRecorder
+) -> list[dict[str, Any]]:
+    tests = []
+    for name in learner_tests(namespace, _is_learner_function):
+        recorder.last = None
+        entry: dict[str, Any] = {"name": name, "passed": True, "detail": None}
+        try:
+            returned = namespace[name]()
+            if returned is False:
+                entry.update(passed=False, detail={"returned": False})
+        except AssertionError as exc:
+            detail: dict[str, Any] = dict(recorder.last or {})
+            message = _safe_message(exc)
+            if message:
+                detail["message"] = message
+            entry.update(passed=False, detail=detail)
+        except OutputLimitError:
+            entry.update(passed=False, detail={"error": "OutputLimit: it printed too much"})
+        except BaseException as exc:  # noqa: BLE001 - a crashing test is a failing test
+            line = _learner_line(exc)
+            text = f"{safe_type_name(exc)}: {_safe_message(exc)}"
+            entry.update(passed=False, detail={"error": text, "line": line})
+        tests.append(entry)
+    return tests
+
+
+def _run_tests(
+    request: RunRequest, namespace: dict[str, Any], recorder: AssertRecorder
+) -> list[dict[str, Any]]:
+    """The learner's tests, on their own code and on each broken version (patch)."""
+    runs = [{"patch": "", "tests": _run_test_functions(namespace, recorder)}]
+    for patch in request.test_patches:
+        saved = dict(namespace)
+        try:
+            exec(compile(patch, "<broken version>", "exec"), namespace)  # noqa: S102
+            runs.append({"patch": patch, "tests": _run_test_functions(namespace, recorder)})
+        finally:
+            namespace.clear()
+            namespace.update(saved)
+    return runs
+
+
 def _run_calls(request: RunRequest, namespace: dict[str, Any], output: Any) -> list[dict[str, Any]]:
     """Call the learner's functions for call_returns checks (after the program, untraced)."""
     results: list[dict[str, Any]] = []
@@ -81,8 +143,8 @@ def _run_calls(request: RunRequest, namespace: dict[str, Any], output: Any) -> l
             "printed": "",
             "error": None,
         }
-        fn = namespace.get(name)
-        if not isinstance(fn, types.FunctionType):
+        fn = _resolve(namespace, name)
+        if fn is None or not callable(fn):
             entry["error"] = "missing"
             results.append(entry)
             continue
@@ -134,8 +196,12 @@ def execute(request: RunRequest) -> RunResult:
 
     output = OutputBuffer(request.max_output, on_write)
     lab_files = VirtualFiles(request.files)
+    recorder = AssertRecorder()
     namespace: dict[str, Any] = {
-        "__builtins__": make_builtins(output, request.inputs, lab_files),
+        "__builtins__": {
+            **make_builtins(output, request.inputs, lab_files),
+            **recorder.builtins(),
+        },
         "__name__": "__main__",
     }
 
@@ -143,7 +209,8 @@ def execute(request: RunRequest) -> RunResult:
     try:
         if request.setup_code.strip():
             exec(compile(request.setup_code, "<setup>", "exec"), namespace)  # noqa: S102
-        code_obj = compile(request.code, LEARNER_FILENAME, "exec")
+        tree = rewrite_asserts(ast.parse(request.code, LEARNER_FILENAME), request.code)
+        code_obj = compile(tree, LEARNER_FILENAME, "exec")
         tracer = Tracer(namespace, request.code, request.watch, request.max_steps, lab_files.files)
         tracer.baseline()
         result.snapshots.append(tracer.initial_snapshot())
@@ -189,17 +256,12 @@ def execute(request: RunRequest) -> RunResult:
         if isinstance(exc, SyntaxError):  # raised by setup code only
             line, message = exc.lineno, exc.msg or message
         result.error = ErrorInfo(type_name, message, line, traceback=_learner_traceback(exc))
+        if isinstance(exc, AssertionError) and recorder.last is not None:
+            result.error.assertion = recorder.last
         if tracer is not None:
             tracer.record_exception(type_name, message, line)
 
     result.stdout = output.getvalue()
-    if result.error is None and request.calls:
-        # The checked calls print into the same buffer; keep their text apart.
-        sys.setrecursionlimit(request.recursion_limit + _depth())
-        try:
-            result.call_results = _run_calls(request, namespace, output)
-        finally:
-            sys.setrecursionlimit(old_limit)
     result.functions = sorted(
         name
         for name, value in namespace.items()
@@ -207,12 +269,26 @@ def execute(request: RunRequest) -> RunResult:
         and value.__code__.co_filename == LEARNER_FILENAME
         and not name.startswith("_")
     )
-    result.files = dict(lab_files.files)
     result.output_truncated = result.output_truncated or output.truncated
     if tracer is not None:
         result.events = tracer.events
         result.snapshots.extend(tracer.snapshots)
         _fill_final(result, namespace, tracer)
+    # The program's results are recorded; only now may checked calls change anything.
+    result.files = dict(lab_files.files)
+    if result.error is None and request.calls:
+        # The checked calls print into the same buffer; keep their text apart.
+        sys.setrecursionlimit(request.recursion_limit + _depth())
+        try:
+            result.call_results = _run_calls(request, namespace, output)
+        finally:
+            sys.setrecursionlimit(old_limit)
+    if result.error is None and request.run_tests:
+        sys.setrecursionlimit(request.recursion_limit + _depth())
+        try:
+            result.test_runs = _run_tests(request, namespace, recorder)
+        finally:
+            sys.setrecursionlimit(old_limit)
     result.duration_ms = int((time.perf_counter() - start) * 1000)
     return result
 

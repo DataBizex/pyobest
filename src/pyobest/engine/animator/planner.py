@@ -225,6 +225,16 @@ def describe_step(events: list[dict[str, Any]]) -> list[str]:
                 f"Line {line}: inside {ev['function']}(), the local name '{ev['name']}' "
                 f"points to {display(ev['value'])} ({ev['object_id']})."
             )
+        elif kind == "attribute":
+            who = (ev.get("names") or [ev["object_id"]])[0]
+            parts = []
+            for attr, before, after in ev.get("changes") or []:
+                if before is None:
+                    parts.append(f"{who}.{attr} is new: {display(after)}")
+                else:
+                    parts.append(f"{who}.{attr} changed from {display(before)} to {display(after)}")
+            if parts:
+                lines.append(f"Line {line}: " + "; ".join(parts) + ".")
         elif kind == "file":
             verb = "created" if ev.get("created") else "changed"
             count = len(str(ev.get("text", "")).splitlines())

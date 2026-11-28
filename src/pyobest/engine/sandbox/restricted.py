@@ -82,6 +82,8 @@ SAFE_BUILTIN_NAMES = [
     "OSError",
     "FileNotFoundError",
     "FileExistsError",
+    "super",
+    "property",
 ]
 
 

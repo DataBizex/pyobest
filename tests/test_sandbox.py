@@ -134,4 +134,5 @@ def test_custom_object_is_not_repr_called():
     code = "class Box:\n    def bad(self):\n        return 1\nb = Box()\n"
     result = run(code)
     assert result.ok, result.error
-    assert result.final_variables["b"] == {"t": "object", "type": "Box"}
+    # Instances are read from their attribute dictionary; no method of theirs runs.
+    assert result.final_variables["b"] == {"t": "obj", "cls": "Box", "v": []}
