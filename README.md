@@ -23,19 +23,25 @@ More in [docs/screenshots](docs/screenshots/).
   process with time, memory and output limits.
 - Progress stays on your computer; an opt-in playtest log can be exported.
 
-## The nine levels
+## The levels
 
 | # | Level | What it teaches |
 |---|-------|-----------------|
 | 1 | Hello, Pixel | `print()`, strings, comments, reading output |
 | 2 | Memory Vault | Variables as name tags, reassignment, `type()` |
 | 3 | Number Forge | int and float math, `//`, `%`, `round()`, operator order |
-| 4 | Text Tools | String methods, joining text with `+` and `str()`, `len()` |
-| 5 | Decision Gate | Comparisons, `if` / `elif` / `else` |
-| 6 | Loop Line | `for` loops with `range()`, running totals |
+| 4 | Text Lab | Indexing, slicing, `len()`, string methods, `split()`, f-strings |
+| 5 | BOSS: Type Glitch | `type()`, `int()`, `float()`, `str()`, `bool()`, `input()` |
+| 6 | Logic Gates | Comparisons, `and` / `or` / `not`, `if` / `else` |
 | 7 | Stack the Belt | Lists, indexes from 0, negative indexes, `len()` |
 | 8 | Cargo Train | `append()`, `insert()`, shared lists versus `copy()` |
 | 9 | Crate Smasher | `pop()`, `remove()`, `clear()`, `reverse()`, `sort()` |
+| 10 | BOSS: Loop Overlord | `for`, `range()`, `while`, `break`, `continue`, counters and totals |
+| 11 | Stack Master | Lists of lists, rows and columns, nested loops |
+| 12 | Sealed Boxes | Tuples, unpacking, `enumerate()`, `zip()` |
+| 13 | Locker Room | Dictionaries: read, add, update, `del`, KeyError |
+| 14 | Locker Scan | `.get()`, `.keys()`, `.values()`, `.items()`, counting with a dictionary |
+| 15 | BOSS: Memory Beast | Sets, set operations, removing duplicates, choosing a structure |
 
 ## Install (Windows)
 

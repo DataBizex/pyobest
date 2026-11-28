@@ -264,3 +264,39 @@ Short log of choices made during development.
 60. **Level 1's Fix has two bugs.** The specification says one bug per Fix (except Level
     30), but Level 1 is part of the v0.1 path and outside this realignment; its Fix (a
     missing quote and a hidden line) is left as it is and listed as a known deviation.
+
+## 2026-11-28 – Levels 10 to 15, new scenes, concept inventory
+
+61. **Levels 10 to 15 follow docs/curriculum.md.** Level 10 (BOSS: Loop Overlord) is the
+    Conveyor Belt with the boss banner; the belt shows `readings` instead of `crates`
+    (new `stage_var` field). Levels 11 and 12 use the new Cargo Grid, Levels 13 to 15 the
+    new Locker Wall; "Boss arena + lockers" for Level 15 is the Locker Wall with the boss
+    banner, not a separate arena.
+62. **Snapshot scenes.** The Cargo Grid and the Locker Wall draw the recorded snapshot of
+    each replay step and use the step's versioned events (binding, mutation, and fallback
+    with an object id) to know which objects changed; which cells or keys changed comes
+    from comparing those objects between the two recorded snapshots. Dictionary changes
+    reach the scene as `fallback` events with reason `container_changed` (the tracer only
+    labels list operations), which is enough to know the object changed. A brand-new
+    object is not marked cell by cell. See architecture.md, "Stages (scenes)".
+63. **Zone 2 Write checks are result-only.** As the curriculum says ("from Zone 2 onward,
+    any correct solution passes"), Write challenges from Level 11 on have no
+    required_methods or required_syntax checks; Fill and Fix may still ask for the tool
+    they teach.
+64. **Level 14's dictionary correction.** Glitch's bug really deletes keys inside the
+    loop (RuntimeError). The lesson card says that changing existing values while looping
+    is fine; the Predict step doubles every value in a loop without an error; a planted
+    wrong attempt that sets values to None runs and is told the keys are still there; the
+    translator says "adding or removing keys is not [fine]; changing values is".
+65. **Tuples and sets in checks.** JSON has no tuples or sets, so `var_equals` takes
+    `value_type: "tuple" | "set"`. Sets are always shown sorted (the serializer sorts
+    them), so feedback that quotes a set is the same on every run; planted wrong attempts
+    never quote `list(set(...))`, whose order changes with Python's hash seed.
+66. **Concept inventory location and use.** The curriculum names `content/concepts.json`;
+    it lives in the content package, `src/pyobest/content/concepts.json`, so it ships
+    with the levels. Each concept lists the code features that show it in use; the
+    concept-order test reads its "introduced in level N" table from there. It covers the
+    52 concepts of Levels 1 to 15; later levels add theirs.
+67. **A running app was not stopped.** During the final build a `Pyobest.exe` started
+    from Explorer (no arguments) was holding files in `dist\`. It was left running, and
+    the build was verified in a fresh clone of the same commit instead.

@@ -411,3 +411,65 @@ Related fixes found while realigning: IndexError feedback now uses the real leng
 text and `len()` expressions instead of a made-up example; the TypeError hint for text +
 number names both int() and str(); exported scripts that use input() say what to type.
 `tools/run_solutions.py`: 170 attempts, 0 problems after the realignment.
+
+## Update 2026-11-28: Levels 10 to 15, Cargo Grid and Locker Wall
+
+### What was built
+
+- **Levels 10 to 15**, as specified in `docs/curriculum.md`: 10 BOSS: Loop Overlord
+  (for, range, while, break, continue, counters and totals; Conveyor Belt with boss
+  banner), 11 Stack Master (lists of lists, nested loops), 12 Sealed Boxes (tuples,
+  unpacking, enumerate, zip), 13 Locker Room (dictionaries, KeyError), 14 Locker Scan
+  (.get, .keys/.values/.items, counting; RuntimeError only when keys are added or removed
+  while looping, with values-are-fine taught explicitly), 15 BOSS: Memory Beast (sets,
+  set operations, de-duplication, shared references and copies, choosing a structure).
+  Each has Fill, Fix (one bug), Write (two solutions, any correct solution passes in
+  Zone 2), four hint steps, value-quoting wrong attempts, Predict, review card and
+  real-Python tip. New error types in order: Timeout (10), KeyError (13), RuntimeError (14).
+- **Two new scenes** inside the replay architecture: Cargo Grid (grids with row and
+  column numbers, tuples as sealed boxes) and Locker Wall (dictionaries as labeled
+  lockers, sets as token pools, shared containers labeled). Both draw recorded snapshots
+  with the step's events, fall back to the Variables panel if drawing fails, respect
+  reduced motion and the replay controls; rendering tests and golden traces added.
+- **Concept inventory**: `src/pyobest/content/concepts.json` (52 concepts) with tests,
+  and a generated summary table in `docs/curriculum.md`.
+- **Progression**: Levels 1 to 15 in order; the play-through test plays all 15 through the
+  real worker with the Next level button (15 x 100 XP, every level completed and
+  Demonstrated). The Learn screen now scrolls.
+
+### Problems found and fixed along the way
+
+- IndexError feedback used a made-up example instead of the real length for text,
+  `len()` expressions and errors on `for`/`if` header lines.
+- The TypeError hint for text + number only suggested str().
+- Exported "In Real Python" scripts now say what to type for input() and print the checked
+  values when the code prints nothing.
+- KeyError, changing a dictionary while looping, indexing a set and changing a tuple item
+  now have plain-English explanations.
+- The Cargo Grid colored a container labeled 'red' green (now matches color names), the
+  scene caption could run off the edge, and 15 Learn cards stretched the window.
+
+### Test results
+
+```
+All 272 attempts and 278 tests pass.
+  tools/run_solutions.py: 272 attempts checked, 0 problems
+  (L01 19, L02 17, L03 20, L04 21, L05 19, L06 19, L07 20, L08 17, L09 18,
+   L10 17, L11 16, L12 17, L13 17, L14 17, L15 18)
+ruff check .: All checks passed!   ruff format --check: all files formatted
+mypy (core and engine): Success: no issues found in 19 source files
+tools/build_windows.ps1 (fresh clone): BUILD SUCCEEDED; frozen --self-test:
+  Levels L01 to L15, 272 attempts and 8 worker checks, 0 problems (39.7 s);
+  window smoke test: all checks passed
+```
+
+### Known issues
+
+- Level 1's Fix still has two bugs (DECISIONS 60).
+- Zone 2 Write challenges check results only, as specified, so a learner who types the
+  exact expected output can pass; the Fill and Fix challenges still check the tool.
+- The boss "arena" is a banner with Glitch's health over the normal scene, not separate art.
+- `concepts.json` covers Levels 1 to 15 (52 of the planned ~80 concepts).
+- The `dist\` folder in the working tree still holds the earlier build, because a running
+  Pyobest.exe (started from Explorer) was not stopped; rebuild after closing it.
+- Python 3.11 instead of 3.12 (unchanged).
