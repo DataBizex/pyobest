@@ -17,6 +17,17 @@ DEFAULT_MAX_OUTPUT = 10_000
 DEFAULT_MEMORY_LIMIT_MB = 256
 DEFAULT_MAX_STEPS = 2_000
 DEFAULT_RECURSION_LIMIT = 200
+# Tracebacks keep the first and last few learner frames (deep recursion stays short).
+TRACEBACK_KEEP = 6
+
+
+def call_text(
+    function: str, args: list[Any] | None = None, kwargs: dict[str, Any] | None = None
+) -> str:
+    """How a checked call is written, for example double_energy(7) or make(name='Bo')."""
+    parts = [repr(a) for a in args or []]
+    parts += [f"{k}={v!r}" for k, v in (kwargs or {}).items()]
+    return f"{function}({', '.join(parts)})"
 
 
 @dataclass
@@ -31,6 +42,9 @@ class RunRequest:
     memory_limit_mb: int = DEFAULT_MEMORY_LIMIT_MB
     max_steps: int = DEFAULT_MAX_STEPS
     recursion_limit: int = DEFAULT_RECURSION_LIMIT
+    # Learner functions to call after the program ran, untraced, for call_returns checks:
+    # [{"function": name, "args": [...], "kwargs": {...}}]
+    calls: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -48,6 +62,9 @@ class ErrorInfo:
     line: int | None = None
     # "syntax", "safety", "runtime" or "limit"
     kind: str = "runtime"
+    # The learner's part of the traceback, outermost first: [line, function name]
+    # ("<module>" for the main program). [0, "+N"] stands for N frames left out.
+    traceback: list[list[Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -78,6 +95,11 @@ class RunResult:
     duration_ms: int = 0
     # True when the run happened in a worker process with the audit-hook guard on.
     guarded: bool = False
+    # Names that point to the learner's own functions at the end of the run.
+    functions: list[str] = field(default_factory=list)
+    # One entry per RunRequest.calls item: {"call", "value", "type", "printed", "error"}
+    # ("error" is None, "missing" when there is no such function, or "Type: message").
+    call_results: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:

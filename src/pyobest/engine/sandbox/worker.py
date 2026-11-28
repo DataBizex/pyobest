@@ -9,13 +9,21 @@ always goes through ``runner.run_code``.
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import sys
 import time
 import traceback
+import types
 from typing import Any
 
-from pyobest.engine.sandbox.models import ErrorInfo, RunRequest, RunResult
+from pyobest.engine.sandbox.models import (
+    TRACEBACK_KEEP,
+    ErrorInfo,
+    RunRequest,
+    RunResult,
+    call_text,
+)
 from pyobest.engine.sandbox.restricted import OutputBuffer, OutputLimitError, make_builtins
 from pyobest.engine.sandbox.safety import scan
 from pyobest.engine.sandbox.serialize import encode, safe_type_name
@@ -43,6 +51,52 @@ def _learner_line(exc: BaseException) -> int | None:
         if frame.filename == LEARNER_FILENAME:
             line = frame.lineno
     return line
+
+
+def _learner_traceback(exc: BaseException) -> list[list[Any]]:
+    """The learner's frames of the traceback, outermost first, kept short for recursion."""
+    frames: list[list[Any]] = [
+        [frame.lineno, frame.name]
+        for frame in traceback.extract_tb(exc.__traceback__)
+        if frame.filename == LEARNER_FILENAME
+    ]
+    if len(frames) > 2 * TRACEBACK_KEEP:
+        hidden = len(frames) - 2 * TRACEBACK_KEEP
+        frames = frames[:TRACEBACK_KEEP] + [[0, f"+{hidden}"]] + frames[-TRACEBACK_KEEP:]
+    return frames
+
+
+def _run_calls(request: RunRequest, namespace: dict[str, Any], output: Any) -> list[dict[str, Any]]:
+    """Call the learner's functions for call_returns checks (after the program, untraced)."""
+    results: list[dict[str, Any]] = []
+    for spec in request.calls:
+        name = str(spec.get("function", ""))
+        args = copy.deepcopy(list(spec.get("args") or []))
+        kwargs = copy.deepcopy(dict(spec.get("kwargs") or {}))
+        entry: dict[str, Any] = {
+            "call": call_text(name, args, kwargs),
+            "value": None,
+            "type": "NoneType",
+            "printed": "",
+            "error": None,
+        }
+        fn = namespace.get(name)
+        if not isinstance(fn, types.FunctionType):
+            entry["error"] = "missing"
+            results.append(entry)
+            continue
+        before = len(output.getvalue())
+        try:
+            value = fn(*args, **kwargs)
+            entry["value"] = encode(value)
+            entry["type"] = safe_type_name(value)
+        except OutputLimitError:
+            entry["error"] = "OutputLimit: it printed too much"
+        except BaseException as exc:  # noqa: BLE001 - reported to the learner
+            entry["error"] = f"{safe_type_name(exc)}: {_safe_message(exc)}"
+        entry["printed"] = output.getvalue()[before:][:200]
+        results.append(entry)
+    return results
 
 
 def check_syntax_and_safety(code: str) -> ErrorInfo | None:
@@ -118,7 +172,12 @@ def execute(request: RunRequest) -> RunResult:
         if tracer is not None:
             tracer.uninstall()
             tracer.stopped = True
-        result.error = ErrorInfo("RecursionError", _safe_message(exc), _learner_line(exc))
+        result.error = ErrorInfo(
+            "RecursionError",
+            _safe_message(exc),
+            _learner_line(exc),
+            traceback=_learner_traceback(exc),
+        )
     except BaseException as exc:  # noqa: BLE001 - every learner error is reported
         if tracer is not None:
             tracer.uninstall()
@@ -127,11 +186,25 @@ def execute(request: RunRequest) -> RunResult:
         type_name = safe_type_name(exc)
         if isinstance(exc, SyntaxError):  # raised by setup code only
             line, message = exc.lineno, exc.msg or message
-        result.error = ErrorInfo(type_name, message, line)
+        result.error = ErrorInfo(type_name, message, line, traceback=_learner_traceback(exc))
         if tracer is not None:
             tracer.record_exception(type_name, message, line)
 
     result.stdout = output.getvalue()
+    if result.error is None and request.calls:
+        # The checked calls print into the same buffer; keep their text apart.
+        sys.setrecursionlimit(request.recursion_limit + _depth())
+        try:
+            result.call_results = _run_calls(request, namespace, output)
+        finally:
+            sys.setrecursionlimit(old_limit)
+    result.functions = sorted(
+        name
+        for name, value in namespace.items()
+        if isinstance(value, types.FunctionType)
+        and value.__code__.co_filename == LEARNER_FILENAME
+        and not name.startswith("_")
+    )
     result.output_truncated = result.output_truncated or output.truncated
     if tracer is not None:
         result.events = tracer.events

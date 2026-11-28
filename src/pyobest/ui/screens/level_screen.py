@@ -11,7 +11,7 @@ from pyobest.content.real_python import make_script
 from pyobest.data.progress import MASTERY_LABELS, NOT_YET
 from pyobest.data.settings import AppSettings
 from pyobest.engine.sandbox import RunRequest, RunResult
-from pyobest.services.grading import blank_feedback, grade_result
+from pyobest.services.grading import blank_feedback, grade_result, request_for
 from pyobest.services.level_session import (
     HINT_CLUE,
     HINT_PARTIAL,
@@ -216,17 +216,16 @@ class LevelScreen(QWidget):
             if early is not None:
                 self.workspace.feedback.show_status("warning", early.feedback)
                 return
-            setup = self.current_challenge.setup
-            inputs = list(self.current_challenge.inputs)
+            request = request_for(self.current_challenge, code)
         elif self.phase == "observe":
-            setup, inputs = "", []
+            request = RunRequest(code=code)
         else:
             return
         self._run_code = code
         self.workspace.set_running(True)
         self.workspace.feedback.show_status("info", "Running your code…")
         self.audio.play_effect("run")
-        self.runner.run(RunRequest(code=code, setup_code=setup, inputs=inputs), tag=self.phase)
+        self.runner.run(request, tag=self.phase)
 
     def _on_run_finished(self, tag: str, result: RunResult) -> None:
         self.workspace.set_running(False)

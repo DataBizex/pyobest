@@ -40,10 +40,18 @@ def vocab_for(level: Level) -> dict[str, str]:
     return BELT_VOCAB if level.scene == "conveyor_belt" else {}
 
 
-def run_attempt(challenge: Challenge, code: str) -> RunResult:
-    return run_code(
-        RunRequest(code=code, setup_code=challenge.setup, inputs=list(challenge.inputs))
+def request_for(challenge: Challenge, code: str) -> RunRequest:
+    """The run request for an attempt: setup, simulated input and the checked calls."""
+    return RunRequest(
+        code=code,
+        setup_code=challenge.setup,
+        inputs=list(challenge.inputs),
+        calls=challenge.calls(),
     )
+
+
+def run_attempt(challenge: Challenge, code: str) -> RunResult:
+    return run_code(request_for(challenge, code))
 
 
 def grade_result(level: Level, challenge: Challenge, code: str, result: RunResult) -> Grade:

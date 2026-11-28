@@ -16,6 +16,7 @@ CheckType = Literal[
     "max_lines",
     "no_reassign",
     "required_syntax",
+    "call_returns",
 ]
 SyntaxName = Literal[
     "if",
@@ -32,6 +33,11 @@ SyntaxName = Literal[
     "fstring",
     "break",
     "continue",
+    "def",
+    "return",
+    "lambda",
+    "comprehension",
+    "global",
 ]
 
 BLANK = "___"
@@ -84,6 +90,9 @@ class Check(_Strict):
     value_type: Literal["tuple", "set"] | None = None
     message: str | None = None
     axis: Literal["goal", "concept"] | None = None
+    # call_returns only: the learner's function ``name`` is called with these.
+    args: list[Any] | None = None
+    kwargs: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def _fields_for_type(self) -> Check:
@@ -95,6 +104,7 @@ class Check(_Strict):
             "max_lines": ["count"],
             "no_reassign": ["name"],
             "required_syntax": ["syntax"],
+            "call_returns": ["name"],
         }[self.type]
         missing = [f for f in needed if getattr(self, f) is None]
         if missing:
@@ -103,7 +113,7 @@ class Check(_Strict):
 
     def spec(self) -> dict[str, Any]:
         return self.model_dump(exclude_none=True) | (
-            {"value": self.value} if self.type == "var_equals" else {}
+            {"value": self.value} if self.type in ("var_equals", "call_returns") else {}
         )
 
 
@@ -136,6 +146,14 @@ class Challenge(_Strict):
     success_text: str = "Correct!"
     inputs: list[str] = Field(default_factory=list)
 
+    def calls(self) -> list[dict[str, Any]]:
+        """The function calls the worker makes for this challenge's call_returns checks."""
+        return [
+            {"function": c.name, "args": list(c.args or []), "kwargs": dict(c.kwargs or {})}
+            for c in self.checks
+            if c.type == "call_returns"
+        ]
+
     @model_validator(mode="after")
     def _fill_has_blanks(self) -> Challenge:
         if self.kind == "fill" and BLANK not in self.starter:
@@ -149,7 +167,9 @@ class Level(_Strict):
     title: str
     objective: str
     concepts: list[str]
-    scene: Literal["conveyor_belt", "memory_vault", "cargo_grid", "locker_wall", "console"]
+    scene: Literal[
+        "conveyor_belt", "memory_vault", "cargo_grid", "locker_wall", "machine_forge", "console"
+    ]
     story: Story
     lesson_cards: list[LessonCard] = Field(min_length=1)
     predict: Predict

@@ -12,6 +12,8 @@ Check specs are plain dicts (they come from level JSON):
 - ``{"type": "max_lines", "count": 3}``                                  concept axis
 - ``{"type": "no_reassign", "name": "crates"}``                          concept axis
 - ``{"type": "required_syntax", "syntax": ["if", "for"]}``              concept axis
+- ``{"type": "call_returns", "name": "double", "args": [7], "value": 14}``  goal axis
+  (the worker calls the learner's function after the program; see RunRequest.calls)
 
 Every spec may add ``"message"`` (feedback when it fails) and ``"axis"``.
 """
@@ -22,7 +24,7 @@ import ast
 from dataclasses import dataclass, field
 from typing import Any
 
-from pyobest.engine.sandbox.models import RunResult
+from pyobest.engine.sandbox.models import RunResult, call_text
 from pyobest.engine.sandbox.serialize import decode, display, encode
 
 GOAL = "goal"
@@ -36,6 +38,7 @@ DEFAULT_AXIS = {
     "max_lines": CONCEPT,
     "no_reassign": CONCEPT,
     "required_syntax": CONCEPT,
+    "call_returns": GOAL,
 }
 
 # Statement kinds a level can ask for, with the words used in feedback.
@@ -54,6 +57,11 @@ SYNTAX_NAMES = {
     "fstring": 'an f-string such as f"{name}"',
     "break": "break",
     "continue": "continue",
+    "def": "a function of your own (def)",
+    "return": "return",
+    "lambda": "a lambda",
+    "comprehension": "a comprehension such as [x * 2 for x in items]",
+    "global": "global",
 }
 
 
@@ -141,6 +149,16 @@ def _syntax_used(tree: ast.AST) -> set[str]:
             found.add("break")
         elif isinstance(node, ast.Continue):
             found.add("continue")
+        elif isinstance(node, ast.FunctionDef):
+            found.add("def")
+        elif isinstance(node, ast.Return):
+            found.add("return")
+        elif isinstance(node, ast.Lambda):
+            found.add("lambda")
+        elif isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            found.add("comprehension")
+        elif isinstance(node, ast.Global):
+            found.add("global")
     # An else block holding only an if reads the same as elif in the AST; both count.
     return found
 
@@ -221,6 +239,12 @@ def run_check(
         elif spec.get("value_type") == "set":
             expected = set(expected)
         if name not in result.final_variables:
+            if name in result.functions:
+                return outcome(
+                    False,
+                    f"'{name}' points to a function, not to its result. Call the function "
+                    "with round brackets, for example double(5), and store what it gives back.",
+                )
             return outcome(False, f"I could not find a variable called '{name}' at the end.")
         actual_encoded = result.final_variables[name]
         actual = decode(actual_encoded)
@@ -229,6 +253,8 @@ def run_check(
             ok,
             f"'{name}' should be {display(encode(expected))}, but it is {display(actual_encoded)}.",
         )
+    if kind == "call_returns":
+        return _call_outcome(spec, result, outcome)
     if kind == "stdout_contains":
         text = spec["text"]
         passed = text in result.stdout
@@ -266,6 +292,39 @@ def run_check(
             f"Change '{name}' in place. Do not write '{name} = ...' in this challenge.",
         )
     raise ValueError(f"Unknown check type: {kind}")
+
+
+def _call_outcome(spec: dict[str, Any], result: RunResult, outcome: Any) -> CheckOutcome:
+    name = spec["name"]
+    text = call_text(name, spec.get("args"), spec.get("kwargs"))
+    expected: Any = spec.get("value")
+    if spec.get("value_type") == "tuple":
+        expected = tuple(expected)
+    elif spec.get("value_type") == "set":
+        expected = set(expected)
+    entry = next((e for e in result.call_results if e.get("call") == text), None)
+    if entry is None or entry.get("error") == "missing":
+        return outcome(
+            False, f"There is no function called {name}() yet. Make it with def {name}(...):"
+        )
+    if entry.get("error"):
+        return outcome(False, f"{text} stopped with {entry['error']}.")
+    actual_encoded = entry.get("value")
+    ok = _equal(decode(actual_encoded), expected)
+    message = (
+        f"{text} should give back {display(encode(expected))}, "
+        f"but it gives back {display(actual_encoded)}."
+    )
+    if actual_encoded is None and expected is not None:
+        printed = str(entry.get("printed") or "").strip()
+        if printed:
+            message += (
+                f" It printed {printed.splitlines()[0]!r} but gave back None: "
+                "use return to give the value back."
+            )
+        else:
+            message += " A function without a return line gives back None."
+    return outcome(ok, message)
 
 
 def _equal(actual: Any, expected: Any) -> bool:

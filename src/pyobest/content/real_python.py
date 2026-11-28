@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pyobest.content.models import Challenge, Level
+from pyobest.engine.sandbox.models import call_text
 
 
 def make_script(level: Level, challenge: Challenge, code: str) -> str:
@@ -28,6 +29,13 @@ def make_script(level: Level, challenge: Challenge, code: str) -> str:
     watched = list(dict.fromkeys(checked + _setup_names(challenge.setup)))
     if watched and "print(" not in code:
         lines += ["# Show the result"] + [f"print({name!r}, {name})" for name in watched] + [""]
+    calls = [
+        call_text(c.name, c.args, c.kwargs)
+        for c in challenge.checks
+        if c.type == "call_returns" and c.name
+    ]
+    if calls:
+        lines += ["# Try your functions"] + [f"print({text!r}, {text})" for text in calls] + [""]
     return "\n".join(lines)
 
 

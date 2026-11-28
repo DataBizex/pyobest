@@ -15,6 +15,11 @@ def features(code: str) -> set[str]:
         if isinstance(n, ast.Call):
             name = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")
             found.add(name)
+            for kw in n.keywords:
+                if kw.arg == "key":
+                    found.add("key_arg")
+                elif kw.arg:
+                    found.add("keyword_arg")
         elif isinstance(n, ast.If):
             found.add("if")
         elif isinstance(n, ast.Compare):
@@ -35,6 +40,26 @@ def features(code: str) -> set[str]:
             found.add("tuple_unpack")
         elif isinstance(n, ast.FunctionDef):
             found.add("def")
+            if n.args.defaults or n.args.kw_defaults:
+                found.add("default_arg")
+            body = n.body
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)
+            ):
+                found.add("docstring")
+        elif isinstance(n, ast.Return):
+            found.add("return")
+        elif isinstance(n, ast.Global):
+            found.add("global")
+        elif isinstance(n, ast.Lambda):
+            found.add("lambda")
+        elif isinstance(n, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            found.add("comprehension")
+            if any(g.ifs for g in n.generators):
+                found.add("comprehension_if")
         elif isinstance(n, (ast.Import, ast.ImportFrom)):
             found.add("import")
         elif isinstance(n, ast.Constant) and isinstance(n.value, bool):
