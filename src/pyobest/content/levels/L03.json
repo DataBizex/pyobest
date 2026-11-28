@@ -1,0 +1,139 @@
+{
+  "id": "L03",
+  "number": 3,
+  "title": "Number Forge",
+  "objective": "Do math with int and float values: use / , // and %, round results with round(), and know which operator Python works out first.",
+  "concepts": ["int", "float", "division", "floor division", "remainder", "round", "operator order"],
+  "scene": "memory_vault",
+  "mastery_text": "Mastery: numbers and operators",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "This is the Number Forge, Pixel. Raw numbers go in, finished numbers come out. Every box in the vault shows if a number is an int or a float."},
+      {"speaker": "Glitch", "text": "I adjusted the forge's math. Just a tiny bit. You will never notice."},
+      {"speaker": "Pixel", "text": "I will check every number, Glitch."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "The forge runs perfectly. You know /, // and %, you can round, and you know that * comes before +."},
+      {"speaker": "Glitch", "text": "Parentheses! Who invented parentheses?"}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "Two kinds of numbers",
+      "text": "An int is a whole number like 7. A float has a dot, like 2.5. You can do math with both: + adds, - subtracts, * multiplies. If a float is part of the math, the answer is a float.",
+      "code": "print(7 + 3)      # 10\nprint(2.5 * 2)    # 5.0\nprint(type(5.0))  # <class 'float'>"
+    },
+    {
+      "title": "/ always gives a float",
+      "text": "/ is normal division. Its answer is always a float, even when it divides evenly.",
+      "code": "print(7 / 2)   # 3.5\nprint(8 / 2)   # 4.0"
+    },
+    {
+      "title": "// and % split things up",
+      "text": "// divides and keeps only the whole part: how many full groups. % gives the remainder: what is left over. 7 // 2 is 3 and 7 % 2 is 1, because 7 is 3 groups of 2 with 1 left.",
+      "code": "print(7 // 2)   # 3\nprint(7 % 2)    # 1"
+    },
+    {
+      "title": "round() tidies a float",
+      "text": "round(number) rounds to a whole number. round(number, 2) keeps 2 digits after the dot. Floats are stored in binary, so 0.1 + 0.2 is not exactly 0.3: round() makes such results tidy.",
+      "code": "print(round(2.7))            # 3\nprint(round(3.14159, 2))     # 3.14\nprint(round(0.1 + 0.2, 2))   # 0.3"
+    },
+    {
+      "title": "Operator order",
+      "text": "Python works out *, /, // and % before + and -. Parentheses come first of all. When in doubt, add parentheses.",
+      "code": "print(2 + 3 * 4)     # 14\nprint((2 + 3) * 4)   # 20"
+    }
+  ],
+  "predict": {
+    "code": "bars = 2 + 3 * 4\nprint(bars)",
+    "question": "What does this program print?",
+    "options": ["20", "14", "24", "9"],
+    "answer": 1,
+    "explanation": "* comes before +, so Python works out 3 * 4 = 12 first, then 2 + 12 = 14."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Split the ore",
+      "instructions": "The forge has 17 kg of ore. Each bar needs 5 kg. Fill the blanks: bars is how many full bars the forge can make, and left is how many kg are left over.",
+      "setup": "ore = 17",
+      "starter": "bars = ore ___ 5\nleft = ore ___ 5\n",
+      "checks": [
+        {"type": "var_equals", "name": "bars", "value": 3},
+        {"type": "var_equals", "name": "left", "value": 2},
+        {"type": "max_lines", "count": 2}
+      ],
+      "hints": {
+        "clue": "// counts full groups. % gives what is left over.",
+        "partial": "bars = ore // 5\nleft = ore ___ 5\n",
+        "solution": "bars = ore // 5\nleft = ore % 5\n"
+      },
+      "solutions": ["bars = ore // 5\nleft = ore % 5\n"],
+      "wrong_attempts": [
+        {"code": "bars = ore ___ 5\nleft = ore ___ 5\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "bars = ore / 5\nleft = ore % 5\n", "expected_feedback": "'bars' should be 3, but it is 3.4", "note": "/ keeps the part after the dot"},
+        {"code": "bars = ore % 5\nleft = ore // 5\n", "expected_feedback": "'bars' should be 3, but it is 2", "note": "the two operators swapped"},
+        {"code": "bars = ore // 5\nleft = ore - 5\n", "expected_feedback": "'left' should be 2, but it is 12", "note": "subtracts one bar only"}
+      ],
+      "success_text": "Three bars and 2 kg to spare!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's average",
+      "instructions": "The forge was 4 degrees hot in the morning and 9 in the evening. The average should be 6.5, but Glitch's code says 8.5. Fix the math.",
+      "setup": "morning = 4\nevening = 9",
+      "starter": "average = morning + evening / 2\n",
+      "checks": [
+        {"type": "var_equals", "name": "average", "value": 6.5},
+        {"type": "max_lines", "count": 2}
+      ],
+      "hints": {
+        "clue": "Python divides before it adds. Which part should Python work out first?",
+        "partial": "average = (morning + ___) / 2\n",
+        "solution": "average = (morning + evening) / 2\n"
+      },
+      "solutions": [
+        "average = (morning + evening) / 2\n",
+        "total = morning + evening\naverage = total / 2\n"
+      ],
+      "wrong_attempts": [
+        {"code": "average = morning + evening / 2\n", "expected_feedback": "'average' should be 6.5, but it is 8.5", "note": "the planted bug"},
+        {"code": "average = (morning + evening) // 2\n", "expected_feedback": "'average' should be 6.5, but it is 6", "note": "// drops the .5"},
+        {"code": "average = morning + (evening / 2)\n", "expected_feedback": "'average' should be 6.5, but it is 8.5", "note": "parentheses in the wrong place"}
+      ],
+      "success_text": "The forge temperature is right!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Price of the swords",
+      "instructions": "A sword costs price (2.15) and Pixel buys count (3) swords. Store the total cost in total, rounded to 2 digits after the dot with round(), and print it.",
+      "setup": "price = 2.15\ncount = 3",
+      "starter": "# total = ... then print it\n",
+      "checks": [
+        {"type": "var_equals", "name": "total", "value": 6.45},
+        {"type": "stdout_contains", "text": "6.45", "message": "Print the total with print(total)."},
+        {"type": "required_methods", "methods": ["round"]}
+      ],
+      "hints": {
+        "clue": "Multiply price by count. Then use round(..., 2) to keep 2 digits after the dot.",
+        "partial": "total = round(price * count, ___)\nprint(total)\n",
+        "solution": "total = round(price * count, 2)\nprint(total)\n"
+      },
+      "solutions": [
+        "total = round(price * count, 2)\nprint(total)\n",
+        "total = price * count\ntotal = round(total, 2)\nprint(total)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "total = price * count\nprint(total)\n", "expected_feedback": "'total' should be 6.45, but it is 6.449999999999999", "note": "float without round()"},
+        {"code": "total = round(price * count)\nprint(total)\n", "expected_feedback": "'total' should be 6.45, but it is 6", "note": "round() with no digits gives a whole number"},
+        {"code": "total = 6.45\nprint(total)\n", "expected_feedback": "Now try it with round()", "note": "typed the answer"},
+        {"code": "total = round(price * count, 2)\n", "expected_feedback": "print(total)", "note": "forgot to print"}
+      ],
+      "success_text": "Three swords, 6.45 coins!"
+    }
+  ],
+  "real_python_tip": "In real Python, floats are stored in binary, so 2.15 * 3 gives 6.449999999999999, not 6.45. That is normal and happens in every language. Use round() to show a tidy number, and for money in real programs, Python's decimal module keeps exact cents."
+}
