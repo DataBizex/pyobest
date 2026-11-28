@@ -74,6 +74,8 @@ class RunResult:
     memory_exceeded: bool = False
     output_truncated: bool = False
     duration_ms: int = 0
+    # True when the run happened in a worker process with the audit-hook guard on.
+    guarded: bool = False
 
     @property
     def ok(self) -> bool:

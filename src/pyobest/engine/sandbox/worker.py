@@ -158,13 +158,27 @@ def _fill_final(result: RunResult, namespace: dict[str, Any], tracer: Tracer) ->
         result.object_ids[name] = tracer.object_id(value)
 
 
+def _prepare_guard() -> None:
+    """Load the allowed modules, then install the audit-hook guard (worker only)."""
+    import importlib
+
+    from pyobest.engine.sandbox import guard
+    from pyobest.engine.sandbox.safety import ALLOWED_MODULES
+
+    for name in sorted(ALLOWED_MODULES) + ["collections.abc", "json.decoder", "json.encoder"]:
+        importlib.import_module(name)
+    guard.install()
+
+
 def worker_entry(conn: Any) -> None:
     """Process target: wait for the request, run it, reply with JSON text."""
     try:
         conn.send_bytes(b"ready")
         raw = conn.recv_bytes()
         request = RunRequest.from_dict(json.loads(raw.decode("utf-8")))
+        _prepare_guard()
         result = execute(request)
+        result.guarded = True
         payload = json.dumps(result.to_dict())
     except BaseException as exc:  # noqa: BLE001
         fallback = RunResult(error=ErrorInfo("WorkerError", type(exc).__name__, None, "limit"))
