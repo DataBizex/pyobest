@@ -1,0 +1,241 @@
+{
+  "id": "L23",
+  "number": 23,
+  "title": "Lab Notebook",
+  "objective": "Save and load data: open files with with, read and write text, read CSV tables with the csv module and save results with the json module. Lab files are virtual: they live inside Pyobest, never on your disk.",
+  "concepts": [
+    "with open()",
+    "reading and writing text files",
+    "the csv module",
+    "the json module",
+    "import (to use a module)"
+  ],
+  "scene": "lab_shelves",
+  "review": "Dicts",
+  "mastery_text": "Mastery: save and load data",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Real lab results live in files, Pixel. These lab shelves hold virtual files: open them, read them, write new ones."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "I relabeled a few files. Just a letter here and there. You'll never find them."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "If Python can't find a file, it tells me the exact name it looked for."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Files read, means computed, results saved as JSON. That's a real data workflow."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Hah. Next you'll want tools from the whole standard library. Let's see if you can even import them right."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "Files in the lab",
+      "text": "open(\"notes.txt\") opens a file for reading. Inside with, the file is open; when the block ends, Python closes it for you, even after an error. In Pyobest the files are virtual lab files: the Lab shelves show them.",
+      "code": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"first note\\n\")\nwith open(\"notes.txt\") as f:\n    print(f.read())   # first note"
+    },
+    {
+      "title": "Reading lines",
+      "text": "A loop over a file gives one line at a time, with its \\n at the end; strip() removes it. readlines() gives all lines as a list.",
+      "code": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"A\\nB\\n\")\nwith open(\"notes.txt\") as f:\n    for line in f:\n        print(line.strip())   # A, then B"
+    },
+    {
+      "title": "Writing and adding",
+      "text": "Mode \"w\" makes a new, empty file (an old one is replaced). Mode \"a\" adds to the end. write() does not add a newline: write \"\\n\" yourself.",
+      "code": "with open(\"log.txt\", \"a\") as f:\n    f.write(\"S1 checked\\n\")"
+    },
+    {
+      "title": "import: borrow a tool",
+      "text": "import csv makes Python's csv module available under the name csv. A module is a ready-made toolbox; the next level shows the whole standard library.",
+      "code": "import csv\nimport json"
+    },
+    {
+      "title": "CSV and JSON",
+      "text": "csv.reader(f) splits each line of a CSV file into a list of texts. json.dump(data, f) saves lists and dictionaries as JSON, and json.load(f) reads them back.",
+      "code": "import json\nwith open(\"data.json\", \"w\") as f:\n    json.dump({\"S1\": 12.5}, f)\nwith open(\"data.json\") as f:\n    print(json.load(f))   # {'S1': 12.5}"
+    },
+    {
+      "title": "Review: dicts",
+      "text": "A dictionary collects values per key while you read a file line by line.",
+      "code": "counts = {}\nfor lab in [\"A\", \"B\", \"A\"]:\n    counts[lab] = counts.get(lab, 0) + 1\nprint(counts)   # {'A': 2, 'B': 1}"
+    }
+  ],
+  "predict": {
+    "code": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"A\\n\")\nwith open(\"notes.txt\", \"a\") as f:\n    f.write(\"B\\n\")\nwith open(\"notes.txt\") as f:\n    print(len(f.readlines()))",
+    "question": "What does this program print?",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "An error"
+    ],
+    "answer": 1,
+    "explanation": "\"w\" makes the file with one line, \"a\" adds a second line to the end. Reading it back gives two lines."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Open the results",
+      "instructions": "Fill the blank with the name the file gets inside the with block, so count ends as 2 (the samples in results.csv).",
+      "files": {
+        "results.csv": "sample,value\nS1,12\nS2,15\n"
+      },
+      "starter": "with open(\"results.csv\") as ___:\n    lines = f.readlines()\ncount = len(lines) - 1   # minus the header line\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "count",
+          "value": 2
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "with"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Line 2 already uses a name for the open file. Which one?",
+        "pointer": "with open(...) as name: gives the open file a name. Line 2 reads from f, so the blank is f.",
+        "partial": "with open(\"results.csv\") as _:\n    lines = f.readlines()\ncount = len(lines) - 1   # minus the header line\n",
+        "solution": "with open(\"results.csv\") as f:\n    lines = f.readlines()\ncount = len(lines) - 1   # minus the header line\n"
+      },
+      "solutions": [
+        "with open(\"results.csv\") as f:\n    lines = f.readlines()\ncount = len(lines) - 1   # minus the header line\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "with open(\"results.csv\") as ___:\n    lines = f.readlines()\ncount = len(lines) - 1   # minus the header line\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "with open(\"results.csv\") as results:\n    lines = f.readlines()\ncount = len(lines) - 1   # minus the header line\n",
+          "expected_feedback": "Python does not know the name 'f'.",
+          "note": "a different name than line 2 uses"
+        },
+        {
+          "code": "with open(\"results.csv\") as f:\n    lines = f.readlines()\ncount = len(lines)\n",
+          "expected_feedback": "'count' should be 2, but it is 3.",
+          "note": "counted the header line too"
+        }
+      ],
+      "success_text": "The file is open, read and closed!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's relabeled file",
+      "instructions": "Read results.csv with the csv module: header should be ['sample', 'value'] and count should be 3. Glitch changed the program and it stops with FileNotFoundError. Read the error, compare it with the files on the shelf, and fix it.",
+      "files": {
+        "results.csv": "sample,value\nS1,12\nS2,15\nS3,9\n"
+      },
+      "starter": "import csv\n\nwith open(\"resluts.csv\") as f:\n    rows = list(csv.reader(f))\nheader = rows[0]\ncount = len(rows) - 1\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "header",
+          "value": [
+            "sample",
+            "value"
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "count",
+          "value": 3
+        }
+      ],
+      "hints": {
+        "clue": "The error names the file Python looked for. Is that file on the lab shelf?",
+        "pointer": "Line 3 opens \"resluts.csv\", but the shelf has results.csv. File names must match exactly, letter for letter.",
+        "partial": "import csv\n\nwith open(\"r______.csv\") as f:\n    rows = list(csv.reader(f))\nheader = rows[0]\ncount = len(rows) - 1\n",
+        "solution": "import csv\n\nwith open(\"results.csv\") as f:\n    rows = list(csv.reader(f))\nheader = rows[0]\ncount = len(rows) - 1\n"
+      },
+      "solutions": [
+        "import csv\n\nwith open(\"results.csv\") as f:\n    rows = list(csv.reader(f))\nheader = rows[0]\ncount = len(rows) - 1\n",
+        "import csv\n\nname = \"results.csv\"\nwith open(name) as f:\n    rows = list(csv.reader(f))\nheader = rows[0]\ncount = len(rows) - 1\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "import csv\n\nwith open(\"resluts.csv\") as f:\n    rows = list(csv.reader(f))\nheader = rows[0]\ncount = len(rows) - 1\n",
+          "expected_feedback": "There is no lab file called 'resluts.csv'.",
+          "note": "the planted bug: a typo in the file name"
+        },
+        {
+          "code": "import csv\n\nwith open(\"Results.csv\") as f:\n    rows = list(csv.reader(f))\nheader = rows[0]\ncount = len(rows) - 1\n",
+          "expected_feedback": "There is no lab file called 'Results.csv'.",
+          "note": "capital letters matter"
+        },
+        {
+          "code": "import csv\n\nwith open(\"resluts.csv\", \"w\") as f:\n    rows = list(csv.reader(f))\nheader = rows[0]\ncount = len(rows) - 1\n",
+          "expected_feedback": "That position is outside the list.",
+          "note": "mode \"w\" makes a new, empty file instead of reading"
+        }
+      ],
+      "success_text": "The right file, read cleanly!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Summarize the results",
+      "instructions": "results.csv has one line per measurement: a sample and a value, and some samples were measured twice. Work out the mean value per sample, and save the means in a new file summary.json as a JSON dictionary: {\"S1\": 13.0, \"S2\": 16.0, \"S3\": 9.0}.",
+      "files": {
+        "results.csv": "sample,value\nS1,12.0\nS2,15.0\nS1,14.0\nS2,17.0\nS3,9.0\n"
+      },
+      "starter": "import csv\nimport json\n\n# read results.csv, compute the mean per sample, write summary.json\n",
+      "checks": [
+        {
+          "type": "file_equals",
+          "file": "summary.json",
+          "value": {
+            "S1": 13.0,
+            "S2": 16.0,
+            "S3": 9.0
+          }
+        }
+      ],
+      "hints": {
+        "clue": "Three steps: read the rows, add up values and counts per sample, then divide and save.",
+        "pointer": "Use csv.reader(f) and skip the header with next(reader). Keep two dictionaries, totals and counts, filled with .get(sample, 0) + .... Then build means and write it with json.dump(means, f) in a with open(\"summary.json\", \"w\") block.",
+        "partial": "import csv\nimport json\n\ntotals = {}\ncounts = {}\nwith open(\"results.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)   # skip the header\n    for sample, value in reader:\n        totals[sample] = totals.get(sample, 0) + float(value)\n        counts[sample] = counts.get(sample, 0) + 1\n\nmeans = {}\nfor sample in totals:\n    means[sample] = totals[sample] / counts[sample]\n\nwith open(\"summary.json\", \"w\") as f:\n    ___\n",
+        "solution": "import csv\nimport json\n\ntotals = {}\ncounts = {}\nwith open(\"results.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)   # skip the header\n    for sample, value in reader:\n        totals[sample] = totals.get(sample, 0) + float(value)\n        counts[sample] = counts.get(sample, 0) + 1\n\nmeans = {}\nfor sample in totals:\n    means[sample] = totals[sample] / counts[sample]\n\nwith open(\"summary.json\", \"w\") as f:\n    json.dump(means, f)\n"
+      },
+      "solutions": [
+        "import csv\nimport json\n\ntotals = {}\ncounts = {}\nwith open(\"results.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)   # skip the header\n    for sample, value in reader:\n        totals[sample] = totals.get(sample, 0) + float(value)\n        counts[sample] = counts.get(sample, 0) + 1\n\nmeans = {}\nfor sample in totals:\n    means[sample] = totals[sample] / counts[sample]\n\nwith open(\"summary.json\", \"w\") as f:\n    json.dump(means, f)\n",
+        "import json\n\nvalues = {}\nwith open(\"results.csv\") as f:\n    lines = f.readlines()\nfor line in lines[1:]:\n    sample, value = line.strip().split(\",\")\n    values.setdefault(sample, []).append(float(value))\nmeans = {s: sum(v) / len(v) for s, v in values.items()}\nwith open(\"summary.json\", \"w\") as f:\n    f.write(json.dumps(means))\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "import csv\nimport json\n\ntotals = {}\ncounts = {}\nwith open(\"results.csv\") as f:\n    reader = csv.reader(f)\n    for sample, value in reader:\n        totals[sample] = totals.get(sample, 0) + float(value)\n        counts[sample] = counts.get(sample, 0) + 1\n\nmeans = {}\nfor sample in totals:\n    means[sample] = totals[sample] / counts[sample]\n\nwith open(\"summary.json\", \"w\") as f:\n    json.dump(means, f)\n",
+          "expected_feedback": "float() could not turn that text into a number.",
+          "note": "the header line was read as data"
+        },
+        {
+          "code": "import csv\nimport json\n\ntotals = {}\ncounts = {}\nwith open(\"results.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)   # skip the header\n    for sample, value in reader:\n        totals[sample] = totals.get(sample, 0) + float(value)\n        counts[sample] = counts.get(sample, 0) + 1\n\nmeans = {}\nfor sample in totals:\n    means[sample] = totals[sample]\n\nwith open(\"summary.json\", \"w\") as f:\n    json.dump(means, f)\n",
+          "expected_feedback": "'summary.json' should hold {\"S1\": 13.0, \"S2\": 16.0, \"S3\": 9.0}, but it holds {\"S1\": 26.0, \"S2\": 32.0, \"S3\": 9.0}.",
+          "note": "saved the totals, not the means"
+        },
+        {
+          "code": "import csv\nimport json\n\ntotals = {}\ncounts = {}\nwith open(\"results.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)   # skip the header\n    for sample, value in reader:\n        totals[sample] = totals.get(sample, 0) + float(value)\n        counts[sample] = counts.get(sample, 0) + 1\n\nmeans = {}\nfor sample in totals:\n    means[sample] = totals[sample] / counts[sample]\n\nwith open(\"summary.txt\", \"w\") as f:\n    json.dump(means, f)\n",
+          "expected_feedback": "There is no file called 'summary.json' yet. Lab files now: 'results.csv', 'summary.txt'.",
+          "note": "saved under another name"
+        }
+      ],
+      "success_text": "Results summarized and saved!"
+    }
+  ],
+  "real_python_tip": "In real Python, files are real files on your disk, so the exported script first creates the lab files next to itself. Always open files with with, so they are closed even after an error, and pass encoding=\"utf-8\" when you share files between computers. For CSV files with a header, csv.DictReader gives each row as a dictionary, and newline=\"\" is the recommended setting when you open a CSV file."
+}

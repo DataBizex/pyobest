@@ -20,7 +20,7 @@ one gap), full solution (marks the challenge "solution viewed").
   concept (Levels 4 to 30; the Review column below).
 - **Fix challenges contain exactly one bug,** except Level 30, the only multi-bug
   challenge. The bug follows the level's main mistake pattern.
-- **Write checks:** in Zone 1 (Levels 1 to 22), Write challenges check the exact
+- **Write checks:** in Zone 1 (Levels 1 to 23), Write challenges check the exact
   required approach; from Zone 2 (Level 11) onward, any correct solution passes.
 - **Write challenges accept at least two reasonable solutions,** and every solution and
   planted wrong attempt is checked by `tools/run_solutions.py`.
@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 22)
+## Mistake patterns and new error types (Levels 1 to 23)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -212,6 +212,7 @@ certificate.
 | 20 | A choosing `if`/`else` placed at the end of a comprehension; filtering where every item must stay | – |
 | 21 | Fixing the line Python stopped on instead of the caller that passed the bad value | – |
 | 22 | A bare `except:` that hides a real bug; catching the wrong error type | – |
+| 23 | A misspelled file name; mode `"w"` where reading was meant; the header line read as data | FileNotFoundError |
 
 ---
 
@@ -273,7 +274,7 @@ times. Example:
 | `TUPLE.UNPACK` | Unpacking | L12 | L14 | – |
 | `ITER.ENUMERATE` | enumerate() | L12 | – | `NUMBER_FROM_ZERO` |
 | `ITER.ZIP` | zip() | L12 | – | `ZIP_ORDER_SWAPPED` |
-| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17 | `KEY_CASE`, `POSITION_FOR_KEY` |
+| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17, L23 | `KEY_CASE`, `POSITION_FOR_KEY` |
 | `DICT.ADD_UPDATE_DEL` | Add, update and del | L13 | L14 | `UPDATE_ADDS_NEW_KEY` |
 | `DICT.GET` | .get() | L14 | L15 | `GET_DEFAULT_ONE` |
 | `DICT.VIEWS` | keys(), values(), items() | L14 | L15 | – |
@@ -313,6 +314,11 @@ times. Example:
 | `EXC.ELSE_FINALLY` | else and finally | L22 | – | – |
 | `EXC.RAISE` | raise | L22 | – | – |
 | `EXC.NAMED` | Naming the expected error | L22 | – | `BARE_EXCEPT_HIDES_BUGS` |
+| `FILE.WITH_OPEN` | with open() | L23 | – | `FILE_NAME_TYPO` |
+| `FILE.READ_WRITE` | Reading and writing text | L23 | – | `W_MODE_ERASES` |
+| `IMPORT.MODULE` | import | L23 | – | – |
+| `FILE.CSV` | The csv module | L23 | – | `HEADER_READ_AS_DATA` |
+| `FILE.JSON` | The json module | L23 | – | – |
 
-81 concepts in Levels 1 to 22. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+86 concepts in Levels 1 to 23. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->
