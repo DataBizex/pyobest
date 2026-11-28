@@ -22,7 +22,8 @@ def main() -> int:
         result = run_code(RunRequest(code=program.read_text(encoding="utf-8")))
         data = {"schema_version": result.schema_version, "events": result.events}
         target = program.with_suffix(".json")
-        target.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        # LF on every platform, so regenerating on Windows does not touch unchanged files.
+        target.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {target.name} ({len(result.events)} events)")
     return 0
 
