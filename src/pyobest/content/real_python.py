@@ -44,6 +44,16 @@ def make_script(level: Level, challenge: Challenge, code: str) -> str:
     ]
     if calls:
         lines += ["# Try your functions"] + [f"print({text!r}, {text})" for text in calls] + [""]
+    checked_files = list(
+        dict.fromkeys(c.file for c in challenge.checks if c.type.startswith("file_") and c.file)
+    )
+    for name in checked_files:
+        lines += [
+            f"# Show the file your code made: {name}",
+            f"with open({name!r}) as lab_file:",
+            f"    print({name + ':'!r}, lab_file.read())",
+            "",
+        ]
     return "\n".join(lines)
 
 
