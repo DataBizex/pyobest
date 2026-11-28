@@ -15,7 +15,9 @@ CheckType = Literal[
     "forbidden_methods",
     "max_lines",
     "no_reassign",
+    "required_syntax",
 ]
+SyntaxName = Literal["if", "elif", "else", "for", "while", "compare"]
 
 BLANK = "___"
 
@@ -62,6 +64,7 @@ class Check(_Strict):
     text: str | None = None
     methods: list[str] | None = None
     count: int | None = None
+    syntax: list[SyntaxName] | None = None
     message: str | None = None
     axis: Literal["goal", "concept"] | None = None
 
@@ -74,6 +77,7 @@ class Check(_Strict):
             "forbidden_methods": ["methods"],
             "max_lines": ["count"],
             "no_reassign": ["name"],
+            "required_syntax": ["syntax"],
         }[self.type]
         missing = [f for f in needed if getattr(self, f) is None]
         if missing:

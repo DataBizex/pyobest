@@ -86,3 +86,51 @@ def test_list_is_not_equal_to_tuple_or_bool_to_int():
     assert not ev.goal_passed
     ev = check("b = True\n", [{"type": "var_equals", "name": "b", "value": 1}], setup="")
     assert not ev.goal_passed
+
+
+def test_required_syntax_if_elif_else_and_for():
+    code = (
+        "score = 70\n"
+        "if score >= 90:\n    grade = 'gold'\n"
+        "elif score >= 70:\n    grade = 'silver'\n"
+        "else:\n    grade = 'bronze'\n"
+        "total = 0\nfor n in range(3):\n    total = total + n\n"
+    )
+    ev = check(
+        code,
+        [
+            {"type": "var_equals", "name": "grade", "value": "silver"},
+            {"type": "required_syntax", "syntax": ["if", "elif", "else", "for", "compare"]},
+        ],
+        setup="",
+    )
+    assert ev.passed
+
+
+def test_required_syntax_reports_what_is_missing():
+    ev = check(
+        "grade = 'silver'\n",
+        [
+            {"type": "var_equals", "name": "grade", "value": "silver"},
+            {"type": "required_syntax", "syntax": ["if"]},
+        ],
+        setup="",
+        success_text="Right grade!",
+    )
+    assert ev.goal_passed and not ev.concept_passed
+    assert ev.summary == "Right grade! Now try it with an if statement, the tool from this lesson."
+    ev = check("x = 1\n", [{"type": "required_syntax", "syntax": ["for", "while"]}], setup="")
+    assert "a for loop and a while loop" in ev.failed_messages[0]
+
+
+def test_required_syntax_check_validates_in_level_models():
+    import pytest
+    from pydantic import ValidationError
+
+    from pyobest.content.models import Check
+
+    assert Check(type="required_syntax", syntax=["for"]).syntax == ["for"]
+    with pytest.raises(ValidationError):
+        Check(type="required_syntax")
+    with pytest.raises(ValidationError):
+        Check(type="required_syntax", syntax=["loop"])

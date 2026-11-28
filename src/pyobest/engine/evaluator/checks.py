@@ -11,6 +11,7 @@ Check specs are plain dicts (they come from level JSON):
 - ``{"type": "forbidden_methods", "methods": ["sort"]}``                 concept axis
 - ``{"type": "max_lines", "count": 3}``                                  concept axis
 - ``{"type": "no_reassign", "name": "crates"}``                          concept axis
+- ``{"type": "required_syntax", "syntax": ["if", "for"]}``              concept axis
 
 Every spec may add ``"message"`` (feedback when it fails) and ``"axis"``.
 """
@@ -34,6 +35,17 @@ DEFAULT_AXIS = {
     "forbidden_methods": CONCEPT,
     "max_lines": CONCEPT,
     "no_reassign": CONCEPT,
+    "required_syntax": CONCEPT,
+}
+
+# Statement kinds a level can ask for, with the words used in feedback.
+SYNTAX_NAMES = {
+    "if": "an if statement",
+    "elif": "elif",
+    "else": "else",
+    "for": "a for loop",
+    "while": "a while loop",
+    "compare": "a comparison such as == or <",
 }
 
 
@@ -92,6 +104,34 @@ def _assigned_names(tree: ast.AST) -> set[str]:
         elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)):
             collect(node.target)
     return names
+
+
+def _syntax_used(tree: ast.AST) -> set[str]:
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.If):
+            found.add("if")
+            if len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If):
+                found.add("elif")
+            elif node.orelse:
+                found.add("else")
+        elif isinstance(node, ast.For):
+            found.add("for")
+        elif isinstance(node, ast.While):
+            found.add("while")
+        elif isinstance(node, ast.Compare):
+            found.add("compare")
+    # An else block holding only an if reads the same as elif in the AST; both count.
+    return found
+
+
+def _fmt_syntax(names: list[str]) -> str:
+    parts = [SYNTAX_NAMES.get(n, n) for n in names]
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return parts[0]
+    return ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
 def code_lines(code: str) -> int:
@@ -153,6 +193,12 @@ def run_check(
         limit = int(spec["count"])
         n = code_lines(code)
         return outcome(n <= limit, f"Try to do it in {limit} lines or fewer (you used {n}).")
+    if kind == "required_syntax":
+        used = _syntax_used(tree)
+        missing = [s for s in spec["syntax"] if s not in used]
+        return outcome(
+            not missing, f"Now try it with {_fmt_syntax(missing)}, the tool from this lesson."
+        )
     if kind == "no_reassign":
         name = spec["name"]
         return outcome(
