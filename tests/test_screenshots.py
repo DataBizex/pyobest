@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QApplication
 from pyobest.data.progress import ProgressStore
 from pyobest.data.settings import mark_onboarding_done
 from pyobest.ui.main_window import MainWindow
+from pyobest.ui.screens.workspace import TAB_ERRORS
 
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "screenshots"
 RUN_TIMEOUT = 20_000
@@ -54,6 +55,20 @@ def run_solution(qtbot, screen, index: int) -> None:
     qtbot.waitUntil(lambda: not screen.runner.busy, timeout=RUN_TIMEOUT)
     assert screen.last_grade.passed
     screen.workspace.replay.jump_to_end()
+
+
+def stop_at(screen, wanted) -> None:
+    """Replay from the start to the first step where the call-stack scene shows ``wanted``
+    (or to the end if it never does), with the return token already in place."""
+    replay = screen.workspace.replay
+    scene = screen.workspace.frames
+    scene.animate = False
+    replay.pause()
+    replay.index = 0
+    replay._show_instant()
+    while not wanted(scene) and replay.step_forward():
+        replay.pause()
+    scene.animate = True
 
 
 def test_capture_main_screens(qtbot, tmp_path, out_dir):
@@ -119,8 +134,39 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
         screen.shutdown()
         w.close_level()
 
+    # Zone 3: the call-stack scene in the middle of a run (at the end every call has
+    # returned), then Zone 4's Lab console on Glitch's error two calls deep.
+    for level_id, index, name, wanted in (
+        ("L16", 2, "16_level16_machine_forge", lambda f: f.returned is not None),
+        ("L18", 2, "17_level18_private_rooms", lambda f: len(f.cards) == 2 and f.marked),
+        ("L19", 2, "18_level19_quick_tools", lambda f: False),
+        ("L20", 2, "19_level20_boss_forge", lambda f: False),
+    ):
+        screen = w.open_level(level_id)
+        for earlier in range(index + 1):  # in order, as a learner plays them
+            run_solution(qtbot, screen, earlier)
+        settle(qtbot, 600)
+        stop_at(screen, wanted)
+        taken.append(snap(qtbot, w, out_dir, name))
+        screen.shutdown()
+        w.close_level()
+
+    screen = w.open_level("L21")
+    screen.session.challenge_index = 1
+    screen.show_challenge()
+    qtbot.waitUntil(lambda: not screen.runner.busy, timeout=RUN_TIMEOUT)
+    screen.workspace.editor.set_code(screen.current_challenge.starter)
+    screen.run_current()
+    qtbot.waitUntil(lambda: not screen.runner.busy, timeout=RUN_TIMEOUT)
+    settle(qtbot, 600)
+    screen.workspace.replay.jump_to_end()
+    screen.workspace.tabs.setCurrentIndex(TAB_ERRORS)
+    taken.append(snap(qtbot, w, out_dir, "20_level21_read_the_red"))
+    screen.shutdown()
+    w.close_level()
+
     w.navigate("learn")
-    taken.append(snap(qtbot, w, out_dir, "16_learn"))
+    taken.append(snap(qtbot, w, out_dir, "21_learn"))
 
     store.record_level("L01", True, False, 100)
     store.record_level("L02", True, False, 100)
@@ -147,5 +193,10 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
         "13_level13_locker_wall.png",
         "14_level14_locker_scan.png",
         "15_level15_boss_lockers.png",
-        "16_learn.png",
+        "16_level16_machine_forge.png",
+        "17_level18_private_rooms.png",
+        "18_level19_quick_tools.png",
+        "19_level20_boss_forge.png",
+        "20_level21_read_the_red.png",
+        "21_learn.png",
     ]
