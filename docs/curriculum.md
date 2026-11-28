@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 18)
+## Mistake patterns and new error types (Levels 1 to 19)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -208,6 +208,7 @@ certificate.
 | 16 | A function that prints instead of returning (it gives back None); a function name used without ( ) | – |
 | 17 | A call with a missing or extra argument; a default placed before a parameter without one | – (TypeError, met in Level 5, with an argument-count message) |
 | 18 | Assigning to a global name inside a function without passing it in | UnboundLocalError |
+| 19 | A sort key that compares the wrong part; `.sort()` where `sorted()` is needed | – |
 
 ---
 
@@ -265,7 +266,7 @@ times. Example:
 | `GRID.LIST_OF_LISTS` | Lists of lists | L11 | – | `SHARED_ROWS` |
 | `GRID.ROW_COL` | grid[row][col] | L11 | – | `ROW_COL_SWAPPED` |
 | `LOOP.NESTED` | Nested loops | L11 | – | `ONLY_FIRST_ROW` |
-| `TUPLE.RECORD` | Tuples | L12 | L15 | `TUPLE_ITEM_ASSIGN`, `LIST_FOR_TUPLE` |
+| `TUPLE.RECORD` | Tuples | L12 | L15, L19 | `TUPLE_ITEM_ASSIGN`, `LIST_FOR_TUPLE` |
 | `TUPLE.UNPACK` | Unpacking | L12 | L14 | – |
 | `ITER.ENUMERATE` | enumerate() | L12 | – | `NUMBER_FROM_ZERO` |
 | `ITER.ZIP` | zip() | L12 | – | `ZIP_ORDER_SWAPPED` |
@@ -292,6 +293,11 @@ times. Example:
 | `SCOPE.GLOBAL` | Global names | L18 | – | `LOCAL_CHANGES_GLOBAL` |
 | `SCOPE.UNBOUND` | Why UnboundLocalError happens | L18 | – | `READ_GLOBAL_THEN_ASSIGN` |
 | `FUNC.DOCSTRING` | Docstrings | L18 | – | – |
+| `FUNC.LAMBDA` | lambda | L19 | – | – |
+| `SORT.KEY` | sorted() with key= | L19 | – | `WRONG_SORT_KEY`, `SORT_RETURNS_NONE` |
+| `SORT.MINMAX_KEY` | min() and max() with key= | L19 | – | `WRONG_SORT_KEY` |
+| `ITER.MAP_FILTER` | map() and filter() | L19 | – | – |
+| `BOOL.ANY_ALL` | any() and all() | L19 | – | `AND_VS_OR` |
 
-64 concepts in Levels 1 to 18. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+69 concepts in Levels 1 to 19. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

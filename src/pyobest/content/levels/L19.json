@@ -1,0 +1,279 @@
+{
+  "id": "L19",
+  "number": 19,
+  "title": "Quick Tools",
+  "objective": "Use small functions as tools: lambda, sorted() and min()/max() with key=, map(), filter(), any() and all().",
+  "concepts": [
+    "lambda",
+    "sorted(key=)",
+    "min/max with key",
+    "map()",
+    "filter()",
+    "any() and all()"
+  ],
+  "scene": "machine_forge",
+  "review": "Tuples",
+  "mastery_text": "Mastery: use small functions as tools",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Some machines are so small they fit on one line. Hand them to sorted(), min() or max(), and those tools know what to compare."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "I sorted the robots for you. By name. You wanted battery? Pity."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Then the key is the part I need to fix."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Your tools are sharp. One small key decides what sorted(), min() and max() compare."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "One line per tool? Then I'll flood the forge with loops ten lines long. Let's see you squeeze those."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "lambda: a machine in one line",
+      "text": "lambda x: x * 2 is a small function without a name: the parameter before the colon, the value it gives back after it. It is the same as a def with one return line.",
+      "code": "double = lambda x: x * 2\nprint(double(4))   # 8"
+    },
+    {
+      "title": "sorted() with key=",
+      "text": "sorted() gives back a new sorted list (unlike .sort(), which changes the list and gives back None). key= is a function that says what to compare for each item.",
+      "code": "robots = [(\"Bolt\", 80), (\"Zip\", 45), (\"Ada\", 80), (\"Rex\", 20)]\nby_battery = sorted(robots, key=lambda r: r[1])\nprint(by_battery[0])   # ('Rex', 20)"
+    },
+    {
+      "title": "min() and max() with key=",
+      "text": "min() and max() take the same key=, and give back the whole item with the smallest or biggest key.",
+      "code": "robots = [(\"Bolt\", 80), (\"Zip\", 45), (\"Ada\", 80), (\"Rex\", 20)]\nprint(min(robots, key=lambda r: r[1]))   # ('Rex', 20)\nprint(max(robots, key=lambda r: r[1]))   # ('Bolt', 80)"
+    },
+    {
+      "title": "map() and filter()",
+      "text": "map(f, items) calls f on every item; filter(f, items) keeps the items where f gives True. Both give back a lazy result, so wrap it in list() to see it.",
+      "code": "robots = [(\"Bolt\", 80), (\"Zip\", 45), (\"Ada\", 80), (\"Rex\", 20)]\nnames = list(map(lambda r: r[0], robots))\nstrong = list(filter(lambda r: r[1] > 50, robots))\nprint(names)    # ['Bolt', 'Zip', 'Ada', 'Rex']\nprint(strong)   # [('Bolt', 80), ('Ada', 80)]"
+    },
+    {
+      "title": "any() and all()",
+      "text": "any() is True if at least one value is True; all() is True only if every value is.",
+      "code": "robots = [(\"Bolt\", 80), (\"Zip\", 45), (\"Ada\", 80), (\"Rex\", 20)]\nlow = list(map(lambda r: r[1] < 30, robots))\nprint(any(low))   # True: Rex is low\nprint(all(low))   # False"
+    },
+    {
+      "title": "Review: tuples",
+      "text": "Each robot is a tuple (name, battery): r[0] is the name, r[1] the battery. A key can also give back a tuple: Python compares the first items, and only on a tie the second ones.",
+      "code": "robots = [(\"Bolt\", 80), (\"Zip\", 45), (\"Ada\", 80), (\"Rex\", 20)]\nname, battery = robots[0]\nprint(name, battery)   # Bolt 80\nprint(sorted(robots, key=lambda r: (r[1], r[0]))[2])   # ('Ada', 80)"
+    }
+  ],
+  "predict": {
+    "code": "levels = [30, 5, 20]\nprint(sorted(levels, key=lambda x: -x))",
+    "question": "What does this program print?",
+    "options": [
+      "[5, 20, 30]",
+      "[30, 20, 5]",
+      "[30, 5, 20]",
+      "An error"
+    ],
+    "answer": 1,
+    "explanation": "The key gives -30, -5 and -20. Sorted by those, -30 comes first, so the biggest level comes first: [30, 20, 5]."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Sort by battery",
+      "instructions": "Fill the blank so by_battery lists the robots from the lowest battery to the highest.",
+      "setup": "robots = [(\"Bolt\", 80), (\"Zip\", 45), (\"Ada\", 80), (\"Rex\", 20)]",
+      "starter": "by_battery = sorted(robots, key=___)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "by_battery",
+          "value": [
+            [
+              "Rex",
+              20
+            ],
+            [
+              "Zip",
+              45
+            ],
+            [
+              "Bolt",
+              80
+            ],
+            [
+              "Ada",
+              80
+            ]
+          ],
+          "value_type": "tuple_list"
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "lambda"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "key= needs a small function that takes one robot and gives back what to compare.",
+        "pointer": "Each robot is a tuple (name, battery). The battery is r[1]. Write a lambda that takes r and gives back r[1].",
+        "partial": "by_battery = sorted(robots, key=lambda r: ___)\n",
+        "solution": "by_battery = sorted(robots, key=lambda r: r[1])\n"
+      },
+      "solutions": [
+        "by_battery = sorted(robots, key=lambda r: r[1])\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "by_battery = sorted(robots, key=___)\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "by_battery = sorted(robots, key=lambda r: r[0])\n",
+          "expected_feedback": "'by_battery' should be [('Rex', 20), ('Zip', 45), ('Bolt', 80), ('Ada', 80)], but it is [('Ada', 80), ('Bolt', 80), ('Rex', 20), ('Zip', 45)].",
+          "note": "sorted by name"
+        },
+        {
+          "code": "by_battery = sorted(robots, key=r[1])\n",
+          "expected_feedback": "Python does not know the name 'r'.",
+          "note": "a key without lambda"
+        }
+      ],
+      "success_text": "Lowest battery first!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's alphabetical rescue",
+      "instructions": "weakest should be the robot with the lowest battery, ('Rex', 20), so it can be charged first. Glitch's code picks the wrong robot. Fix it.",
+      "setup": "robots = [(\"Bolt\", 80), (\"Zip\", 45), (\"Ada\", 80), (\"Rex\", 20)]",
+      "starter": "low_first = sorted(robots, key=lambda r: r[0])\nweakest = low_first[0]\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "weakest",
+          "value": [
+            "Rex",
+            20
+          ],
+          "value_type": "tuple"
+        }
+      ],
+      "hints": {
+        "clue": "sorted() did exactly what the key told it. What does the key compare?",
+        "pointer": "Line 1 sorts by r[0], the name. The battery is r[1].",
+        "partial": "low_first = sorted(robots, key=lambda r: r[___])\nweakest = low_first[0]\n",
+        "solution": "low_first = sorted(robots, key=lambda r: r[1])\nweakest = low_first[0]\n"
+      },
+      "solutions": [
+        "low_first = sorted(robots, key=lambda r: r[1])\nweakest = low_first[0]\n",
+        "weakest = min(robots, key=lambda r: r[1])\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "low_first = sorted(robots, key=lambda r: r[0])\nweakest = low_first[0]\n",
+          "expected_feedback": "'weakest' should be ('Rex', 20), but it is ('Ada', 80).",
+          "note": "the planted bug: sorted by name"
+        },
+        {
+          "code": "low_first = sorted(robots, key=lambda r: -r[1])\nweakest = low_first[0]\n",
+          "expected_feedback": "'weakest' should be ('Rex', 20), but it is ('Bolt', 80).",
+          "note": "highest battery first"
+        },
+        {
+          "code": "low_first = robots.sort(key=lambda r: r[1])\nweakest = low_first[0]\n",
+          "expected_feedback": "You used None as if it were a value.",
+          "note": ".sort() gives back None"
+        }
+      ],
+      "success_text": "Rex gets charged first!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "The charging ranking",
+      "instructions": "Rank the robots for a race: ranked holds the robots from the highest battery to the lowest, and robots with the same battery are in name order (A to Z). Then make names, a list of just the names in that order.",
+      "setup": "robots = [(\"Bolt\", 80), (\"Zip\", 45), (\"Ada\", 80), (\"Rex\", 20), (\"Kit\", 45)]",
+      "starter": "# ranked: highest battery first, ties by name\n# names: just the names, in the same order\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "ranked",
+          "value": [
+            [
+              "Ada",
+              80
+            ],
+            [
+              "Bolt",
+              80
+            ],
+            [
+              "Kit",
+              45
+            ],
+            [
+              "Zip",
+              45
+            ],
+            [
+              "Rex",
+              20
+            ]
+          ],
+          "value_type": "tuple_list"
+        },
+        {
+          "type": "var_equals",
+          "name": "names",
+          "value": [
+            "Ada",
+            "Bolt",
+            "Kit",
+            "Zip",
+            "Rex"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Two things to compare: battery first (biggest first), then the name. A key can give back both as a tuple.",
+        "pointer": "key=lambda r: (-r[1], r[0]) sorts by battery from high to low (the minus sign flips it), then by name. For names, use map() with a lambda that gives back r[0], wrapped in list().",
+        "partial": "ranked = sorted(robots, key=lambda r: (-r[1], r[0]))\nnames = ___\n",
+        "solution": "ranked = sorted(robots, key=lambda r: (-r[1], r[0]))\nnames = list(map(lambda r: r[0], ranked))\n"
+      },
+      "solutions": [
+        "ranked = sorted(robots, key=lambda r: (-r[1], r[0]))\nnames = list(map(lambda r: r[0], ranked))\n",
+        "by_name = sorted(robots)\nranked = sorted(by_name, key=lambda r: r[1], reverse=True)\nnames = []\nfor name, battery in ranked:\n    names.append(name)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "ranked = sorted(robots, key=lambda r: r[1], reverse=True)\nnames = list(map(lambda r: r[0], ranked))\n",
+          "expected_feedback": "'ranked' should be [('Ada', 80), ('Bolt', 80), ('Kit', 45), ('Zip', 45), ('Rex', 20)], but it is [('Bolt', 80), ('Ada', 80), ('Zip', 45), ('Kit', 45), ('Rex', 20)].",
+          "note": "ties keep their old order"
+        },
+        {
+          "code": "ranked = sorted(robots, key=lambda r: (r[1], r[0]))\nnames = list(map(lambda r: r[0], ranked))\n",
+          "expected_feedback": "but it is [('Rex', 20), ('Kit', 45), ('Zip', 45), ('Ada', 80), ('Bolt', 80)].",
+          "note": "lowest battery first"
+        },
+        {
+          "code": "ranked = sorted(robots, key=lambda r: (-r[1], r[0]))\nnames = list(map(lambda r: r[1], ranked))\n",
+          "expected_feedback": "'names' should be ['Ada', 'Bolt', 'Kit', 'Zip', 'Rex'], but it is [80, 80, 45, 45, 20].",
+          "note": "took the batteries instead of the names"
+        }
+      ],
+      "success_text": "The race order is set!"
+    }
+  ],
+  "real_python_tip": "In real Python, sorted(..., key=...) is the everyday way to sort records, and a tuple key such as key=lambda r: (-r[1], r[0]) sorts by several things at once. Many programmers prefer comprehensions to map() and filter() (you'll meet them next), and the operator module has itemgetter(1) as a ready-made key. Keep lambdas short; anything longer deserves a def with a name."
+}

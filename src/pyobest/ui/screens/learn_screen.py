@@ -30,6 +30,7 @@ PLANNED = {
     16: "First Machine",
     17: "Machine Settings",
     18: "Private Rooms",
+    19: "Quick Tools",
 }
 
 
