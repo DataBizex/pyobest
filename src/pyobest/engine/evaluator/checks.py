@@ -134,6 +134,36 @@ def _fmt_syntax(names: list[str]) -> str:
     return ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
+def _tool_words(missing: list[str]) -> str:
+    return "the tools from this lesson" if len(missing) > 1 else "the tool from this lesson"
+
+
+MAX_SHOWN_LINES = 3
+MAX_SHOWN_CHARS = 60
+
+
+def describe_output(stdout: str) -> str:
+    """Say what a program printed, quoting its real lines (shortened when long)."""
+    text = stdout.rstrip("\n")
+    if not text.strip():
+        return "Your program printed nothing."
+    lines = text.split("\n")
+    shown = []
+    for line in lines[:MAX_SHOWN_LINES]:
+        if len(line) > MAX_SHOWN_CHARS:
+            line = line[: MAX_SHOWN_CHARS - 1] + "…"
+        shown.append(f"'{line}'")
+    more = len(lines) - len(shown)
+    if more:
+        tail = f"{more} more line" + ("s" if more > 1 else "")
+        listed = ", ".join(shown) + f" and {tail}"
+    elif len(shown) == 1:
+        listed = shown[0]
+    else:
+        listed = ", ".join(shown[:-1]) + " and " + shown[-1]
+    return f"Your program printed {listed}."
+
+
 def code_lines(code: str) -> int:
     count = 0
     for raw in code.splitlines():
@@ -176,14 +206,19 @@ def run_check(
         )
     if kind == "stdout_contains":
         text = spec["text"]
-        return outcome(text in result.stdout, f"The output should contain {text!r}.")
+        passed = text in result.stdout
+        if passed:
+            return outcome(True, "")
+        base = custom or f"The output should contain {text!r}."
+        # Quote what the program really printed, like var_equals quotes the real value.
+        return CheckOutcome(kind, axis, False, f"{base} {describe_output(result.stdout)}")
     if tree is None:
         return outcome(False, "The code could not be read.")
     if kind == "required_methods":
         used = _method_calls(tree)
         missing = [m for m in spec["methods"] if m not in used]
         return outcome(
-            not missing, f"Now try it with {_fmt_methods(missing)}, the tool from this lesson."
+            not missing, f"Now try it with {_fmt_methods(missing)}, {_tool_words(missing)}."
         )
     if kind == "forbidden_methods":
         used = _method_calls(tree)
@@ -197,7 +232,7 @@ def run_check(
         used = _syntax_used(tree)
         missing = [s for s in spec["syntax"] if s not in used]
         return outcome(
-            not missing, f"Now try it with {_fmt_syntax(missing)}, the tool from this lesson."
+            not missing, f"Now try it with {_fmt_syntax(missing)}, {_tool_words(missing)}."
         )
     if kind == "no_reassign":
         name = spec["name"]

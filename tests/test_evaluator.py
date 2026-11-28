@@ -134,3 +134,30 @@ def test_required_syntax_check_validates_in_level_models():
         Check(type="required_syntax")
     with pytest.raises(ValidationError):
         Check(type="required_syntax", syntax=["loop"])
+
+
+def test_output_feedback_quotes_what_was_printed():
+    from pyobest.engine.evaluator.checks import describe_output
+
+    spec = [{"type": "stdout_contains", "text": "Score: 100\n", "message": "Show Score: 100."}]
+    ev = check('print("Pixel is ready")\nprint("Score:", 10)\n', spec, setup="")
+    assert ev.summary == (
+        "Not yet. Show Score: 100. Your program printed 'Pixel is ready' and 'Score: 10'."
+    )
+    ev = check("x = 1\n", spec, setup="")
+    assert ev.summary == "Not yet. Show Score: 100. Your program printed nothing."
+    assert describe_output("a\n") == "Your program printed 'a'."
+    assert describe_output("a\nb\nc\nd\ne\n") == (
+        "Your program printed 'a', 'b', 'c' and 2 more lines."
+    )
+    assert describe_output("x" * 100).endswith("…'.")
+
+
+def test_several_missing_tools_read_as_plural():
+    ev = check(
+        "crates.pop(1)\n",
+        [{"type": "required_methods", "methods": ["remove", "sort"]}],
+    )
+    assert ev.failed_messages == [
+        "Now try it with remove() and sort(), the tools from this lesson."
+    ]
