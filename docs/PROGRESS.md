@@ -93,7 +93,9 @@ mypy: Success: no issues found in 18 source files
 
 - **Python 3.11, not 3.12.** Python 3.12 is not installed on this machine, so the venv
   uses 3.11.4 (see DECISIONS 1). Nothing is 3.12-specific; recreate the venv with
-  `py -3.12 -m venv .venv` once 3.12 is installed.
+  `py -3.12 -m venv .venv` once 3.12 is installed. Checked again on 2026-11-28:
+  `py -3.12` still reports "No suitable Python runtime found" (only 3.11 is installed),
+  so the venv stays on 3.11.4. No system software was installed.
 - Each run starts a fresh process (about 0.2–0.5 s on this machine). That is fine for
   lessons, but a warm worker pool would make runs feel instant.
 - The safety scan blocks format strings like `"{0.x}"` and any attribute starting with `_`.
