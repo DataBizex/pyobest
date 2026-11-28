@@ -40,7 +40,7 @@ one gap), full solution (marks the challenge "solution viewed").
 | 2 | Swapping two names with `a = b; b = a` | NameError (text without quotes) |
 | 3 | Dividing before adding (`a + b / 2`); `/` versus `//` | – |
 | 4 | Calling a method without keeping the result (`name.upper()`); `"text" + 3` | TypeError |
-| 5 | `=` instead of `==` in a condition; `>` versus `>=` at the boundary | – (SyntaxError, already met) |
+| 5 | `=` instead of `==` in a condition; `>` versus `>=` at the boundary | IndentationError (a kind of SyntaxError) |
 | 6 | Off-by-one `range()` (stop is not included); resetting a total inside the loop | – |
 | 7 | Counting from 1; `crates[len(crates)]` | IndexError |
 | 8 | `backup = crates` is not a copy | – |

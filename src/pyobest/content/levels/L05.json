@@ -1,0 +1,137 @@
+{
+  "id": "L05",
+  "number": 5,
+  "title": "Decision Gate",
+  "objective": "Compare values with ==, !=, <, >, <= and >= to get True or False, and let if, elif and else choose which lines run.",
+  "concepts": ["bool", "comparisons", "if", "elif", "else", "indented blocks"],
+  "scene": "memory_vault",
+  "mastery_text": "Mastery: compare values and decide",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "This is the Decision Gate, Pixel. Code can choose: if something is true, do one thing, otherwise do another."},
+      {"speaker": "Glitch", "text": "I rewired the gate. Just one little equals sign."},
+      {"speaker": "Pixel", "text": "Then I will check every comparison."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Nicely done. You compared values and let if, elif and else pick the right path."},
+      {"speaker": "Glitch", "text": "Two equals signs. Who has time for two equals signs?"}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "True or False",
+      "text": "A comparison gives back True or False. This kind of value is called a bool. The signs are == (equal), != (not equal), < and > (less, more), <= and >= (or equal).",
+      "code": "print(7 > 5)          # True\nprint(3 == 4)         # False\nprint(\"a\" != \"b\")     # True"
+    },
+    {
+      "title": "== asks, = stores",
+      "text": "One = puts a name tag on a value. Two == ask whether two values are equal. Inside a condition you always need the question, so you need ==.",
+      "code": "energy = 5            # store\nprint(energy == 5)    # ask: True"
+    },
+    {
+      "title": "if runs a block only when the answer is True",
+      "text": "The line with if ends with a colon. The lines under it are indented by 4 spaces; they run only when the condition is True. The first line that is not indented is back outside the if.",
+      "code": "energy = 2\nif energy < 3:\n    print(\"charge\")   # runs, because 2 < 3\nprint(\"done\")         # always runs"
+    },
+    {
+      "title": "else and elif",
+      "text": "else catches every case the if did not. elif adds another question in between. Python checks from the top and runs exactly one block: the first one whose condition is True.",
+      "code": "score = 70\nif score >= 90:\n    print(\"gold\")\nelif score >= 70:\n    print(\"silver\")   # this one\nelse:\n    print(\"bronze\")"
+    }
+  ],
+  "predict": {
+    "code": "score = 70\nif score > 70:\n    print(\"gold\")\nelif score == 70:\n    print(\"exactly\")\nelse:\n    print(\"low\")",
+    "question": "What does this program print?",
+    "options": ["gold", "exactly", "low", "gold and exactly"],
+    "answer": 1,
+    "explanation": "70 > 70 is False (70 is not more than 70), so Python moves on. 70 == 70 is True, so it prints exactly and skips the else."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Time to charge?",
+      "instructions": "Pixel should charge when energy is less than 5. Fill the blanks: is_low should be True when energy is less than 5, and then status should be \"charge\".",
+      "setup": "energy = 3",
+      "starter": "is_low = energy ___ 5\nif is_low:\n    status = \"___\"\nelse:\n    status = \"ready\"\n",
+      "checks": [
+        {"type": "var_equals", "name": "is_low", "value": true},
+        {"type": "var_equals", "name": "status", "value": "charge"},
+        {"type": "required_syntax", "syntax": ["if", "else", "compare"]}
+      ],
+      "hints": {
+        "clue": "A comparison gives True or False. Which sign means less than?",
+        "pointer": "Line 1 compares energy with 5. Line 3 runs only when is_low is True, so its text is what Pixel should do then.",
+        "partial": "is_low = energy < 5\nif is_low:\n    status = \"___\"\nelse:\n    status = \"ready\"\n",
+        "solution": "is_low = energy < 5\nif is_low:\n    status = \"charge\"\nelse:\n    status = \"ready\"\n"
+      },
+      "solutions": ["is_low = energy < 5\nif is_low:\n    status = \"charge\"\nelse:\n    status = \"ready\"\n"],
+      "wrong_attempts": [
+        {"code": "is_low = energy ___ 5\nif is_low:\n    status = \"___\"\nelse:\n    status = \"ready\"\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "is_low = energy > 5\nif is_low:\n    status = \"charge\"\nelse:\n    status = \"ready\"\n", "expected_feedback": "'is_low' should be True, but it is False", "note": "more than instead of less than"},
+        {"code": "is_low = energy = 5\nif is_low:\n    status = \"charge\"\nelse:\n    status = \"ready\"\n", "expected_feedback": "'is_low' should be True, but it is 5", "note": "= stores 5 instead of comparing"},
+        {"code": "is_low = energy < 5\nif is_low:\n    status = \"ready\"\nelse:\n    status = \"ready\"\n", "expected_feedback": "'status' should be 'charge', but it is 'ready'", "note": "wrong text in the if block"}
+      ],
+      "success_text": "Pixel knows when to charge!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's broken gate",
+      "instructions": "The gate should open when code is 42, but Glitch's code does not even run. Fix it so door is \"open\".",
+      "setup": "code = 42",
+      "starter": "if code = 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n",
+      "checks": [
+        {"type": "var_equals", "name": "door", "value": "open"},
+        {"type": "required_syntax", "syntax": ["if", "compare"], "message": "Let an if decide. Do not just write door = \"open\"."}
+      ],
+      "hints": {
+        "clue": "One = stores a value. How do you ask whether two values are equal?",
+        "pointer": "Line 1 is the problem. Inside an if you need a question, and the question \"is it equal?\" is written with two equals signs.",
+        "partial": "if code ___ 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n",
+        "solution": "if code == 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n"
+      },
+      "solutions": [
+        "if code == 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n",
+        "if code != 42:\n    door = \"closed\"\nelse:\n    door = \"open\"\n"
+      ],
+      "wrong_attempts": [
+        {"code": "if code = 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n", "expected_feedback": "To compare two values use == (two equals signs)", "note": "the planted bug"},
+        {"code": "if code == \"42\":\n    door = \"open\"\nelse:\n    door = \"closed\"\n", "expected_feedback": "'door' should be 'open', but it is 'closed'", "note": "the text \"42\" is not the number 42"},
+        {"code": "door = \"open\"\n", "expected_feedback": "Let an if decide", "note": "skipped the gate"}
+      ],
+      "success_text": "The gate is open!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Grade the crate",
+      "instructions": "Give the crate a grade: \"gold\" if score is 90 or more, \"silver\" if it is 70 or more, otherwise \"bronze\". Use if, elif and else, then print grade.",
+      "setup": "score = 70",
+      "starter": "# if ... elif ... else ..., then print(grade)\n",
+      "checks": [
+        {"type": "var_equals", "name": "grade", "value": "silver"},
+        {"type": "stdout_contains", "text": "silver", "message": "Print the grade with print(grade)."},
+        {"type": "required_syntax", "syntax": ["if", "elif", "else"]}
+      ],
+      "hints": {
+        "clue": "Three cases, so three blocks: if, elif and else. Check the highest grade first.",
+        "pointer": "\"70 or more\" includes 70 itself, so it is >= and not >. The score here is exactly 70.",
+        "partial": "if score >= 90:\n    grade = \"gold\"\nelif score ___ 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n",
+        "solution": "if score >= 90:\n    grade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n"
+      },
+      "solutions": [
+        "if score >= 90:\n    grade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n",
+        "if score < 70:\n    grade = \"bronze\"\nelif score < 90:\n    grade = \"silver\"\nelse:\n    grade = \"gold\"\nprint(grade)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "if score > 90:\n    grade = \"gold\"\nelif score > 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n", "expected_feedback": "'grade' should be 'silver', but it is 'bronze'", "note": "> leaves out 70 itself"},
+        {"code": "if score >= 90:\ngrade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n", "expected_feedback": "The spaces at the start of the line do not match", "note": "block not indented"},
+        {"code": "if score >= 90:\n    grade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\n", "expected_feedback": "print(grade)", "note": "forgot to print"},
+        {"code": "grade = \"silver\"\nprint(grade)\n", "expected_feedback": "Now try it with an if statement, elif and else", "note": "typed the answer"}
+      ],
+      "success_text": "Silver it is!"
+    }
+  ],
+  "real_python_tip": "In real Python, if, elif and else make every decision, from checking a password to choosing what a web page shows. Python uses indentation instead of brackets to mark the block, and if x = 5: is a SyntaxError on purpose, so the classic slip of = for == can not hide in a condition."
+}

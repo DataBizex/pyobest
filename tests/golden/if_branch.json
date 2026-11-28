@@ -1,0 +1,75 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "energy",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": 3,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "name": "is_low",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": true,
+   "type_name": "bool",
+   "kind": "binding"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "status",
+   "object_id": "obj_3",
+   "previous_object_id": null,
+   "value": "charge",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 5,
+   "line": 7,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 8,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 8,
+   "name": "energy",
+   "object_id": "obj_4",
+   "previous_object_id": "obj_1",
+   "value": 5,
+   "type_name": "int",
+   "kind": "binding"
+  }
+ ]
+}
