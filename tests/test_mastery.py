@@ -172,4 +172,4 @@ def test_marks_and_mastery_update_on_every_screen(qtbot, tmp_path):
     assert table.horizontalHeaderItem(2).text() == "Mastery"
     assert table.item(r, 1).text() == "✔ Completed"
     assert table.item(r, 2).text() == "★ Retained"
-    assert table.item(rows["5. Decision Gate"], 2).text() == "○ Not yet"
+    assert table.item(rows["5. BOSS: Type Glitch"], 2).text() == "○ Not yet"

@@ -16,7 +16,7 @@ PLANNED = {
     2: "Memory Vault",
     3: "Number Forge",
     4: "Text Lab",
-    5: "Decision Gate",
+    5: "BOSS: Type Glitch",
     6: "Loop Line",
     7: "Stack the Belt",
     8: "Cargo Train",

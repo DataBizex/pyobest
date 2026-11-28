@@ -1,137 +1,151 @@
 {
   "id": "L05",
   "number": 5,
-  "title": "Decision Gate",
-  "objective": "Compare values with ==, !=, <, >, <= and >= to get True or False, and let if, elif and else choose which lines run.",
-  "concepts": ["bool", "comparisons", "if", "elif", "else", "indented blocks"],
+  "title": "BOSS: Type Glitch",
+  "objective": "Check a value's type, convert between text and numbers with int(), float() and str(), see what bool() makes of a value, and read answers with input().",
+  "concepts": ["type", "int()", "float()", "str()", "bool", "input()"],
   "scene": "memory_vault",
-  "mastery_text": "Mastery: compare values and decide",
+  "boss": true,
+  "review": "f-strings",
+  "mastery_text": "Mastery: convert between types",
   "story": {
     "intro": [
-      {"speaker": "Byte", "text": "This is the Decision Gate, Pixel. Code can choose: if something is true, do one thing, otherwise do another."},
-      {"speaker": "Glitch", "text": "I rewired the gate. Just one little equals sign."},
-      {"speaker": "Pixel", "text": "Then I will check every comparison."}
+      {"speaker": "Glitch", "text": "I am the Type Glitch! I turned every number in this factory into text. Try adding them now."},
+      {"speaker": "Byte", "text": "Text that looks like a number is still text, Pixel. Convert it first, and Glitch has nothing left."},
+      {"speaker": "Pixel", "text": "Then let's turn them back into numbers."}
     ],
     "outro": [
-      {"speaker": "Byte", "text": "Nicely done. You compared values and let if, elif and else pick the right path."},
-      {"speaker": "Glitch", "text": "Two equals signs. Who has time for two equals signs?"}
+      {"speaker": "Byte", "text": "Glitch is defeated. Remember: input() always gives text, and int() and float() turn it into numbers."},
+      {"speaker": "Glitch", "text": "This is not over. My next trap has loops in it."}
     ]
   },
   "lesson_cards": [
     {
-      "title": "True or False",
-      "text": "A comparison gives back True or False. This kind of value is called a bool. The signs are == (equal), != (not equal), < and > (less, more), <= and >= (or equal).",
-      "code": "print(7 > 5)          # True\nprint(3 == 4)         # False\nprint(\"a\" != \"b\")     # True"
+      "title": "Every value has a type",
+      "text": "type() tells you the kind of a value. \"5\" in quotes is text (str), 5 without quotes is a whole number (int). They look alike but behave differently.",
+      "code": "print(type(\"5\"))   # <class 'str'>\nprint(type(5))     # <class 'int'>"
     },
     {
-      "title": "== asks, = stores",
-      "text": "One = puts a name tag on a value. Two == ask whether two values are equal. Inside a condition you always need the question, so you need ==.",
-      "code": "energy = 5            # store\nprint(energy == 5)    # ask: True"
+      "title": "Converting between types",
+      "text": "int(text) makes a whole number, float(text) makes a number with a dot, and str(value) makes text. Each gives back a new value; keep it with =.",
+      "code": "number = int(\"42\")    # 42\nprice = float(\"2.5\")  # 2.5\nlabel = str(42)       # '42'"
     },
     {
-      "title": "if runs a block only when the answer is True",
-      "text": "The line with if ends with a colon. The lines under it are indented by 4 spaces; they run only when the condition is True. The first line that is not indented is back outside the if.",
-      "code": "energy = 2\nif energy < 3:\n    print(\"charge\")   # runs, because 2 < 3\nprint(\"done\")         # always runs"
+      "title": "Text plus a number is a TypeError",
+      "text": "Python will not guess whether \"5\" + 5 means 10 or \"55\", so it stops with a TypeError. Convert first: int(\"5\") + 5 is 10, and \"5\" + str(5) is \"55\".",
+      "code": "print(int(\"5\") + 5)    # 10\nprint(\"5\" + str(5))    # 55"
     },
     {
-      "title": "else and elif",
-      "text": "else catches every case the if did not. elif adds another question in between. Python checks from the top and runs exactly one block: the first one whose condition is True.",
-      "code": "score = 70\nif score >= 90:\n    print(\"gold\")\nelif score >= 70:\n    print(\"silver\")   # this one\nelse:\n    print(\"bronze\")"
+      "title": "Some text can not be a number",
+      "text": "int(\"five\") stops with a ValueError: the text does not look like a whole number. int(\"2.5\") fails too; use float() for numbers with a dot. TypeError and ValueError are the two conversion errors.",
+      "code": "print(float(\"2.5\"))   # 2.5\n# int(\"five\")  -> ValueError"
+    },
+    {
+      "title": "bool() says yes or no",
+      "text": "bool(value) turns a value into True or False. Zero and empty text count as False; every other number and every non-empty text counts as True.",
+      "code": "print(bool(0))      # False\nprint(bool(7))      # True\nprint(bool(\"\"))     # False"
+    },
+    {
+      "title": "input() always gives text",
+      "text": "input() reads an answer typed by the user. In Pyobest the challenge types the answers for you. The answer is always text, so convert it before doing math.",
+      "code": "age = input()          # the text '30'\nnext_year = int(age) + 1"
+    },
+    {
+      "title": "Review: f-strings",
+      "text": "An f-string fills in any value between { and }, including the result of a conversion or a calculation.",
+      "code": "count = int(\"3\")\nprint(f\"{count} robots, {count * 2} arms\")   # 3 robots, 6 arms"
     }
   ],
   "predict": {
-    "code": "score = 70\nif score > 70:\n    print(\"gold\")\nelif score == 70:\n    print(\"exactly\")\nelse:\n    print(\"low\")",
+    "code": "a = \"4\"\nb = \"5\"\nprint(a + b)",
     "question": "What does this program print?",
-    "options": ["gold", "exactly", "low", "gold and exactly"],
+    "options": ["9", "45", "4 5", "An error"],
     "answer": 1,
-    "explanation": "70 > 70 is False (70 is not more than 70), so Python moves on. 70 == 70 is True, so it prints exactly and skips the else."
+    "explanation": "a and b are text, not numbers. + joins two pieces of text, so the result is the text 45."
   },
   "challenges": [
     {
       "id": "fill",
       "kind": "fill",
-      "title": "Time to charge?",
-      "instructions": "Pixel should charge when energy is less than 5. Fill the blanks: is_low should be True when energy is less than 5, and then status should be \"charge\".",
-      "setup": "energy = 3",
-      "starter": "is_low = energy ___ 5\nif is_low:\n    status = \"___\"\nelse:\n    status = \"ready\"\n",
+      "title": "Turn text into a number",
+      "instructions": "text holds \"42\" (text, not a number). Fill the blank so number holds the whole number 42; double then works it out times two.",
+      "setup": "text = \"42\"",
+      "starter": "number = int(___)\ndouble = number * 2\n",
       "checks": [
-        {"type": "var_equals", "name": "is_low", "value": true},
-        {"type": "var_equals", "name": "status", "value": "charge"},
-        {"type": "required_syntax", "syntax": ["if", "else", "compare"]}
+        {"type": "var_equals", "name": "number", "value": 42},
+        {"type": "var_equals", "name": "double", "value": 84},
+        {"type": "required_methods", "methods": ["int"]}
       ],
       "hints": {
-        "clue": "A comparison gives True or False. Which sign means less than?",
-        "pointer": "Line 1 compares energy with 5. Line 3 runs only when is_low is True, so its text is what Pixel should do then.",
-        "partial": "is_low = energy < 5\nif is_low:\n    status = \"___\"\nelse:\n    status = \"ready\"\n",
-        "solution": "is_low = energy < 5\nif is_low:\n    status = \"charge\"\nelse:\n    status = \"ready\"\n"
+        "clue": "int() needs the text you want to turn into a number.",
+        "pointer": "Line 1: put the name that holds \"42\" inside int(...). It is the name from the setup.",
+        "partial": "number = int(t___)\ndouble = number * 2\n",
+        "solution": "number = int(text)\ndouble = number * 2\n"
       },
-      "solutions": ["is_low = energy < 5\nif is_low:\n    status = \"charge\"\nelse:\n    status = \"ready\"\n"],
+      "solutions": ["number = int(text)\ndouble = number * 2\n"],
       "wrong_attempts": [
-        {"code": "is_low = energy ___ 5\nif is_low:\n    status = \"___\"\nelse:\n    status = \"ready\"\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
-        {"code": "is_low = energy > 5\nif is_low:\n    status = \"charge\"\nelse:\n    status = \"ready\"\n", "expected_feedback": "'is_low' should be True, but it is False", "note": "more than instead of less than"},
-        {"code": "is_low = energy = 5\nif is_low:\n    status = \"charge\"\nelse:\n    status = \"ready\"\n", "expected_feedback": "'is_low' should be True, but it is 5", "note": "= stores 5 instead of comparing"},
-        {"code": "is_low = energy < 5\nif is_low:\n    status = \"ready\"\nelse:\n    status = \"ready\"\n", "expected_feedback": "'status' should be 'charge', but it is 'ready'", "note": "wrong text in the if block"}
+        {"code": "number = int(___)\ndouble = number * 2\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "number = int(\"text\")\ndouble = number * 2\n", "expected_feedback": "invalid literal for int() with base 10: 'text'", "note": "quotes make it the word text, not the name"},
+        {"code": "number = str(text)\ndouble = number * 2\n", "expected_feedback": "'number' should be 42, but it is '42'", "note": "still text"},
+        {"code": "number = float(text)\ndouble = number * 2\n", "expected_feedback": "Now try it with int()", "note": "float() works, but this blank wants a whole number"}
       ],
-      "success_text": "Pixel knows when to charge!"
+      "success_text": "Forty-two, as a real number!"
     },
     {
       "id": "fix",
       "kind": "fix",
-      "title": "Glitch's broken gate",
-      "instructions": "The gate should open when code is 42, but Glitch's code does not even run. Fix it so door is \"open\".",
-      "setup": "code = 42",
-      "starter": "if code = 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n",
+      "title": "Glitch's text coins",
+      "instructions": "Glitch turned coins into the text \"5\". total should be the number 10, but the code stops with an error. Fix it.",
+      "setup": "coins = \"5\"",
+      "starter": "total = coins + 5\n",
       "checks": [
-        {"type": "var_equals", "name": "door", "value": "open"},
-        {"type": "required_syntax", "syntax": ["if", "compare"], "message": "Let an if decide. Do not just write door = \"open\"."}
+        {"type": "var_equals", "name": "total", "value": 10},
+        {"type": "required_methods", "methods": ["int"], "message": "Turn the text into a whole number with int() first."}
       ],
       "hints": {
-        "clue": "One = stores a value. How do you ask whether two values are equal?",
-        "pointer": "Line 1 is the problem. Inside an if you need a question, and the question \"is it equal?\" is written with two equals signs.",
-        "partial": "if code ___ 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n",
-        "solution": "if code == 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n"
+        "clue": "Look at the type of coins in the Variables tab.",
+        "pointer": "Line 1 adds text and a number. Turn coins into a whole number before you add 5.",
+        "partial": "total = ___(coins) + 5\n",
+        "solution": "total = int(coins) + 5\n"
       },
-      "solutions": [
-        "if code == 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n",
-        "if code != 42:\n    door = \"closed\"\nelse:\n    door = \"open\"\n"
-      ],
+      "solutions": ["total = int(coins) + 5\n", "amount = int(coins)\ntotal = amount + 5\n"],
       "wrong_attempts": [
-        {"code": "if code = 42:\n    door = \"open\"\nelse:\n    door = \"closed\"\n", "expected_feedback": "To compare two values use == (two equals signs)", "note": "the planted bug"},
-        {"code": "if code == \"42\":\n    door = \"open\"\nelse:\n    door = \"closed\"\n", "expected_feedback": "'door' should be 'open', but it is 'closed'", "note": "the text \"42\" is not the number 42"},
-        {"code": "door = \"open\"\n", "expected_feedback": "Let an if decide", "note": "skipped the gate"}
+        {"code": "total = coins + 5\n", "expected_feedback": "can only concatenate str (not \"int\") to str", "note": "the planted bug"},
+        {"code": "total = coins + \"5\"\n", "expected_feedback": "'total' should be 10, but it is '55'", "note": "joined two pieces of text"},
+        {"code": "total = str(coins) + 5\n", "expected_feedback": "can only concatenate str (not \"int\") to str", "note": "str() keeps it text"}
       ],
-      "success_text": "The gate is open!"
+      "success_text": "Ten real coins!"
     },
     {
       "id": "write",
       "kind": "write",
-      "title": "Grade the crate",
-      "instructions": "Give the crate a grade: \"gold\" if score is 90 or more, \"silver\" if it is 70 or more, otherwise \"bronze\". Use if, elif and else, then print grade.",
-      "setup": "score = 70",
-      "starter": "# if ... elif ... else ..., then print(grade)\n",
+      "title": "Defeat the Type Glitch",
+      "instructions": "Glitch's last trap: the challenge types two numbers for you, 7 and 5. Read both with input(), turn them into whole numbers, and print exactly: The sum of 7 and 5 is 12 (use an f-string).",
+      "inputs": ["7", "5"],
+      "starter": "# a = ...input()...\n# b = ...\n# print(f\"...\")\n",
       "checks": [
-        {"type": "var_equals", "name": "grade", "value": "silver"},
-        {"type": "stdout_contains", "text": "silver", "message": "Print the grade with print(grade)."},
-        {"type": "required_syntax", "syntax": ["if", "elif", "else"]}
+        {"type": "stdout_contains", "text": "The sum of 7 and 5 is 12\n", "message": "Print exactly: The sum of 7 and 5 is 12"},
+        {"type": "required_methods", "methods": ["input", "int"]},
+        {"type": "required_syntax", "syntax": ["fstring"]}
       ],
       "hints": {
-        "clue": "Three cases, so three blocks: if, elif and else. Check the highest grade first.",
-        "pointer": "\"70 or more\" includes 70 itself, so it is >= and not >. The score here is exactly 70.",
-        "partial": "if score >= 90:\n    grade = \"gold\"\nelif score ___ 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n",
-        "solution": "if score >= 90:\n    grade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n"
+        "clue": "input() gives text. What do you need before you can add?",
+        "pointer": "Wrap each input() in int(...), then put both numbers and their sum between { } in an f-string.",
+        "partial": "a = int(input())\nb = ___\nprint(f\"The sum of {a} and {b} is {___}\")\n",
+        "solution": "a = int(input())\nb = int(input())\nprint(f\"The sum of {a} and {b} is {a + b}\")\n"
       },
       "solutions": [
-        "if score >= 90:\n    grade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n",
-        "if score < 70:\n    grade = \"bronze\"\nelif score < 90:\n    grade = \"silver\"\nelse:\n    grade = \"gold\"\nprint(grade)\n"
+        "a = int(input())\nb = int(input())\nprint(f\"The sum of {a} and {b} is {a + b}\")\n",
+        "first = input()\nsecond = input()\ntotal = int(first) + int(second)\nprint(f\"The sum of {first} and {second} is {total}\")\n"
       ],
       "wrong_attempts": [
-        {"code": "if score > 90:\n    grade = \"gold\"\nelif score > 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n", "expected_feedback": "'grade' should be 'silver', but it is 'bronze'", "note": "> leaves out 70 itself"},
-        {"code": "if score >= 90:\ngrade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n", "expected_feedback": "The spaces at the start of the line do not match", "note": "block not indented"},
-        {"code": "if score >= 90:\n    grade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\n", "expected_feedback": "print(grade). Your program printed nothing", "note": "forgot to print"},
-        {"code": "grade = \"silver\"\nprint(grade)\n", "expected_feedback": "Now try it with an if statement, elif and else", "note": "typed the answer"}
+        {"code": "a = input()\nb = input()\nprint(f\"The sum of {a} and {b} is {a + b}\")\n", "expected_feedback": "'The sum of 7 and 5 is 75'", "note": "added text instead of numbers"},
+        {"code": "a = int(input)\nb = int(input)\nprint(f\"The sum of {a} and {b} is {a + b}\")\n", "expected_feedback": "int() argument must be", "note": "input without ()"},
+        {"code": "a = int(input())\nb = int(input())\nprint(\"The sum of\", a, \"and\", b, \"is\", a + b)\n", "expected_feedback": "Now try it with an f-string", "note": "right text, but no f-string"},
+        {"code": "print(\"The sum of 7 and 5 is 12\")\n", "expected_feedback": "Now try it with input() and int()", "note": "typed the answer"}
       ],
-      "success_text": "Silver it is!"
+      "success_text": "Glitch is defeated!"
     }
   ],
-  "real_python_tip": "In real Python, if, elif and else make every decision, from checking a password to choosing what a web page shows. Python uses indentation instead of brackets to mark the block, and if x = 5: is a SyntaxError on purpose, so the classic slip of = for == can not hide in a condition."
+  "real_python_tip": "In real Python, input() and anything read from a file or a web form arrive as text. Converting with int() or float() is one of the first things real programs do, and good programs expect a ValueError when the text is not a number."
 }

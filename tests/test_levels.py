@@ -90,6 +90,18 @@ def test_every_level_follows_the_authoring_rules():
             assert len(ch.wrong_attempts) >= 2, (level.id, ch.id)
 
 
+# Error types the curriculum teaches together as one family (Level 5, conversions).
+ERROR_FAMILIES = [frozenset({"TypeError", "ValueError"})]
+
+
+def _family_count(types: set[str]) -> int:
+    count = len(types)
+    for family in ERROR_FAMILIES:
+        if family <= types:
+            count -= len(family) - 1
+    return count
+
+
 def test_at_most_one_new_error_type_per_level():
     from pyobest.services.grading import grade
 
@@ -104,7 +116,7 @@ def test_at_most_one_new_error_type_per_level():
                     types.add(g.result.error.type)
         new = types - seen
         new_per_level[level.number] = sorted(new)
-        assert len(new) <= 1, (level.id, sorted(new))
+        assert _family_count(new) <= 1, (level.id, sorted(new))
         seen |= types
     # Matches the table in docs/curriculum.md.
     assert new_per_level == {
@@ -112,11 +124,11 @@ def test_at_most_one_new_error_type_per_level():
         2: ["NameError"],
         3: [],
         4: ["IndexError"],
-        5: ["IndentationError"],
+        5: ["TypeError", "ValueError"],
         6: [],
         7: [],
-        8: ["TypeError"],
-        9: ["ValueError"],
+        8: [],
+        9: [],
     }
 
 
@@ -137,6 +149,9 @@ INTRODUCED = {
     "elif": 5,
     "else": 5,
     "bool": 5,
+    "int": 5,
+    "float": 5,
+    "input": 5,
     "for": 6,
     "range": 6,
     "list": 7,
