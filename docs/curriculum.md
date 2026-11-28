@@ -20,7 +20,7 @@ one gap), full solution (marks the challenge "solution viewed").
   concept (Levels 4 to 30; the Review column below).
 - **Fix challenges contain exactly one bug,** except Level 30, the only multi-bug
   challenge. The bug follows the level's main mistake pattern.
-- **Write checks:** in Zone 1 (Levels 1 to 25), Write challenges check the exact
+- **Write checks:** in Zone 1 (Levels 1 to 10), Write challenges check the exact
   required approach; from Zone 2 (Level 11) onward, any correct solution passes.
 - **Write challenges accept at least two reasonable solutions,** and every solution and
   planted wrong attempt is checked by `tools/run_solutions.py`.
