@@ -1,0 +1,254 @@
+{
+  "id": "L16",
+  "number": 16,
+  "title": "First Machine",
+  "objective": "Build your own functions with def, call them, give values back with return, and see why a function without return gives back None.",
+  "concepts": [
+    "def",
+    "calling a function",
+    "return vs print",
+    "None",
+    "call frames"
+  ],
+  "scene": "machine_forge",
+  "review": "Lists",
+  "mastery_text": "Mastery: build and call your own functions",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Welcome to the Function Forge, Pixel. Here you build machines: put a value in, get a value out, as often as you like."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "My machines print beautiful results. Then they hand you nothing at all."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Printing is not the same as handing back. Noted."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Your first machines work. Each call gets its own frame, and return carries the answer back to the line that asked."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Fine. My next machines will have so many settings you'll never call them right."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A machine you build once",
+      "text": "def builds a function: a named machine. The name in brackets is its parameter, the value that goes in. return gives the result back. Build it once, then use it as often as you like.",
+      "code": "def double(x):\n    return x * 2\n\nprint(double(4))    # 8\nprint(double(10))   # 20"
+    },
+    {
+      "title": "Calling opens a frame",
+      "text": "double(5) calls the machine. Python opens a new frame for the call, where x is 5. When return runs, the value travels back to the line that called, and the frame is gone with its names. Watch it in the Machine Forge.",
+      "code": "def double(x):\n    return x * 2\n\nresult = double(5)\nprint(result)   # 10"
+    },
+    {
+      "title": "return gives back, print only shows",
+      "text": "print() shows a value on the screen, but the caller gets nothing back. A function without a return line gives back None, Python's value for 'nothing'.",
+      "code": "def show_double(x):\n    print(x * 2)\n\nvalue = show_double(4)   # prints 8\nprint(value)             # None"
+    },
+    {
+      "title": "The machine or its result?",
+      "text": "double is the machine itself. double(5) is what the machine makes. Without round brackets, nothing runs.",
+      "code": "def double(x):\n    return x * 2\n\nmachine = double      # the function\nanswer = double(5)    # 10"
+    },
+    {
+      "title": "Review: lists",
+      "text": "A function works well with a list: loop over the list, call the function for each item and append each result to a new list.",
+      "code": "def double(x):\n    return x * 2\n\nenergies = [3, 5]\ndoubled = []\nfor e in energies:\n    doubled.append(double(e))\nprint(doubled)   # [6, 10]"
+    }
+  ],
+  "predict": {
+    "code": "def double(x):\n    answer = x * 2\n\nresult = double(5)\nprint(result)",
+    "question": "What does this program print?",
+    "options": [
+      "10",
+      "None",
+      "5",
+      "An error"
+    ],
+    "answer": 1,
+    "explanation": "double() works out 10 and stores it in its own local name answer, but it never returns it. A function without return gives back None, so result is None."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Your first machine",
+      "instructions": "Fill the blank so this builds a function called double. boost should end as 42.",
+      "starter": "___ double(x):\n    return x * 2\n\nboost = double(21)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "boost",
+          "value": 42
+        },
+        {
+          "type": "call_returns",
+          "name": "double",
+          "args": [
+            5
+          ],
+          "value": 10
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "def"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Which word tells Python 'here comes a new function'?",
+        "pointer": "Line 1: a function starts with a three-letter word, then its name, its parameter in brackets and a colon.",
+        "partial": "d__ double(x):\n    return x * 2\n\nboost = double(21)\n",
+        "solution": "def double(x):\n    return x * 2\n\nboost = double(21)\n"
+      },
+      "solutions": [
+        "def double(x):\n    return x * 2\n\nboost = double(21)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "___ double(x):\n    return x * 2\n\nboost = double(21)\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "function double(x):\n    return x * 2\n\nboost = double(21)\n",
+          "expected_feedback": "Python could not read line 1.",
+          "note": "a word from another language"
+        },
+        {
+          "code": "def double(x):\n    print(x * 2)\n\nboost = double(21)\n",
+          "expected_feedback": "'boost' should be 42, but it is None.",
+          "note": "print instead of return"
+        }
+      ],
+      "success_text": "Your first machine runs!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's silent charger",
+      "instructions": "charge() should give back the battery level plus 50, so level ends as 80. Glitch's charger prints the right number, but level is not 80. Fix it.",
+      "starter": "def charge(battery):\n    full = battery + 50\n    print(\"charged to\", full)\n\nlevel = charge(30)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "level",
+          "value": 80
+        },
+        {
+          "type": "call_returns",
+          "name": "charge",
+          "args": [
+            10
+          ],
+          "value": 60
+        }
+      ],
+      "hints": {
+        "clue": "The charger does the math. Does it hand the answer back?",
+        "pointer": "Line 3 only prints full. print() shows a value on the screen; it does not give it back to line 5. Add a return line at the end of charge().",
+        "partial": "def charge(battery):\n    full = battery + 50\n    print(\"charged to\", full)\n    ___ full\n\nlevel = charge(30)\n",
+        "solution": "def charge(battery):\n    full = battery + 50\n    print(\"charged to\", full)\n    return full\n\nlevel = charge(30)\n"
+      },
+      "solutions": [
+        "def charge(battery):\n    full = battery + 50\n    print(\"charged to\", full)\n    return full\n\nlevel = charge(30)\n",
+        "def charge(battery):\n    return battery + 50\n\nlevel = charge(30)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def charge(battery):\n    full = battery + 50\n    print(\"charged to\", full)\n\nlevel = charge(30)\n",
+          "expected_feedback": "'level' should be 80, but it is None.",
+          "note": "the planted bug: no return"
+        },
+        {
+          "code": "def charge(battery):\n    return battery\n    full = battery + 50\n\nlevel = charge(30)\n",
+          "expected_feedback": "'level' should be 80, but it is 30.",
+          "note": "return before the math: the rest never runs"
+        },
+        {
+          "code": "def charge(battery):\n    full = battery + 50\n    return full\n\nlevel = charge\n",
+          "expected_feedback": "'level' points to a function, not to its result.",
+          "note": "the machine instead of its result"
+        }
+      ],
+      "success_text": "The charger hands the level back!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Double energy for the whole team",
+      "instructions": "Write a function double_energy(energy) that gives back the energy times 2. Then use it on all 5 robots: make a new list doubled with each robot's doubled energy, in the same order as energies.",
+      "setup": "energies = [12, 30, 7, 25, 18]",
+      "starter": "# write double_energy(), then build doubled\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "double_energy",
+          "args": [
+            12
+          ],
+          "value": 24
+        },
+        {
+          "type": "call_returns",
+          "name": "double_energy",
+          "args": [
+            0
+          ],
+          "value": 0
+        },
+        {
+          "type": "var_equals",
+          "name": "doubled",
+          "value": [
+            24,
+            60,
+            14,
+            50,
+            36
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Two parts: first the machine, then a loop that feeds it every robot.",
+        "pointer": "Start with def double_energy(energy): and a return line. Then start doubled as [] and loop over energies, appending double_energy(e) for each one.",
+        "partial": "def double_energy(energy):\n    return energy * 2\n\ndoubled = []\nfor e in energies:\n    ___\n",
+        "solution": "def double_energy(energy):\n    return energy * 2\n\ndoubled = []\nfor e in energies:\n    doubled.append(double_energy(e))\n"
+      },
+      "solutions": [
+        "def double_energy(energy):\n    return energy * 2\n\ndoubled = []\nfor e in energies:\n    doubled.append(double_energy(e))\n",
+        "def double_energy(energy):\n    bigger = energy + energy\n    return bigger\n\ndoubled = []\ni = 0\nwhile i < len(energies):\n    doubled.append(double_energy(energies[i]))\n    i = i + 1\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def double_energy(energy):\n    print(energy * 2)\n\ndoubled = []\nfor e in energies:\n    doubled.append(double_energy(e))\n",
+          "expected_feedback": "double_energy(12) should give back 24, but it gives back None. It printed '24' but gave back None",
+          "note": "print instead of return"
+        },
+        {
+          "code": "def double_energy(energy):\n    return energy + 2\n\ndoubled = []\nfor e in energies:\n    doubled.append(double_energy(e))\n",
+          "expected_feedback": "double_energy(12) should give back 24, but it gives back 14.",
+          "note": "adds 2 instead of doubling"
+        },
+        {
+          "code": "def double_energy(energy):\n    return energy * 2\n\ndoubled = energies\n",
+          "expected_feedback": "'doubled' should be [24, 60, 14, 50, 36], but it is [12, 30, 7, 25, 18].",
+          "note": "never calls the function"
+        }
+      ],
+      "success_text": "The whole team is double-charged!"
+    }
+  ],
+  "real_python_tip": "In real Python, almost every program is built from small functions like these. A good function does one job, has a name that says what it gives back, and returns its result instead of printing it, so other code can use the value. When a value is unexpectedly None, the first question is: which function forgot its return line?"
+}

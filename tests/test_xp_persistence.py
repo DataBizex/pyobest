@@ -141,7 +141,7 @@ def test_play_again_lets_predict_be_answered_again(qtbot, window, store):
     assert screen.session.xp == XP_PREDICT
 
 
-def test_levels_1_to_9_in_order_are_reachable_and_completable(qtbot, window, store):
+def test_every_level_in_order_is_reachable_and_completable(qtbot, window, store):
     """A learner starts at Level 1 and only uses the Next level button.
 
     Every level runs through the real worker process; XP is checked after every

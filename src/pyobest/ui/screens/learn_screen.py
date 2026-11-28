@@ -27,6 +27,7 @@ PLANNED = {
     13: "Locker Room",
     14: "Locker Scan",
     15: "BOSS: Memory Beast",
+    16: "First Machine",
 }
 
 

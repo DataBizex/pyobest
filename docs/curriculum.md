@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 15)
+## Mistake patterns and new error types (Levels 1 to 16)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -205,6 +205,7 @@ certificate.
 | 13 | Reading a key that is not there | KeyError |
 | 14 | Adding or removing keys while looping over a dict (changing values is fine) | RuntimeError |
 | 15 | Indexing a set | – |
+| 16 | A function that prints instead of returning (it gives back None); a function name used without ( ) | – |
 
 ---
 
@@ -246,7 +247,7 @@ times. Example:
 | `BOOL.COMPARE` | Comparisons | L06 | L10, L11, L14 | `ASSIGN_IN_CONDITION`, `BOUNDARY_GT_VS_GE` |
 | `BOOL.LOGIC` | and, or, not | L06 | L10 | `AND_VS_OR` |
 | `FLOW.IF` | if and else | L06 | L10, L11, L13, L14, L15 | `ASSIGN_IN_CONDITION` |
-| `LIST.CREATE` | Lists | L07 | L08, L09, L10, L11, L13 | – |
+| `LIST.CREATE` | Lists | L07 | L08, L09, L10, L11, L13, L16 | – |
 | `LIST.INDEX` | List indexing | L07 | L11 | `COUNT_FROM_ONE`, `INDEX_PAST_END` |
 | `LIST.APPEND` | append() | L08 | L10, L11, L13, L15 | – |
 | `LIST.INSERT` | insert() | L08 | – | `POSITIONS_SHIFT` |
@@ -277,6 +278,10 @@ times. Example:
 | `SET.DEDUP` | De-duplication | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.SHARED_COPY` | Shared references and copies | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.CHOOSE` | Choosing a structure | L15 | – | – |
+| `FUNC.DEF` | Defining and calling a function | L16 | – | `FUNCTION_WITHOUT_CALL` |
+| `FUNC.RETURN` | return versus print | L16 | – | `PRINT_IS_RETURN` |
+| `FUNC.NONE` | None from a function | L16 | – | `PRINT_IS_RETURN` |
+| `FUNC.FRAMES` | Call frames | L16 | – | – |
 
-52 concepts in Levels 1 to 15. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+56 concepts in Levels 1 to 16. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->
