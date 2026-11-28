@@ -174,3 +174,16 @@ Short log of choices made during development.
     default (so `pytest` never changes tracked files) and to `docs/screenshots/` only
     with `PYOBEST_SCREENSHOTS=1`; the committed images were taken with the real Windows
     platform.
+
+## 2026-11-28 – Levels 4 to 6, content pass and mastery
+
+45. **Levels 4, 5 and 6 were not in the curriculum.** `docs/curriculum.md` only listed
+    Levels 1, 2, 3, 7, 8 and 9, and it had no mistake-pattern list, error-type rule or
+    concept inventory. With the product owner's agreement the gap was filled with the
+    usual next steps between numbers and lists: 4 "Text Tools" (string methods give a
+    new string, `+`, `str()`, `len()`), 5 "Decision Gate" (comparisons and
+    `if`/`elif`/`else`) and 6 "Loop Line" (`for` with `range()`). All three use the
+    Memory Vault stage, because lists (and the belt) only start in Level 7. The authoring
+    rules (one new concept, at most one new error type, two solutions for every Write,
+    feedback with real values, Byte's voice) and the mistake patterns were written into
+    `docs/curriculum.md` first, then the levels were built and reviewed against them.
