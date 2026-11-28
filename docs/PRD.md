@@ -24,13 +24,15 @@ full solution). Viewing the full solution still completes the level but marks it
 "solution viewed"; it never lowers mastery or removes a completion.
 
 ## First-release scope
-Levels 1 to 15 (see `curriculum.md`), all playable end to end:
+Levels 1 to 21 (see `curriculum.md`), all playable end to end:
 1 "Hello, Pixel", 2 "Memory Vault", 3 "Number Forge", 4 "Text Lab", 5 "BOSS: Type
 Glitch", 6 "Logic Gates", 7 "Stack the Belt", 8 "Cargo Train", 9 "Crate Smasher",
 10 "BOSS: Loop Overlord", 11 "Stack Master", 12 "Sealed Boxes", 13 "Locker Room",
-14 "Locker Scan" and 15 "BOSS: Memory Beast". The result screen links to the next level.
+14 "Locker Scan", 15 "BOSS: Memory Beast", 16 "First Machine", 17 "Machine Settings",
+18 "Private Rooms", 19 "Quick Tools", 20 "BOSS: Forge Flood" and 21 "Read the Red". The result screen links to the next level.
 Each level shows a mastery state: Not yet, Developing, Demonstrated or Retained.
-Levels 16 to 30 are specified in `curriculum.md` and not built yet.
+Levels 22 to 30 and the practical projects are specified in `curriculum.md` and not
+built yet.
 
 ## Acceptance criteria
 1. `python -m pyobest` opens a window titled "Pyobest" in the theme colors.

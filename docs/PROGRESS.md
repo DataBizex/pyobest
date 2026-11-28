@@ -473,3 +473,70 @@ tools/build_windows.ps1 (fresh clone): BUILD SUCCEEDED; frozen --self-test:
 - The `dist\` folder in the working tree still holds the earlier build, because a running
   Pyobest.exe (started from Explorer) was not stopped; rebuild after closing it.
 - Python 3.11 instead of 3.12 (unchanged).
+
+## Update 2026-11-29: Levels 16 to 21, functions and the call-stack scene
+
+### What was built
+
+- **Tracer (event schema 2):** `call`, `return` and `local` events and the open function
+  frames in every snapshot, with object ids shared across frames. Only learner code is
+  traced; snapshots stay immutable; recursion is bounded (8 frames per snapshot, a
+  `call_depth` stop that keeps the RecursionError on the learner's line). Golden traces
+  for nested calls, recursion, a function changing a list passed in, a missing return,
+  local versus global and an error two calls deep.
+- **Call-stack scene** for the Machine Forge (Levels 16 to 20) and the Lab console (Level
+  21): one card per frame with its local names, shared lists labeled in both frames, the
+  return value travelling back to the caller, and the failing frame and exception path
+  on an error. Falls back to the Variables panel (which now lists local names), hidden in
+  reduced motion, follows the replay controls. Documented in architecture.md.
+- **Function checks:** `call_returns` calls the learner's function with other arguments
+  and quotes what it gave back; a name pointing to a function is named as such.
+- **Error feedback:** the real traceback of the learner's code, an "Ask yourself"
+  question on every explanation, and the mistake patterns of Levels 16 to 21.
+- **Levels 16 to 21**, as specified in `docs/curriculum.md`: 16 First Machine, 17 Machine
+  Settings, 18 Private Rooms (local and global taught before UnboundLocalError; docstring
+  as a second goal), 19 Quick Tools, 20 BOSS: Forge Flood, 21 Read the Red (one bug, two
+  calls deep). Each has Fill, Fix (one bug), Write (two solutions), four hint steps,
+  value-quoting wrong attempts, Predict, review card and real-Python tip. New error type:
+  UnboundLocalError (Level 18) only.
+- **Integration:** progression and the Learn screen go to Level 21; the play-through test
+  plays Levels 1 to 21 in order through the real worker with the Next level button; 24
+  new concepts in `concepts.json` (76 in total) and the generated table and mistake-pattern
+  table in `docs/curriculum.md`; screenshots 16 to 21.
+
+### Problems found and fixed along the way
+
+- With the call tracer, deep recursion failed inside the tracer and the error pointed at
+  the def line; the tracer now stops cleanly and Python reports the learner's line.
+- `RunResult.schema_version` was a separate "1" constant; it now follows `events.py`.
+- Error texts suggested `color="red"` for a missing `battery`, a fix call without the
+  function's other parameter, and `double(5)` when the learner's function had another
+  name; all now use the learner's own names.
+- Long values in call frames ran into the id column; they wrap to their own line now.
+
+### Test results
+
+```
+All 376 attempts and 334 tests pass.
+  tools/run_solutions.py: 376 attempts checked, 0 problems
+  (L01 19, L02 17, L03 20, L04 21, L05 19, L06 19, L07 20, L08 17, L09 18, L10 17,
+   L11 16, L12 17, L13 17, L14 17, L15 18, L16 17, L17 17, L18 18, L19 17, L20 17, L21 18)
+pytest: 334 passed (including the Level 1 to 21 play-through)
+ruff check .: All checks passed!   ruff format --check: 137 files already formatted
+mypy (core and engine): Success: no issues found in 19 source files
+tools/build_windows.ps1 (fresh clone of c119d5f): BUILD SUCCEEDED; frozen --self-test:
+  Levels L01 to L21, 376 attempts and 8 worker checks, 0 problems (50.2 s);
+  window smoke test passed
+```
+
+### Known issues
+
+- The `dist\` folder in the working tree still holds an older build: a Pyobest.exe
+  started from Explorer was running again and was not stopped. The build was verified in
+  a fresh clone; close the app and rerun `tools\build_windows.ps1` to refresh `dist\`.
+- The return token animation has a fixed length (450 ms) and does not follow the replay
+  speed setting.
+- Generator functions (yield) would show a new frame each time they resume; no level uses
+  them.
+- The Sensor Log Check mini project (after Zone 3) and Levels 22 to 30 are not built.
+- Level 1's Fix still has two bugs (DECISIONS 60); Python 3.11 instead of 3.12 (unchanged).

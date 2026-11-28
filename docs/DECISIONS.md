@@ -300,3 +300,58 @@ Short log of choices made during development.
 67. **A running app was not stopped.** During the final build a `Pyobest.exe` started
     from Explorer (no arguments) was holding files in `dist\`. It was left running, and
     the build was verified in a fresh clone of the same commit instead.
+
+## 2026-11-29 – Levels 16 to 21 and the call-stack scene
+
+68. **Event schema 2.** Function calls needed new events, so the schema went from "1" to
+    "2": `call`, `return` and `local` events, and snapshots carry the open `frames`. Old
+    event kinds are unchanged, and every existing golden trace kept the same events (only
+    the version number in the files changed). Lambdas and comprehensions are not drawn as
+    frames: they would add a frame per item and hide the lesson.
+69. **Bounded recursion.** A snapshot keeps at most 8 frames, the first 2 and the newest
+    6, and counts the rest (`hidden_frames`); tracebacks keep 6 frames at each end. When
+    the tracer itself runs out of depth (its own work uses stack too), tracing stops with
+    a `call_depth` fallback, so Python still raises the RecursionError on the learner's
+    line and the existing explanation applies.
+70. **Checking functions, not only variables.** Zone 3 Write missions are result-only,
+    but a learner could type a function's expected result instead of writing the
+    function. The new `call_returns` check calls the learner's function after the program
+    with other arguments (untraced, under the same limits) and quotes what it gave back,
+    including "it printed 14 but gave back None". Output printed by these calls is kept
+    out of the program's own output.
+71. **The traceback in feedback.** Errors keep only the learner's frames, printed the way
+    Python prints them, with the file shown as `"<your code>"` (the exported script is
+    `my_script.py`, but its line numbers differ because of the header and setup lines).
+    Every explanation now ends with an "Ask yourself" question; an error inside a
+    function asks whether the value was wrong when it came in.
+72. **Mistake patterns as translator rules.** The patterns of Levels 16 to 21 are in the
+    translator, worded with the learner's own names: missing return (None), a function
+    used without brackets, missing or extra arguments and unknown keywords, a default
+    before a required parameter, UnboundLocalError with the line that makes the name local
+    and the full fixed call, a local name used outside its function, if/else in the wrong
+    place in a comprehension, and text that looks like a number added to a number.
+73. **Level 18's order.** The cards teach local names, reading globals and "assigning
+    makes a name local" before any challenge can raise UnboundLocalError (the Fix). The
+    curriculum's Fill ("Predict which name a function uses") is a fill-in-the-numbers
+    prediction. `global` is explained and accepted, but the taught fix is a parameter and
+    return. The docstring is the "separate second goal": a concept-axis check, so working
+    code passes the goal first and is then asked for a docstring.
+74. **Level 20's line limit is a goal.** "Within the line limit" is part of the Write
+    mission, so its `max_lines` check is on the goal axis (2 lines: the comprehension and
+    the print). Other Zone 2+ Write checks stay result-only.
+75. **Level 21 has one bug, two calls deep.** The Fix is a KeyError raised in
+    battery_of() whose cause is the misspelled name one call up; hiding it with
+    `.get(name, 0)` where Python stopped is a planted wrong attempt. Level 21 introduces no
+    new error type: it reuses KeyError and TypeError, so the only new skill is reading the
+    traceback. Its scene ("Lab console + exception path") is the call-stack scene titled
+    "Lab console: exception path", which marks the failing frame and writes the path.
+76. **"Shared with" only for containers.** Python shares small ints and short strings
+    between names too, but labeling `x = 3` as shared with another frame confused more than
+    it taught, so the call-stack scene marks sharing only for lists, dicts and sets (the
+    case Level 16's "a function changes the list you passed in" is about). The Variables
+    panel still shows every object id.
+77. **Error types for Levels 16 to 21.** Only Level 18 adds one (UnboundLocalError). Level
+    17's missing argument is a TypeError, a type met in Level 5, with its own explanation.
+    The mistake-pattern table in curriculum.md now covers Levels 1 to 21.
+78. **The Sensor Log Check mini project** (after Zone 3) is not part of this task and is not
+    built yet.

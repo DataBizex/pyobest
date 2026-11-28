@@ -14,7 +14,8 @@ More in [docs/screenshots](docs/screenshots/).
 ## Key features
 
 - Real Python in an editor with highlighting, run with Ctrl+Enter.
-- Step-by-step replay: name tags and values in the Memory Vault, crates on a conveyor belt.
+- Step-by-step replay: name tags and values in the Memory Vault, crates on a conveyor belt,
+  grids, lockers, and the call stack with every function's local names.
 - Each level: lesson cards, a prediction, Fill / Fix / Write challenges, "In real Python".
 - Four free hint steps from Byte; feedback quotes your real values in plain English.
 - Mastery per level: Not yet, Developing, Demonstrated, Retained.
@@ -42,6 +43,12 @@ More in [docs/screenshots](docs/screenshots/).
 | 13 | Locker Room | Dictionaries: read, add, update, `del`, KeyError |
 | 14 | Locker Scan | `.get()`, `.keys()`, `.values()`, `.items()`, counting with a dictionary |
 | 15 | BOSS: Memory Beast | Sets, set operations, removing duplicates, choosing a structure |
+| 16 | First Machine | `def`, calling, `return` versus `print()`, `None`, call frames |
+| 17 | Machine Settings | Parameters, default values, keyword arguments, returning several values |
+| 18 | Private Rooms | Local and global names, why UnboundLocalError happens, docstrings |
+| 19 | Quick Tools | `lambda`, `sorted(key=)`, `min`/`max` with a key, `map()`, `filter()`, `any()`, `all()` |
+| 20 | BOSS: Forge Flood | List, dict and set comprehensions |
+| 21 | Read the Red | Reading a full traceback; debugging with `print()` |
 
 ## Install (Windows)
 
@@ -83,7 +90,8 @@ powershell -ExecutionPolicy Bypass -File tools\build_windows.ps1
 
 - `src/pyobest/engine` – isolated worker for learner code, tracer, evaluator, error translator
 - `src/pyobest/content` – level models and the level JSON files
-- `src/pyobest/ui` – PySide6 screens, code editor and stages (belt, vault)
+- `src/pyobest/ui` – PySide6 screens, code editor and stages (belt, vault, grid, lockers,
+  call stack)
 - `src/pyobest/services` – runs, grading, sessions, self-test, logs
 - `src/pyobest/data` – SQLite progress and settings
 - `packaging/`, `installer/`, `tools/` – PyInstaller spec, Inno Setup script, build tools
