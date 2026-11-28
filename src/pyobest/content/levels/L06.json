@@ -1,0 +1,136 @@
+{
+  "id": "L06",
+  "number": 6,
+  "title": "Loop Line",
+  "objective": "Repeat a block with a for loop and range(): range(stop) starts at 0, range(start, stop) never includes stop, and a running total starts before the loop.",
+  "concepts": ["for loop", "range", "loop variable", "running total"],
+  "scene": "memory_vault",
+  "mastery_text": "Mastery: repeat with for and range()",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "Welcome to the assembly line, Pixel. When a job repeats, a for loop does it for you, once for each number."},
+      {"speaker": "Glitch", "text": "I set the line to stop one step early. Nobody counts that carefully."},
+      {"speaker": "Pixel", "text": "I do."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Good work. range() stops just before its end number, and a total starts before the loop."},
+      {"speaker": "Glitch", "text": "You counted all the way to the end? Fine."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "for repeats a block",
+      "text": "for n in range(3): runs the indented block once for each number. n is a name tag that moves to the next number every round. Watch it move in the vault.",
+      "code": "for n in range(3):\n    print(n)\n# 0\n# 1\n# 2"
+    },
+    {
+      "title": "range(stop) starts at 0",
+      "text": "range(5) gives five numbers: 0, 1, 2, 3 and 4. It stops just before 5.",
+      "code": "for n in range(5):\n    print(n)   # 0 1 2 3 4, one per line"
+    },
+    {
+      "title": "range(start, stop) leaves out stop",
+      "text": "range(1, 4) gives 1, 2 and 3. The stop number is never included, so to count from 1 to 10 you write range(1, 11).",
+      "code": "for n in range(1, 4):\n    print(n)   # 1 2 3, one per line"
+    },
+    {
+      "title": "A running total",
+      "text": "Set the total before the loop. Inside the loop, add to it: total = total + n. If the total = 0 line were inside the loop, it would start again from 0 every round.",
+      "code": "total = 0\nfor n in range(1, 4):\n    total = total + n\nprint(total)   # 6"
+    }
+  ],
+  "predict": {
+    "code": "total = 0\nfor n in range(1, 4):\n    total = total + n\nprint(total)",
+    "question": "What does this program print?",
+    "options": ["6", "10", "3", "0"],
+    "answer": 0,
+    "explanation": "range(1, 4) gives 1, 2 and 3 (not 4). The total grows 0 + 1 = 1, 1 + 2 = 3, 3 + 3 = 6."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Count the crates in",
+      "instructions": "Print the numbers 1 to 5, one per line. Fill the blank with the right stop number.",
+      "starter": "for n in range(1, ___):\n    print(n)\n",
+      "checks": [
+        {"type": "var_equals", "name": "n", "value": 5},
+        {"type": "stdout_contains", "text": "1\n2\n3\n4\n5\n", "message": "The output should be the numbers 1 to 5, one per line."},
+        {"type": "required_syntax", "syntax": ["for"]},
+        {"type": "required_methods", "methods": ["range"]}
+      ],
+      "hints": {
+        "clue": "range() stops just before its second number.",
+        "pointer": "Line 1: to reach 5, the stop number has to be one more than 5.",
+        "partial": "for n in range(1, ___):   # one more than the last number you want\n    print(n)\n",
+        "solution": "for n in range(1, 6):\n    print(n)\n"
+      },
+      "solutions": ["for n in range(1, 6):\n    print(n)\n"],
+      "wrong_attempts": [
+        {"code": "for n in range(1, ___):\n    print(n)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "for n in range(1, 5):\n    print(n)\n", "expected_feedback": "'n' should be 5, but it is 4", "note": "stop is not included"},
+        {"code": "for n in range(1, 7):\n    print(n)\n", "expected_feedback": "'n' should be 5, but it is 6", "note": "one too far"}
+      ],
+      "success_text": "Five crates counted!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's short count",
+      "instructions": "This code should add up every number from 1 to 10, so total should be 55. Glitch's version stops one step early. Fix it.",
+      "starter": "total = 0\nfor n in range(1, 10):\n    total = total + n\n",
+      "checks": [
+        {"type": "var_equals", "name": "total", "value": 55},
+        {"type": "required_syntax", "syntax": ["for"]}
+      ],
+      "hints": {
+        "clue": "Count the numbers range(1, 10) gives you. Is 10 one of them?",
+        "pointer": "Line 2: range() stops just before its second number, so 10 is never added to total.",
+        "partial": "total = 0\nfor n in range(1, ___):\n    total = total + n\n",
+        "solution": "total = 0\nfor n in range(1, 11):\n    total = total + n\n"
+      },
+      "solutions": [
+        "total = 0\nfor n in range(1, 11):\n    total = total + n\n",
+        "total = 0\nfor n in range(11):\n    total = total + n\n"
+      ],
+      "wrong_attempts": [
+        {"code": "total = 0\nfor n in range(1, 10):\n    total = total + n\n", "expected_feedback": "'total' should be 55, but it is 45", "note": "the planted bug"},
+        {"code": "total = 0\nfor n in range(10):\n    total = total + n\n", "expected_feedback": "'total' should be 55, but it is 45", "note": "range(10) is 0 to 9"},
+        {"code": "for n in range(1, 11):\n    total = 0\n    total = total + n\n", "expected_feedback": "'total' should be 55, but it is 10", "note": "total starts again every round"},
+        {"code": "total = 55\n", "expected_feedback": "Now try it with a for loop", "note": "typed the answer"}
+      ],
+      "success_text": "All ten numbers added!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "A row of stars",
+      "instructions": "Make stars hold \"*****\": start with an empty string \"\" and add one \"*\" each time a for loop runs, five times in all. Then print stars.",
+      "starter": "# stars = \"\" then a for loop, then print(stars)\n",
+      "checks": [
+        {"type": "var_equals", "name": "stars", "value": "*****"},
+        {"type": "stdout_contains", "text": "*****", "message": "Print the row with print(stars)."},
+        {"type": "required_syntax", "syntax": ["for"]},
+        {"type": "required_methods", "methods": ["range"]}
+      ],
+      "hints": {
+        "clue": "Start with an empty row, then let the loop add one star each round.",
+        "pointer": "Put stars = \"\" before the loop. Inside the loop, add a star with stars = stars + \"*\". range(5) runs five times.",
+        "partial": "stars = \"\"\nfor n in range(5):\n    stars = ___\nprint(stars)\n",
+        "solution": "stars = \"\"\nfor n in range(5):\n    stars = stars + \"*\"\nprint(stars)\n"
+      },
+      "solutions": [
+        "stars = \"\"\nfor n in range(5):\n    stars = stars + \"*\"\nprint(stars)\n",
+        "stars = \"\"\nfor n in range(1, 6):\n    stars = stars + \"*\"\nprint(stars)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "stars = \"\"\nfor n in range(1, 5):\n    stars = stars + \"*\"\nprint(stars)\n", "expected_feedback": "'stars' should be '*****', but it is '****'", "note": "range(1, 5) runs four times"},
+        {"code": "for n in range(5):\n    stars = stars + \"*\"\nprint(stars)\n", "expected_feedback": "does not know the name 'stars'", "note": "no empty string before the loop"},
+        {"code": "for n in range(5):\n    stars = \"\"\n    stars = stars + \"*\"\nprint(stars)\n", "expected_feedback": "'stars' should be '*****', but it is '*'", "note": "the row starts again every round"},
+        {"code": "stars = \"*\" * 5\nprint(stars)\n", "expected_feedback": "Now try it with a for loop", "note": "no loop"}
+      ],
+      "success_text": "Five stars in a row!"
+    }
+  ],
+  "real_python_tip": "In real Python, for loops repeat work everywhere: going through numbers with range(), through the letters of a string, or through the lines of a file. range(start, stop) never includes stop, so counting from 1 to 10 is range(1, 11). The same \"stop is left out\" rule shows up all over Python."
+}

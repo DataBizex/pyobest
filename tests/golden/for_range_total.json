@@ -1,0 +1,195 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "total",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": 0,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "name": "n",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": 1,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "name": "total",
+   "object_id": "obj_2",
+   "previous_object_id": "obj_1",
+   "value": 1,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 2,
+   "name": "n",
+   "object_id": "obj_3",
+   "previous_object_id": "obj_2",
+   "value": 2,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 5,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 3,
+   "name": "total",
+   "object_id": "obj_4",
+   "previous_object_id": "obj_2",
+   "value": 3,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 6,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 2,
+   "name": "n",
+   "object_id": "obj_4",
+   "previous_object_id": "obj_3",
+   "value": 3,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 7,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 7,
+   "line": 3,
+   "name": "total",
+   "object_id": "obj_5",
+   "previous_object_id": "obj_4",
+   "value": 6,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 8,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 4,
+   "name": "stars",
+   "object_id": "obj_6",
+   "previous_object_id": null,
+   "value": "",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 10,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 10,
+   "line": 5,
+   "name": "n",
+   "object_id": "obj_1",
+   "previous_object_id": "obj_4",
+   "value": 0,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 11,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 11,
+   "line": 6,
+   "name": "stars",
+   "object_id": "obj_7",
+   "previous_object_id": "obj_6",
+   "value": "*",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 12,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 12,
+   "line": 5,
+   "name": "n",
+   "object_id": "obj_2",
+   "previous_object_id": "obj_1",
+   "value": 1,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 13,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 13,
+   "line": 6,
+   "name": "stars",
+   "object_id": "obj_8",
+   "previous_object_id": "obj_7",
+   "value": "**",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 14,
+   "line": 5,
+   "kind": "step"
+  }
+ ]
+}

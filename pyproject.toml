@@ -50,8 +50,9 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM"]
 ignore = ["B905", "SIM105"]
 
 [tool.ruff.lint.per-file-ignores]
-# Golden programs are written the way a learner writes them (if/else, not a ternary).
-"tests/golden/*.py" = ["SIM108"]
+# Golden programs are written the way a learner writes them (if/else, not a ternary;
+# a loop variable that is not used).
+"tests/golden/*.py" = ["SIM108", "B007"]
 
 [tool.mypy]
 python_version = "3.11"

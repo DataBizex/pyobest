@@ -128,6 +128,7 @@ def test_levels_chain_in_curriculum_order_with_next_level(qtbot, window):
     available = sorted(lv.number for lv in all_levels())
     assert sorted(PLANNED) == list(range(1, 10))
     assert set(available) <= set(PLANNED)
+    assert available == list(range(1, 10))  # no gaps from Level 1 to Level 9
     assert {lv.id for lv in all_levels()} == set(window.learn.level_buttons)
 
     window.learn.level_buttons["L01"].click()
