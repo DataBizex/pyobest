@@ -61,6 +61,7 @@ class LevelScreen(QWidget):
 
         self.lesson.done.connect(self.show_predict)
         self.predict.done.connect(self.show_observe)
+        self.predict.answered.connect(self._on_predict_answered)
         self.real_python.done.connect(self.show_result)
         self.result_page.back_to_levels.connect(self.finished)
         self.result_page.play_again.connect(self.restart)
@@ -153,6 +154,10 @@ class LevelScreen(QWidget):
         return self.level.challenges[self.session.challenge_index]
 
     # ----- actions -----------------------------------------------------------------------
+    def _on_predict_answered(self, _correct: bool) -> None:
+        self._refresh_score()
+        self.progress.emit(self.session)
+
     def _show_setup_state(self, ch: Challenge) -> None:
         """Show the starting belt before the learner runs anything."""
         if ch.setup.strip():

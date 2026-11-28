@@ -93,6 +93,7 @@ class PredictPage(QWidget):
     """Multiple choice: what will this code do? Wrong answers are fine."""
 
     done = Signal()
+    answered = Signal(bool)  # correct?
 
     def __init__(self, session: LevelSession, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -142,6 +143,7 @@ class PredictPage(QWidget):
         for btn in self.option_buttons:
             btn.setEnabled(False)
         self.continue_btn.setEnabled(True)
+        self.answered.emit(correct)
 
 
 class RealPythonPage(QWidget):

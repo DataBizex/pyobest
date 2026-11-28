@@ -58,3 +58,16 @@ Short log of choices made during development.
     snapshots: one box per object ID, so shared objects get several arrows. A short
     Level 2 "Memory Vault" was added so the view is reachable from the Learn screen.
     Changed tags get a lime border plus a "◆" mark (never color alone).
+
+## 2026-11-28 – XP fix and Levels 1, 3, 7
+
+20. **XP is saved as it is earned.** Before, `MainWindow` wrote a level's XP only when
+    the level was fully completed or the result page opened, and Predict never sent a
+    progress signal at all, so the Progress page stayed at 0 XP while the level header
+    already showed XP. Now every progress signal (Predict answer, every graded run, the
+    result page) calls `ProgressStore.record_level`. The store is still keyed by
+    `level_id` with one `best_xp` per level, and the lifetime total is
+    `SUM(best_xp)`: XP grows as it is earned, an unfinished level keeps its XP, and
+    replaying a level never counts its XP twice. No schema change was needed. An
+    unfinished replay of a completed level keeps the completion and can only raise
+    `best_xp`.

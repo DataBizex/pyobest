@@ -169,10 +169,11 @@ class MainWindow(QMainWindow):
         screen.deleteLater()
 
     def _on_progress(self, session: LevelSession) -> None:
-        if session.completed or session.phase == "result":
-            self.store.record_level(
-                session.level.id, session.completed, session.solution_viewed_any, session.xp
-            )
+        # Save every change, so XP earned part way through a level is never lost and
+        # the Progress page total always matches what the level header shows.
+        self.store.record_level(
+            session.level.id, session.completed, session.solution_viewed_any, session.xp
+        )
         if session.completed:
             self.learn.mark_completed(session.level.id, session.solution_viewed_any)
 

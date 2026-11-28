@@ -92,10 +92,20 @@ class ProgressStore:
         self._conn.commit()
 
     def record_level(self, level_id: str, completed: bool, solution_viewed: bool, xp: int) -> None:
+        """Save a level's state. Called every time XP or completion may have changed.
+
+        XP is stored as the best XP of any play-through of the level, so the total on the
+        Progress page grows as XP is earned but replays never count twice.
+        """
         row = self.level_status(level_id)
-        if row is not None and row["completed"] and not completed:
-            return  # never lose an earlier completion
         best = max(xp, row["best_xp"] if row else 0)
+        if row is not None and row["completed"] and not completed:
+            # Never lose an earlier completion; an unfinished replay can only raise best XP.
+            self._conn.execute(
+                "UPDATE level_progress SET best_xp = ? WHERE level_id = ?", (best, level_id)
+            )
+            self._conn.commit()
+            return
         viewed = solution_viewed
         if row is not None and row["completed"]:
             # A later clean completion clears the "solution viewed" mark.
