@@ -116,3 +116,25 @@ def test_l07_belt_shows_start_crates_and_a_new_list(qtbot, window):
     screen.workspace.replay.pause()
     screen.workspace.replay.jump_to_end()
     assert screen.workspace.stage.values == ["A", "B", "C", "D", "E"]
+
+
+def test_levels_chain_in_curriculum_order_with_next_level(qtbot, window):
+    from pyobest.ui.screens.learn_screen import PLANNED
+
+    # Every first-release level has content: no "coming soon" cards are left.
+    assert sorted(lv.number for lv in all_levels()) == sorted(PLANNED) == [1, 2, 3, 7, 8, 9]
+    assert {f"L{n:02d}" for n in PLANNED} <= set(window.learn.level_buttons)
+
+    window.learn.level_buttons["L01"].click()
+    seen = []
+    while True:
+        screen = window.level_screen
+        assert screen is not None
+        seen.append(screen.level.number)
+        screen.show_result()
+        next_btn = screen.result_page.next_btn
+        if not next_btn.isVisibleTo(screen.result_page):
+            break
+        next_btn.click()
+        assert window.level_screen is not screen
+    assert seen == [1, 2, 3, 7, 8, 9]

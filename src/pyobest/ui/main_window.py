@@ -16,7 +16,8 @@ from PySide6.QtWidgets import (
 )
 
 from pyobest.audio.service import AudioService
-from pyobest.content.loader import load_level
+from pyobest.content.loader import all_levels, load_level
+from pyobest.content.models import Level
 from pyobest.data.progress import ProgressStore
 from pyobest.services.level_session import LevelSession
 from pyobest.ui.screens.learn_screen import LearnScreen
@@ -152,11 +153,25 @@ class MainWindow(QMainWindow):
         screen.finished.connect(self.close_level)
         screen.progress.connect(self._on_progress)
         screen.attempt.connect(self.store.record_attempt)
+        following = self.next_level_after(level_id)
+        if following is not None:
+            screen.set_next_level(following.title)
+            screen.next_level.connect(lambda lid=following.id: self.open_level(lid))
         self.level_screen = screen
         self.learn_stack.addWidget(screen)
         self.learn_stack.setCurrentWidget(screen)
         self.navigate("learn")
         return screen
+
+    @staticmethod
+    def next_level_after(level_id: str) -> Level | None:
+        """The next level with content, in curriculum order (by level number)."""
+        levels = all_levels()
+        ids = [lv.id for lv in levels]
+        if level_id not in ids:
+            return None
+        i = ids.index(level_id)
+        return levels[i + 1] if i + 1 < len(levels) else None
 
     def close_level(self) -> None:
         screen = self.level_screen

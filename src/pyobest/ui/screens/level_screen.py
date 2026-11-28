@@ -26,6 +26,7 @@ def stage_var_for(level: Level) -> str:
 
 class LevelScreen(QWidget):
     finished = Signal()
+    next_level = Signal()
     progress = Signal(object)  # LevelSession, after each change worth saving
     attempt = Signal(str, str, bool, int)  # level id, challenge id, passed, hint level
 
@@ -65,6 +66,7 @@ class LevelScreen(QWidget):
         self.real_python.done.connect(self.show_result)
         self.result_page.back_to_levels.connect(self.finished)
         self.result_page.play_again.connect(self.restart)
+        self.result_page.next_level.connect(self.next_level)
         self.workspace.run_clicked.connect(self.run_current)
         self.workspace.hint_clicked.connect(self.give_hint)
         self.workspace.reset_clicked.connect(self.reset_code)
@@ -148,6 +150,9 @@ class LevelScreen(QWidget):
         self.lesson.show_card(0)
         self._refresh_score()
         self.show_lesson()
+
+    def set_next_level(self, title: str | None) -> None:
+        self.result_page.set_next(title)
 
     @property
     def current_challenge(self) -> Challenge:

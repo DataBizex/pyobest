@@ -213,6 +213,7 @@ class RealPythonPage(QWidget):
 class ResultPage(QWidget):
     back_to_levels = Signal()
     play_again = Signal()
+    next_level = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -223,14 +224,24 @@ class ResultPage(QWidget):
         outer.addWidget(_scroll(self.box), 1)
         row = QHBoxLayout()
         again = button("Play again")
-        back = button("Back to levels", primary=True)
+        back = button("Back to levels")
+        self.next_btn = button("Next level ▶", primary=True)
+        self.next_btn.hide()
         row.addStretch(1)
         row.addWidget(again)
         row.addWidget(back)
+        row.addWidget(self.next_btn)
         outer.addLayout(row)
         again.clicked.connect(self.play_again)
         back.clicked.connect(self.back_to_levels)
+        self.next_btn.clicked.connect(self.next_level)
         self.title = label("")
+
+    def set_next(self, title: str | None) -> None:
+        """Show "Next level" with the next level's name, or hide it after the last level."""
+        self.next_btn.setVisible(title is not None)
+        if title is not None:
+            self.next_btn.setText(f"Next level: {title} ▶")
 
     def show_session(self, session: LevelSession) -> None:
         while self.inner.count():
