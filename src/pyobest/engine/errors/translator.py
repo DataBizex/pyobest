@@ -144,7 +144,7 @@ def _name(
 
 
 # ----- IndexError -----------------------------------------------------------------
-def _index_target(text: str, variables: dict[str, Any]) -> tuple[str, int, list[Any]] | None:
+def _index_target(text: str, variables: dict[str, Any]) -> tuple[str, int, list[Any] | str] | None:
     tree = _parse_line(text)
     if tree is None:
         return None
@@ -152,7 +152,7 @@ def _index_target(text: str, variables: dict[str, Any]) -> tuple[str, int, list[
         if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
             name = node.value.id
             value = decode(variables.get(name)) if name in variables else None
-            if not isinstance(value, list):
+            if not isinstance(value, (list, str)):
                 continue
             index = _int_value(node.slice, variables)
             if index is not None and not -len(value) <= index < len(value):
@@ -172,6 +172,22 @@ def _int_value(node: ast.AST, variables: dict[str, Any]) -> int | None:
         return -int(node.operand.value)
     if isinstance(node, ast.Name) and type(variables.get(node.id)) is int:
         return int(variables[node.id])
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "len"
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Name)
+    ):
+        # len(word) or len(crates): the length of the learner's real value.
+        value = decode(variables.get(node.args[0].id))
+        if isinstance(value, (list, str)):
+            return len(value)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
+        left = _int_value(node.left, variables)
+        right = _int_value(node.right, variables)
+        if left is not None and right is not None:
+            return left + right if isinstance(node.op, ast.Add) else left - right
     return None
 
 
@@ -213,14 +229,15 @@ def _index(
                 f"{_count(n, w)}, so the smallest negative number is {-n}."
             )
         return Explanation(
-            "That position is outside the list.",
+            f"That position is outside the {w['container']}.",
             friendly,
             "",
             possible_cause="Positions start at 0, so the last one is the length minus 1.",
         )
     return Explanation(
-        "That position is outside the list.",
-        f"Positions start at 0. A {w['container']} with 3 {w['items']} has positions 0, 1 and 2.",
+        f"That position is outside the {w['container']}.",
+        f"Positions start at 0, so the last {w['item']} is at the length minus 1. "
+        "The Variables tab shows how long it really is.",
         "",
     )
 

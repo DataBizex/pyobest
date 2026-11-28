@@ -3,10 +3,10 @@ from pyobest.engine.errors.translator import BELT_VOCAB
 from pyobest.engine.sandbox import RunRequest, run_code
 
 
-def explain(code: str, setup: str = ""):
+def explain(code: str, setup: str = "", vocab: dict[str, str] | None = None):
     result = run_code(RunRequest(code=code, setup_code=setup))
     assert result.error is not None
-    return translate(result.error, code, result.final_variables, BELT_VOCAB)
+    return translate(result.error, code, result.final_variables, vocab or BELT_VOCAB)
 
 
 def test_syntax_error_unclosed_bracket():
@@ -83,3 +83,23 @@ def test_limit_errors_pass_through():
 def test_type_error_wrong_argument_count():
     exp = explain("crates.insert('A')\n", setup="crates = []\n")
     assert exp.title == "A function got the wrong number of values."
+
+
+def test_index_error_on_text_uses_the_real_length():
+    vocab = {"item": "letter", "items": "letters", "container": "word"}
+    exp = explain("last = word[6]\n", setup="word = 'SENSOR'\n", vocab=vocab)
+    assert exp.title == "That position is outside the word."
+    assert exp.friendly == "You asked for letter 6, but the word has 6 letters (numbers 0 to 5)."
+
+
+def test_index_error_resolves_len_expressions():
+    exp = explain("x = crates[len(crates)]\n", setup="crates = ['A', 'B', 'C']\n")
+    assert "has 3 crates (numbers 0 to 2)" in exp.friendly
+    exp = explain("x = crates[len(crates) + 1]\n", setup="crates = ['A']\n")
+    assert exp.friendly.startswith("You asked for crate 2,")
+
+
+def test_index_error_fallback_never_invents_numbers():
+    exp = explain("x = crates[n * 2]\n", setup="crates = ['A']\nn = 4\n")
+    assert "3 " not in exp.friendly and "0, 1 and 2" not in exp.friendly
+    assert "Variables tab" in exp.friendly
