@@ -102,7 +102,12 @@ def test_real_python_script_runs_for_every_level(tmp_path, level_id):
     # A person typing the challenge's answers (Level 5 reads them with input()).
     typed = "".join(f"{answer}\n" for answer in ch.inputs)
     out = subprocess.run(
-        [sys.executable, str(path)], capture_output=True, text=True, timeout=20, input=typed
+        [sys.executable, str(path)],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        input=typed,
+        cwd=tmp_path,  # lab files the script makes stay in the test folder
     )
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip()
