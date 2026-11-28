@@ -14,6 +14,7 @@ REVIEW_TOPICS = {
     "Lists": ["LIST.CREATE"],
     "Loops + if": ["LOOP.FOR", "FLOW.IF"],
     "Dicts": ["DICT.CREATE_READ"],
+    "Loops": ["LOOP.FOR"],
 }
 
 

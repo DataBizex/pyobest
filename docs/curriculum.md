@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 17)
+## Mistake patterns and new error types (Levels 1 to 18)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -207,6 +207,7 @@ certificate.
 | 15 | Indexing a set | – |
 | 16 | A function that prints instead of returning (it gives back None); a function name used without ( ) | – |
 | 17 | A call with a missing or extra argument; a default placed before a parameter without one | – (TypeError, met in Level 5, with an argument-count message) |
+| 18 | Assigning to a global name inside a function without passing it in | UnboundLocalError |
 
 ---
 
@@ -256,7 +257,7 @@ times. Example:
 | `LIST.POP` | pop() | L09 | L10 | `POP_BY_VALUE` |
 | `LIST.REMOVE` | remove() and clear() | L09 | – | `REMOVE_MISSING_VALUE` |
 | `LIST.REORDER` | sort() and reverse() | L09 | – | `SORT_RETURNS_NONE` |
-| `LOOP.FOR` | for loops | L10 | L11, L13, L14, L15 | `QUOTED_LIST_NAME` |
+| `LOOP.FOR` | for loops | L10 | L11, L13, L14, L15, L18 | `QUOTED_LIST_NAME` |
 | `LOOP.RANGE` | range() | L10 | L11, L12 | `RANGE_STOP_INCLUDED` |
 | `LOOP.WHILE` | while loops | L10 | – | `LOOP_NEVER_ENDS` |
 | `LOOP.BREAK_CONTINUE` | break and continue | L10 | – | `NO_BREAK_AT_FAULT` |
@@ -287,6 +288,10 @@ times. Example:
 | `FUNC.DEFAULTS` | Default values | L17 | – | `ARGUMENT_COUNT`, `DEFAULT_BEFORE_REQUIRED` |
 | `FUNC.KEYWORDS` | Keyword arguments | L17 | – | `POSITION_FILLS_WRONG_PARAMETER` |
 | `FUNC.MULTI_RETURN` | Returning several values | L17 | – | – |
+| `SCOPE.LOCAL` | Local names | L18 | – | `LOCAL_CHANGES_GLOBAL` |
+| `SCOPE.GLOBAL` | Global names | L18 | – | `LOCAL_CHANGES_GLOBAL` |
+| `SCOPE.UNBOUND` | Why UnboundLocalError happens | L18 | – | `READ_GLOBAL_THEN_ASSIGN` |
+| `FUNC.DOCSTRING` | Docstrings | L18 | – | – |
 
-60 concepts in Levels 1 to 17. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+64 concepts in Levels 1 to 18. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

@@ -29,6 +29,7 @@ PLANNED = {
     15: "BOSS: Memory Beast",
     16: "First Machine",
     17: "Machine Settings",
+    18: "Private Rooms",
 }
 
 

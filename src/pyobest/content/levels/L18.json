@@ -1,0 +1,259 @@
+{
+  "id": "L18",
+  "number": 18,
+  "title": "Private Rooms",
+  "objective": "Know where names live: local names inside a function, global names outside, why assigning to a name inside a function makes it local (and how UnboundLocalError happens), and how to document a function with a docstring.",
+  "concepts": [
+    "local names",
+    "global names",
+    "assigning inside a function",
+    "UnboundLocalError",
+    "docstrings"
+  ],
+  "scene": "machine_forge",
+  "review": "Loops",
+  "mastery_text": "Mastery: know where every name lives",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Every call gets a private room, Pixel. Names made inside stay inside, and the room is cleared when the call ends."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "I'll reach out of my room and change the energy outside. Surely Python lets me."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Let's see what Python actually says."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Now you know where every name lives. Values go in as parameters and come out with return; that keeps every room tidy."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Tidy rooms. Boring. My next tools are tiny, nameless and very fast."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "Each call gets a private room",
+      "text": "Names made inside a function are local: they live in that call's frame and disappear when it returns. The rest of the program can not see them.",
+      "code": "def charge():\n    boost = 50\n    return boost\n\nresult = charge()\nprint(result)   # 50\n# print(boost) would be a NameError: boost only lived inside charge()"
+    },
+    {
+      "title": "Reading a global name",
+      "text": "Names made in the main program are global. A function can read them, as long as it does not also give that name a value.",
+      "code": "power = 5\n\ndef show_power():\n    return power * 2\n\nprint(show_power())   # 10"
+    },
+    {
+      "title": "Assigning makes a name local",
+      "text": "If a function gives a name a value with = anywhere inside it, Python treats that name as local in the whole function, even on the lines before. Reading it first then fails with UnboundLocalError: the local name has no value yet, and the global one is not used.",
+      "code": "power = 5\n\ndef raise_power():\n    power = power + 1   # UnboundLocalError\n    return power"
+    },
+    {
+      "title": "Changing a global the clear way",
+      "text": "Pass the value in as a parameter and give the new value back with return. The caller decides what to store. (Writing global power as the first line of the function also works, but it makes code harder to follow.)",
+      "code": "power = 5\n\ndef raised(p):\n    return p + 1\n\npower = raised(power)\nprint(power)   # 6"
+    },
+    {
+      "title": "Docstrings",
+      "text": "A text in triple quotes right under the def line is a docstring: it says what the function does and what it gives back. Editors and help() show it.",
+      "code": "def raised(p):\n    \"\"\"Give back p plus 1.\"\"\"\n    return p + 1"
+    },
+    {
+      "title": "Review: loops",
+      "text": "A loop inside a function works on whatever list comes in, so one function can replace several copies of the same loop.",
+      "code": "def count_high(readings):\n    count = 0\n    for r in readings:\n        if r > 10:\n            count = count + 1\n    return count\n\nprint(count_high([4, 12, 15]))   # 2"
+    }
+  ],
+  "predict": {
+    "code": "power = 5\n\ndef boost():\n    power = 9\n    return power\n\nresult = boost()\nprint(result, power)",
+    "question": "What does this program print?",
+    "options": [
+      "9 9",
+      "9 5",
+      "5 5",
+      "An error"
+    ],
+    "answer": 1,
+    "explanation": "power = 9 inside boost() makes a new local name in boost's frame. The global power stays 5. boost() gives back its local 9."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Which name does it use?",
+      "instructions": "Read the program, then fill each blank with a number: inside_answer is the value new_level gets, and outside_answer is the value of the global level at the end. Predict first, then run it and watch the frames.",
+      "starter": "level = 3\n\ndef upgrade():\n    level = 10\n    return level + 1\n\nnew_level = upgrade()\n# Predict: what are new_level and level now? Type the numbers.\ninside_answer = ___\noutside_answer = ___\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "inside_answer",
+          "value": 11
+        },
+        {
+          "type": "var_equals",
+          "name": "outside_answer",
+          "value": 3
+        }
+      ],
+      "hints": {
+        "clue": "upgrade() has its own private room. Does level = 10 inside it reach the level outside?",
+        "pointer": "Line 4 makes a local level inside upgrade(); line 5 gives back that local value plus 1. The global level from line 1 is never changed.",
+        "partial": "level = 3\n\ndef upgrade():\n    level = 10\n    return level + 1\n\nnew_level = upgrade()\n# Predict: what are new_level and level now? Type the numbers.\ninside_answer = ___\noutside_answer = 3\n",
+        "solution": "level = 3\n\ndef upgrade():\n    level = 10\n    return level + 1\n\nnew_level = upgrade()\n# Predict: what are new_level and level now? Type the numbers.\ninside_answer = 11\noutside_answer = 3\n"
+      },
+      "solutions": [
+        "level = 3\n\ndef upgrade():\n    level = 10\n    return level + 1\n\nnew_level = upgrade()\n# Predict: what are new_level and level now? Type the numbers.\ninside_answer = 11\noutside_answer = 3\n",
+        "level = 3\n\ndef upgrade():\n    level = 10\n    return level + 1\n\nnew_level = upgrade()\n# Predict: what are new_level and level now? Type the numbers.\ninside_answer = new_level\noutside_answer = level\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "level = 3\n\ndef upgrade():\n    level = 10\n    return level + 1\n\nnew_level = upgrade()\n# Predict: what are new_level and level now? Type the numbers.\ninside_answer = ___\noutside_answer = ___\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "level = 3\n\ndef upgrade():\n    level = 10\n    return level + 1\n\nnew_level = upgrade()\n# Predict: what are new_level and level now? Type the numbers.\ninside_answer = 11\noutside_answer = 10\n",
+          "expected_feedback": "'outside_answer' should be 3, but it is 10.",
+          "note": "thinks the local level changed the global one"
+        },
+        {
+          "code": "level = 3\n\ndef upgrade():\n    level = 10\n    return level + 1\n\nnew_level = upgrade()\n# Predict: what are new_level and level now? Type the numbers.\ninside_answer = 4\noutside_answer = 3\n",
+          "expected_feedback": "'inside_answer' should be 11, but it is 4.",
+          "note": "thinks upgrade() read the global level"
+        }
+      ],
+      "success_text": "You can tell which room a name lives in!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch reaches out of the room",
+      "instructions": "recharge() should add amount to the energy, so energy ends as 65. Glitch's version stops with UnboundLocalError. Fix it: pass the energy in as a parameter and give the new value back.",
+      "starter": "energy = 40\n\ndef recharge(amount):\n    energy = energy + amount\n    return energy\n\nenergy = recharge(25)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "energy",
+          "value": 65
+        }
+      ],
+      "hints": {
+        "clue": "Line 4 gives energy a value inside recharge(). What does that make energy inside the function?",
+        "pointer": "Because line 4 assigns to energy, energy is local in all of recharge(), so energy + amount reads a local name that has no value yet. Give recharge() a second parameter for the current energy and pass energy in on line 7.",
+        "partial": "energy = 40\n\ndef recharge(current, amount):\n    current = current + amount\n    return current\n\nenergy = recharge(___, 25)\n",
+        "solution": "energy = 40\n\ndef recharge(current, amount):\n    current = current + amount\n    return current\n\nenergy = recharge(energy, 25)\n"
+      },
+      "solutions": [
+        "energy = 40\n\ndef recharge(current, amount):\n    current = current + amount\n    return current\n\nenergy = recharge(energy, 25)\n",
+        "energy = 40\n\ndef recharge(amount):\n    global energy\n    energy = energy + amount\n    return energy\n\nenergy = recharge(25)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "energy = 40\n\ndef recharge(amount):\n    energy = energy + amount\n    return energy\n\nenergy = recharge(25)\n",
+          "expected_feedback": "Inside recharge(), 'energy' is a local name that has no value yet.",
+          "note": "the planted bug: UnboundLocalError"
+        },
+        {
+          "code": "energy = 40\n\ndef recharge(amount):\n    new_energy = energy + amount\n    return new_energy\n\nrecharge(25)\n",
+          "expected_feedback": "'energy' should be 65, but it is 40.",
+          "note": "the result is never stored"
+        },
+        {
+          "code": "energy = 40\n\ndef recharge(amount):\n    energy = 0\n    energy = energy + amount\n    return energy\n\nenergy = recharge(25)\n",
+          "expected_feedback": "'energy' should be 65, but it is 25.",
+          "note": "a fresh local energy starting at 0"
+        }
+      ],
+      "success_text": "Energy goes in and comes back out!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "One documented machine",
+      "instructions": "The same averaging code is copied three times. Replace the copies with one function average(readings) that gives back the average of a list, and document it with a docstring. Then use it: avg_a, avg_b and avg_c should hold the averages of lab_a, lab_b and lab_c.",
+      "setup": "lab_a = [12, 15, 12]\nlab_b = [20, 18, 22]\nlab_c = [9, 7, 8]",
+      "starter": "total = 0\nfor r in lab_a:\n    total = total + r\navg_a = total / len(lab_a)\n\ntotal = 0\nfor r in lab_b:\n    total = total + r\navg_b = total / len(lab_b)\n\ntotal = 0\nfor r in lab_c:\n    total = total + r\navg_c = total / len(lab_c)\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "average",
+          "args": [
+            [
+              2,
+              4
+            ]
+          ],
+          "value": 3.0
+        },
+        {
+          "type": "call_returns",
+          "name": "average",
+          "args": [
+            [
+              10
+            ]
+          ],
+          "value": 10.0
+        },
+        {
+          "type": "var_equals",
+          "name": "avg_a",
+          "value": 13.0
+        },
+        {
+          "type": "var_equals",
+          "name": "avg_b",
+          "value": 20.0
+        },
+        {
+          "type": "var_equals",
+          "name": "avg_c",
+          "value": 8.0
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "docstring"
+          ],
+          "message": "It works! Now document it: add a docstring (a \"\"\"text\"\"\" line right under def) that says what average() gives back."
+        }
+      ],
+      "hints": {
+        "clue": "Look at what changes between the three copies: only the list. That list becomes the parameter.",
+        "pointer": "Write def average(readings): with the loop inside it, working on readings, and return total / len(readings). Put a \"\"\"docstring\"\"\" as the first line inside. Then avg_a = average(lab_a), and the same for b and c.",
+        "partial": "def average(readings):\n    \"\"\"Give back the average of a list of readings.\"\"\"\n    total = 0\n    for r in readings:\n        total = total + r\n    ___\n\navg_a = average(lab_a)\navg_b = average(lab_b)\navg_c = average(lab_c)\n",
+        "solution": "def average(readings):\n    \"\"\"Give back the average of a list of readings.\"\"\"\n    total = 0\n    for r in readings:\n        total = total + r\n    return total / len(readings)\n\navg_a = average(lab_a)\navg_b = average(lab_b)\navg_c = average(lab_c)\n"
+      },
+      "solutions": [
+        "def average(readings):\n    \"\"\"Give back the average of a list of readings.\"\"\"\n    total = 0\n    for r in readings:\n        total = total + r\n    return total / len(readings)\n\navg_a = average(lab_a)\navg_b = average(lab_b)\navg_c = average(lab_c)\n",
+        "def average(readings):\n    \"\"\"Average of the readings (a list of numbers).\"\"\"\n    total = 0\n    i = 0\n    while i < len(readings):\n        total = total + readings[i]\n        i = i + 1\n    return total / len(readings)\n\navg_a = average(lab_a)\navg_b = average(lab_b)\navg_c = average(lab_c)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def average(readings):\n    \"\"\"Give back the average.\"\"\"\n    total = 0\n    for r in readings:\n        total = total + r\n    print(total / len(readings))\n\navg_a = average(lab_a)\navg_b = average(lab_b)\navg_c = average(lab_c)\n",
+          "expected_feedback": "average([2, 4]) should give back 3.0, but it gives back None.",
+          "note": "print instead of return"
+        },
+        {
+          "code": "def average(readings):\n    \"\"\"Give back the average.\"\"\"\n    total = 0\n    for r in readings:\n        total = total + r\n    return total / 3\n\navg_a = average(lab_a)\navg_b = average(lab_b)\navg_c = average(lab_c)\n",
+          "expected_feedback": "average([2, 4]) should give back 3.0, but it gives back 2.0.",
+          "note": "always divides by 3"
+        },
+        {
+          "code": "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return total / len(readings)\n\navg_a = average(lab_a)\navg_b = average(lab_b)\navg_c = average(lab_c)\n",
+          "expected_feedback": "Now document it: add a docstring",
+          "note": "works, but has no docstring"
+        }
+      ],
+      "success_text": "Three copies became one documented machine!"
+    }
+  ],
+  "real_python_tip": "In real Python, a function should get what it needs through its parameters and hand results back with return. The global keyword exists, but code that changes globals from inside functions is hard to test and to follow. Docstrings are part of real code: help(average) and your editor show them, and tools can turn them into documentation."
+}
