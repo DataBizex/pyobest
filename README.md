@@ -1,21 +1,9 @@
 # Pyobest
 
-Pyobest is a Windows desktop game that teaches Python with real code.
-You write Python in a built-in editor, the code runs in isolated execution for
-learning exercises (a separate worker process with limits), and the game replays every change to your variables as an
-animation on a game stage. The text variable panel is always the source of
-truth; the animation only explains it.
-
-Playable now, in order: Level 1 "Hello, Pixel" (print, strings, comments), Level 2
-"Memory Vault" (variables as name tags), Level 3 "Number Forge" (int and float math),
-Level 4 "Text Tools" (string methods), Level 5 "Decision Gate" (comparisons and if),
-Level 6 "Loop Line" (for and range), Level 7 "Stack the Belt" (list indexes), Level 8
-"Cargo Train" (adding to lists, shared lists) and Level 9 "Crate Smasher" (removing and
-reordering). Each level tracks mastery: Not yet, Developing, Demonstrated, Retained.
-
-Also included: a short first-launch welcome, a Settings screen (sound, reduced motion,
-replay speed, text size, reset progress), keyboard shortcuts (F1 lists them), an opt-in
-local playtest log, and an application log for crashes in the user data folder.
+Pyobest is a Windows desktop game that teaches Python to beginners with real code.
+You write Python in a built-in editor, and the game replays every change to your
+variables as an animation, step by step. A text panel always shows the exact values;
+the animation only explains them.
 
 | Home | Level 2 after a run | Level 9 after a run |
 |------|---------------------|---------------------|
@@ -23,7 +11,44 @@ local playtest log, and an application log for crashes in the user data folder.
 
 More in [docs/screenshots](docs/screenshots/).
 
-## Run
+## Key features
+
+- Real Python in an editor with highlighting, run with Ctrl+Enter.
+- Step-by-step replay: name tags and values in the Memory Vault, crates on a conveyor belt.
+- Each level: lesson cards, a prediction, Fill / Fix / Write challenges, "In real Python".
+- Four free hint steps from Byte; feedback quotes your real values in plain English.
+- Mastery per level: Not yet, Developing, Demonstrated, Retained.
+- Settings: sound, reduced motion, replay speed, text size; keyboard shortcuts (F1).
+- Learner code runs in isolated execution for learning exercises: a separate worker
+  process with time, memory and output limits.
+- Progress stays on your computer; an opt-in playtest log can be exported.
+
+## The nine levels
+
+| # | Level | What it teaches |
+|---|-------|-----------------|
+| 1 | Hello, Pixel | `print()`, strings, comments, reading output |
+| 2 | Memory Vault | Variables as name tags, reassignment, `type()` |
+| 3 | Number Forge | int and float math, `//`, `%`, `round()`, operator order |
+| 4 | Text Tools | String methods, joining text with `+` and `str()`, `len()` |
+| 5 | Decision Gate | Comparisons, `if` / `elif` / `else` |
+| 6 | Loop Line | `for` loops with `range()`, running totals |
+| 7 | Stack the Belt | Lists, indexes from 0, negative indexes, `len()` |
+| 8 | Cargo Train | `append()`, `insert()`, shared lists versus `copy()` |
+| 9 | Crate Smasher | `pop()`, `remove()`, `clear()`, `reverse()`, `sort()` |
+
+## Install (Windows)
+
+1. Run `Pyobest-0.1.0-setup.exe`. No administrator rights are needed; Pyobest installs
+   for your user only.
+2. **Windows SmartScreen warning:** the installer is not code-signed, so Windows may show
+   "Windows protected your PC". Click **More info**, then **Run anyway**.
+3. Start Pyobest from the Start menu (a desktop shortcut is optional during setup).
+
+Requirements: Windows 10 or 11, 64-bit. Your progress and settings are stored in
+`%LOCALAPPDATA%\Pyobest`. Uninstalling asks before deleting them.
+
+## Run from source
 
 ```powershell
 python -m venv .venv
@@ -31,35 +56,34 @@ python -m venv .venv
 .venv\Scripts\python -m pyobest
 ```
 
-## Test
+Build the Windows app and installer (needs `pip install -e .[build]`; the installer
+step needs Inno Setup 6):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build_windows.ps1
+```
+
+## Run the tests
 
 ```powershell
 .venv\Scripts\python -m pytest
 .venv\Scripts\python -m ruff check .
 .venv\Scripts\python -m mypy
-```
-
-Check that every level solution passes and every planted wrong answer fails:
-
-```powershell
 .venv\Scripts\python tools\run_solutions.py
+.venv\Scripts\python -m pyobest --self-test
 ```
 
-Progress is saved in `progress.db` in your user data folder
-(`%LOCALAPPDATA%\Pyobest` on Windows). Set `PYOBEST_DATA_DIR` to use another folder.
+## Project structure
 
-Regenerate the placeholder sound effects with `.venv\Scripts\python tools\make_sounds.py`.
-
-## Project layout
-
-- `src/pyobest/engine` – isolated worker for learner code, tracer, events, evaluator, error translator
-- `src/pyobest/content` – level models and level JSON files
-- `src/pyobest/ui` – PySide6 screens, code editor and game stages (belt, vault)
-- `src/pyobest/services` – background runs, grading, level session state
-- `src/pyobest/data` – SQLite progress storage
-- `src/pyobest/audio` – sound service (effects, music, reserved narration channel)
-- `docs/` – product, architecture, curriculum and design decisions
+- `src/pyobest/engine` – isolated worker for learner code, tracer, evaluator, error translator
+- `src/pyobest/content` – level models and the level JSON files
+- `src/pyobest/ui` – PySide6 screens, code editor and stages (belt, vault)
+- `src/pyobest/services` – runs, grading, sessions, self-test, logs
+- `src/pyobest/data` – SQLite progress and settings
+- `packaging/`, `installer/`, `tools/` – PyInstaller spec, Inno Setup script, build tools
+- `docs/` – product, architecture, curriculum, decisions, progress, release notes
 
 ## License
 
-MIT, see `LICENSE`.
+Code: MIT, see [LICENSE](LICENSE). Original art and media (sounds, screenshots):
+CC BY-NC 4.0, see [LICENSE-ART.md](LICENSE-ART.md).
