@@ -21,6 +21,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-qt>=4.3", "ruff>=0.5", "mypy>=1.10"]
+# Windows build (tools/build_windows.ps1).
+build = ["pyinstaller>=6.22"]
 
 [project.scripts]
 pyobest = "pyobest.__main__:main"

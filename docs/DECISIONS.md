@@ -203,3 +203,12 @@ Short log of choices made during development.
     was completed before mastery existed shows as Developing until it is completed
     cleanly once more. Shown with an icon and a word on the Learn cards, in a new Mastery
     column on the Progress page and next to the mastery goal in the level header.
+
+## 2026-11-28 – Windows build 0.1.0
+
+48. **PyInstaller was installed into the project venv.** The release brief said not to
+    install software, but PyInstaller was not available to this project, so no frozen
+    build would have been possible. With the product owner's approval it was installed
+    with `pip install pyinstaller` (6.22.3) into `.venv` only, nothing system-wide, and
+    is listed as the `build` extra (`pip install -e .[build]`). Inno Setup was not
+    installed (see the build script and release notes).
