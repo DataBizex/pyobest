@@ -40,6 +40,8 @@ def features(code: str) -> set[str]:
             found.add("tuple_unpack")
         elif isinstance(n, ast.FunctionDef):
             found.add("def")
+            if n.name.startswith("test_"):
+                found.add("test_function")
             if n.args.defaults or n.args.kw_defaults:
                 found.add("default_arg")
             body = n.body
@@ -70,6 +72,24 @@ def features(code: str) -> set[str]:
             found.add("raise")
         elif isinstance(n, ast.With):
             found.add("with")
+        elif isinstance(n, ast.Assert):
+            found.add("assert")
+        elif isinstance(n, ast.ClassDef):
+            found.add("class")
+            if n.bases:
+                found.add("inherit")
+            for item in n.body:
+                if not isinstance(item, ast.FunctionDef):
+                    continue
+                found.add("method")
+                if item.name == "__init__":
+                    found.add("init")
+                elif item.name == "__str__":
+                    found.add("dunder_str")
+                elif item.name in ("__repr__", "__eq__", "__len__"):
+                    found.add("dunder_special")
+                if any(isinstance(d, ast.Name) and d.id == "property" for d in item.decorator_list):
+                    found.add("property")
         elif isinstance(n, ast.Constant) and isinstance(n.value, bool):
             found.add("bool")
         elif isinstance(n, ast.BoolOp):

@@ -597,6 +597,18 @@ def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -
             "A tuple is sealed: its items can not be changed. Make a new tuple with the "
             "values you want instead."
         )
+    elif "is not iterable" in msg and "unpack" not in msg:
+        title = "This value can not be used in a loop."
+        cause = (
+            "for ... in needs a list, text or another collection. A number is one single "
+            "value, so there is nothing to go through."
+        )
+    elif "cannot unpack" in msg:
+        title = "Python could not unpack this value into names."
+        cause = (
+            "a, b = value needs a value with exactly that many parts, such as a pair. "
+            "Check what the loop or the call really gives you."
+        )
     elif "not callable" in msg:
         cause = "Round brackets ( ) call a function. Use [ ] to get an item from a list."
     return Explanation(title, friendly, "", possible_cause=cause, question=question)

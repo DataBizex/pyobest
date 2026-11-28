@@ -18,6 +18,7 @@ REVIEW_TOPICS = {
     "Tuples": ["TUPLE.RECORD"],
     "Functions": ["FUNC.DEF"],
     "Comprehensions": ["COMP.LIST"],
+    "if/else": ["FLOW.IF"],
 }
 
 

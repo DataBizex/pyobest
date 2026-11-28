@@ -83,6 +83,8 @@ SYNTAX_NAMES = {
     "finally": "finally",
     "with": "with open(...) as f:",
     "import": "import",
+    "class": "a class of your own",
+    "assert": "assert",
 }
 
 
@@ -197,6 +199,10 @@ def _syntax_used(tree: ast.AST) -> set[str]:
             found.add("with")
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             found.add("import")
+        elif isinstance(node, ast.ClassDef):
+            found.add("class")
+        elif isinstance(node, ast.Assert):
+            found.add("assert")
     # An else block holding only an if reads the same as elif in the AST; both count.
     handlers = [h for n in ast.walk(tree) if isinstance(n, ast.Try) for h in n.handlers]
     if handlers and all(h.type is not None for h in handlers):

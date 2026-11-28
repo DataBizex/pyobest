@@ -1,0 +1,239 @@
+{
+  "id": "L26",
+  "number": 26,
+  "title": "Blueprints",
+  "objective": "Create your own data types: a class is a blueprint, every object made from it is an instance with its own attributes, and a first method reads them through self.",
+  "concepts": [
+    "class",
+    "objects (instances)",
+    "attributes",
+    "class attributes",
+    "a first method and self"
+  ],
+  "scene": "blueprint_hall",
+  "review": "Dicts",
+  "mastery_text": "Mastery: create your own data types",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Welcome to the Robot Academy, Pixel. Here you design your own kinds of things: a blueprint once, as many robots as you like."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "I drew a blueprint too. My robots just never know who they are."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Then their methods are missing something. Let's find out what."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Blueprint, instances, attributes, and self: the object a method works on. That's the core of every class."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Paper robots. Mine will have brains: they'll charge, move and run out of power."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A class is a blueprint",
+      "text": "class Robot: describes a new kind of thing. Calling Robot() builds one object from it, an instance. The Blueprint Hall shows each instance as a box with name tags pointing to it.",
+      "code": "class Robot:\n    pass\n\nbolt = Robot()\nzip_bot = Robot()   # two separate robots"
+    },
+    {
+      "title": "Attributes",
+      "text": "An attribute is a name stored inside one object: bolt.color = \"red\". Every instance has its own attributes, so changing bolt never changes zip_bot.",
+      "code": "class Robot:\n    pass\n\nbolt = Robot()\nbolt.color = \"red\"\nprint(bolt.color)   # red"
+    },
+    {
+      "title": "Class attributes",
+      "text": "A name given a value inside the class body is shared by every instance, unless an instance sets its own.",
+      "code": "class Robot:\n    wheels = 4\n\nbolt = Robot()\nprint(bolt.wheels)   # 4, from the blueprint"
+    },
+    {
+      "title": "A first method, and self",
+      "text": "A function inside a class is a method. bolt.describe() runs it for bolt: Python passes bolt as the first parameter, which is called self by convention. That is why every method needs self first.",
+      "code": "class Robot:\n    def describe(self):\n        return self.color + \" robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nprint(bolt.describe())   # red robot"
+    },
+    {
+      "title": "Review: dicts",
+      "text": "A dictionary stores values by key; an object stores them as attributes. robot[\"color\"] and bolt.color hold the same kind of information, but only the object can have methods.",
+      "code": "robot = {\"color\": \"red\"}\nprint(robot[\"color\"])   # red"
+    }
+  ],
+  "predict": {
+    "code": "class Robot:\n    wheels = 4\n\nbolt = Robot()\nbolt.color = \"red\"\nzip_bot = Robot()\nzip_bot.color = \"blue\"\nprint(bolt.color, zip_bot.wheels)",
+    "question": "What does this program print?",
+    "options": [
+      "red 4",
+      "blue 4",
+      "red red",
+      "An error"
+    ],
+    "answer": 0,
+    "explanation": "bolt has its own color, red. zip_bot has no wheels attribute of its own, so it reads the class attribute: 4."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Name the blueprint",
+      "instructions": "Fill the blank with the class name the rest of the program uses, so bolt.color ends as 'red' and count as 4.",
+      "starter": "class ___:\n    wheels = 4\n\nbolt = Robot()\nbolt.color = \"red\"\ncount = bolt.wheels\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "bolt.color",
+          "value": "red"
+        },
+        {
+          "type": "var_equals",
+          "name": "count",
+          "value": 4
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "class"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Line 4 builds an object from the blueprint. Which name does it call?",
+        "pointer": "class ___: gives the blueprint its name. Line 4 calls Robot(), so the class must be called Robot, with a capital R.",
+        "partial": "class R____:\n    wheels = 4\n\nbolt = Robot()\nbolt.color = \"red\"\ncount = bolt.wheels\n",
+        "solution": "class Robot:\n    wheels = 4\n\nbolt = Robot()\nbolt.color = \"red\"\ncount = bolt.wheels\n"
+      },
+      "solutions": [
+        "class Robot:\n    wheels = 4\n\nbolt = Robot()\nbolt.color = \"red\"\ncount = bolt.wheels\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class ___:\n    wheels = 4\n\nbolt = Robot()\nbolt.color = \"red\"\ncount = bolt.wheels\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "class robot:\n    wheels = 4\n\nbolt = Robot()\nbolt.color = \"red\"\ncount = bolt.wheels\n",
+          "expected_feedback": "Python does not know the name 'Robot'.",
+          "note": "capital letters matter"
+        },
+        {
+          "code": "class Robots:\n    wheels = 4\n\nbolt = Robot()\nbolt.color = \"red\"\ncount = bolt.wheels\n",
+          "expected_feedback": "Python does not know the name 'Robot'.",
+          "note": "a different name than line 4 uses"
+        }
+      ],
+      "success_text": "The blueprint has a name, and bolt is built!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's selfless robot",
+      "instructions": "label should be 'red robot'. Glitch's method stops with a TypeError when bolt calls it. Read the error and fix the method.",
+      "starter": "class Robot:\n    def describe():\n        return self.color + \" robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nlabel = bolt.describe()\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "label",
+          "value": "red robot"
+        }
+      ],
+      "hints": {
+        "clue": "bolt.describe() passes bolt into the method. Where does it go?",
+        "pointer": "Line 2: describe() has no parameters, but Python always passes the object first. Give the method its self parameter.",
+        "partial": "class Robot:\n    def describe(___):\n        return self.color + \" robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nlabel = bolt.describe()\n",
+        "solution": "class Robot:\n    def describe(self):\n        return self.color + \" robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nlabel = bolt.describe()\n"
+      },
+      "solutions": [
+        "class Robot:\n    def describe(self):\n        return self.color + \" robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nlabel = bolt.describe()\n",
+        "class Robot:\n    def describe(self):\n        return f\"{self.color} robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nlabel = bolt.describe()\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def describe():\n        return self.color + \" robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nlabel = bolt.describe()\n",
+          "expected_feedback": "describe() is a method of Robot, but its def line has no self.",
+          "note": "the planted bug: no self"
+        },
+        {
+          "code": "class Robot:\n    def describe(robot):\n        return self.color + \" robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nlabel = bolt.describe()\n",
+          "expected_feedback": "Python does not know the name 'self'.",
+          "note": "the parameter got another name than the body uses"
+        },
+        {
+          "code": "class Robot:\n    def describe(self):\n        return color + \" robot\"\n\nbolt = Robot()\nbolt.color = \"red\"\nlabel = bolt.describe()\n",
+          "expected_feedback": "Python does not know the name 'color'.",
+          "note": "color without self."
+        }
+      ],
+      "success_text": "The robot knows who it is!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "A team of three",
+      "instructions": "Write a class Robot with a class attribute wheels = 4 and a method describe(self) that gives back text like \"red robot with 4 wheels\". Build three robots, red_bot, blue_bot and green_bot, with the colors \"red\", \"blue\" and \"green\", and make team, a list of their three describe() texts in that order.",
+      "starter": "class Robot:\n    wheels = 4\n    # describe(self)\n\n# three robots and team\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "red_bot.describe",
+          "value": "red robot with 4 wheels"
+        },
+        {
+          "type": "var_equals",
+          "name": "blue_bot.color",
+          "value": "blue"
+        },
+        {
+          "type": "var_equals",
+          "name": "green_bot.color",
+          "value": "green"
+        },
+        {
+          "type": "var_equals",
+          "name": "team",
+          "value": [
+            "red robot with 4 wheels",
+            "blue robot with 4 wheels",
+            "green robot with 4 wheels"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "One blueprint, three instances, each with its own color attribute.",
+        "pointer": "describe(self) can use self.color and self.wheels in an f-string. Make each robot with Robot(), then set its color, for example red_bot.color = \"red\". team calls describe() on each one.",
+        "partial": "class Robot:\n    wheels = 4\n\n    def describe(self):\n        return f\"{self.color} robot with {self.wheels} wheels\"\n\nred_bot = Robot()\nred_bot.color = \"red\"\nblue_bot = Robot()\nblue_bot.color = \"blue\"\ngreen_bot = Robot()\ngreen_bot.color = \"green\"\nteam = ___\n",
+        "solution": "class Robot:\n    wheels = 4\n\n    def describe(self):\n        return f\"{self.color} robot with {self.wheels} wheels\"\n\nred_bot = Robot()\nred_bot.color = \"red\"\nblue_bot = Robot()\nblue_bot.color = \"blue\"\ngreen_bot = Robot()\ngreen_bot.color = \"green\"\nteam = [red_bot.describe(), blue_bot.describe(), green_bot.describe()]\n"
+      },
+      "solutions": [
+        "class Robot:\n    wheels = 4\n\n    def describe(self):\n        return f\"{self.color} robot with {self.wheels} wheels\"\n\nred_bot = Robot()\nred_bot.color = \"red\"\nblue_bot = Robot()\nblue_bot.color = \"blue\"\ngreen_bot = Robot()\ngreen_bot.color = \"green\"\nteam = [red_bot.describe(), blue_bot.describe(), green_bot.describe()]\n",
+        "class Robot:\n    wheels = 4\n\n    def describe(self):\n        return self.color + \" robot with \" + str(self.wheels) + \" wheels\"\n\nrobots = []\nfor color in [\"red\", \"blue\", \"green\"]:\n    robot = Robot()\n    robot.color = color\n    robots.append(robot)\nred_bot, blue_bot, green_bot = robots\nteam = []\nfor robot in robots:\n    team.append(robot.describe())\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    wheels = 4\n\n    def describe(self):\n        return f\"{self.color} robot with {self.wheels} wheels\"\n\nred_bot = Robot()\nred_bot.color = \"red\"\nblue_bot = Robot()\nblue_bot.color = \"red\"\ngreen_bot = Robot()\ngreen_bot.color = \"red\"\nteam = [red_bot.describe(), blue_bot.describe(), green_bot.describe()]\n",
+          "expected_feedback": "'blue_bot.color' should be 'blue', but it is 'red'.",
+          "note": "every robot the same color"
+        },
+        {
+          "code": "class Robot:\n    wheels = 4\n\n    def describe(self):\n        return f\"{self.color} robot\"\n\nred_bot = Robot()\nred_bot.color = \"red\"\nblue_bot = Robot()\nblue_bot.color = \"blue\"\ngreen_bot = Robot()\ngreen_bot.color = \"green\"\nteam = [red_bot.describe(), blue_bot.describe(), green_bot.describe()]\n",
+          "expected_feedback": "red_bot.describe() should give back 'red robot with 4 wheels', but it gives back 'red robot'.",
+          "note": "describe() leaves out the wheels"
+        },
+        {
+          "code": "class Robot:\n    wheels = 4\n\n    def describe(self):\n        return f\"{self.color} robot with {self.wheels} wheels\"\n\nred_bot = Robot()\nred_bot.color = \"red\"\nblue_bot = red_bot\nblue_bot.color = \"blue\"\ngreen_bot = Robot()\ngreen_bot.color = \"green\"\nteam = [red_bot.describe(), blue_bot.describe(), green_bot.describe()]\n",
+          "expected_feedback": "red_bot.describe() should give back 'red robot with 4 wheels', but it gives back 'blue robot with 4 wheels'.",
+          "note": "two names for one robot: changing blue_bot repainted red_bot"
+        }
+      ],
+      "success_text": "Three robots, one blueprint!"
+    }
+  ],
+  "real_python_tip": "In real Python, classes are named in CamelCase (Robot, LabSample), and attributes are almost always set inside a special method called __init__, which you meet in the next level, instead of from outside. Python's dataclasses module can even write __init__ for you: @dataclass class Robot: color: str. The idea underneath is the same: a blueprint, and instances with their own attributes."
+}

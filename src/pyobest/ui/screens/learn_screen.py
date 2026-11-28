@@ -37,6 +37,7 @@ PLANNED = {
     23: "Lab Notebook",
     24: "Toolbox",
     25: "BOSS: Messy Data",
+    26: "Blueprints",
 }
 
 

@@ -50,6 +50,8 @@ SyntaxName = Literal[
     "finally",
     "with",
     "import",
+    "class",
+    "assert",
 ]
 
 BLANK = "___"

@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 25)
+## Mistake patterns and new error types (Levels 1 to 26)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -215,6 +215,7 @@ certificate.
 | 23 | A misspelled file name; mode `"w"` where reading was meant; the header line read as data | FileNotFoundError |
 | 24 | Importing a name the module does not have; forgetting to import a tool; no seed for random | ImportError |
 | 25 | Chained methods in the wrong order (`replace` before `strip`); values used without checking | – |
+| 26 | A method without `self`; a class name with the wrong capital letters | – (TypeError, with its own explanation) |
 
 ---
 
@@ -276,7 +277,7 @@ times. Example:
 | `TUPLE.UNPACK` | Unpacking | L12 | L14 | – |
 | `ITER.ENUMERATE` | enumerate() | L12 | – | `NUMBER_FROM_ZERO` |
 | `ITER.ZIP` | zip() | L12 | – | `ZIP_ORDER_SWAPPED` |
-| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17, L23 | `KEY_CASE`, `POSITION_FOR_KEY` |
+| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17, L23, L26 | `KEY_CASE`, `POSITION_FOR_KEY` |
 | `DICT.ADD_UPDATE_DEL` | Add, update and del | L13 | L14 | `UPDATE_ADDS_NEW_KEY` |
 | `DICT.GET` | .get() | L14 | L15 | `GET_DEFAULT_ONE` |
 | `DICT.VIEWS` | keys(), values(), items() | L14 | L15 | – |
@@ -332,6 +333,11 @@ times. Example:
 | `STR.JOIN` | join() | L25 | – | – |
 | `CLEAN.VALIDATE` | Validating values | L25 | – | – |
 | `DATA.RECORDS` | A list of dictionaries | L25 | – | – |
+| `OOP.CLASS` | Classes | L26 | – | `CLASS_NAME_CASE` |
+| `OOP.INSTANCE` | Instances | L26 | – | `ALIAS_IS_NOT_COPY` |
+| `OOP.ATTRIBUTE` | Attributes | L26 | – | – |
+| `OOP.CLASS_ATTR` | Class attributes | L26 | – | – |
+| `OOP.SELF` | Methods and self | L26 | – | `MISSING_SELF` |
 
-97 concepts in Levels 1 to 25. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+102 concepts in Levels 1 to 26. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

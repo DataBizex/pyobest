@@ -146,6 +146,7 @@ def test_at_most_one_new_error_type_per_level():
         23: ["FileNotFoundError"],
         24: ["ImportError"],
         25: [],
+        26: [],
     }
 
 
