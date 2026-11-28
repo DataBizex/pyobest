@@ -16,6 +16,7 @@ REVIEW_TOPICS = {
     "Dicts": ["DICT.CREATE_READ"],
     "Loops": ["LOOP.FOR"],
     "Tuples": ["TUPLE.RECORD"],
+    "Functions": ["FUNC.DEF"],
 }
 
 

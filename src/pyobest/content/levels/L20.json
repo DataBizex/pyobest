@@ -1,0 +1,249 @@
+{
+  "id": "L20",
+  "number": 20,
+  "title": "BOSS: Forge Flood",
+  "objective": "Write compact, readable transformations with list, dict and set comprehensions, including comprehensions that filter and comprehensions that choose a value.",
+  "concepts": [
+    "list comprehensions",
+    "comprehensions with a filter",
+    "if/else inside a comprehension",
+    "dict comprehensions",
+    "set comprehensions"
+  ],
+  "scene": "machine_forge",
+  "boss": true,
+  "review": "Functions",
+  "mastery_text": "Mastery: write compact, readable transformations",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Glitch",
+        "text": "Welcome to my flood! Loop after loop after loop, ten lines each. Drown in them, Pixel!"
+      },
+      {
+        "speaker": "Byte",
+        "text": "A comprehension says the same thing in one readable line: what you want, from where, and which ones to keep."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Three challenges, three hearts. Let's drain the forge."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "The flood is gone, and the Function Forge is yours. Every machine you built here is a tool for the labs ahead."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Fine, the forge is yours. But in my labs, everything breaks, and the errors come from deep inside. Good luck reading them."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A list comprehension",
+      "text": "[x * 2 for x in levels] builds a new list: for each x in levels, put x * 2 in it. It does what a loop with append() does, in one line.",
+      "code": "levels = [3, 8, 5]\ndoubled = [x * 2 for x in levels]\nprint(doubled)   # [6, 16, 10]"
+    },
+    {
+      "title": "Keep only some: if at the end",
+      "text": "An if at the end is a filter: only the items where it is True go into the new list. This if has no else.",
+      "code": "levels = [12, -3, 7]\npositive = [x for x in levels if x > 0]\nprint(positive)   # [12, 7]"
+    },
+    {
+      "title": "Choose a value: if/else before for",
+      "text": "To choose between two values for every item, put the if/else at the front, before for. Every item stays; only its value changes.",
+      "code": "levels = [12, -3, 7]\nsafe = [x if x > 0 else 0 for x in levels]\nprint(safe)   # [12, 0, 7]"
+    },
+    {
+      "title": "Dict and set comprehensions",
+      "text": "Curly brackets build a dictionary (key: value) or a set (just values, no duplicates).",
+      "code": "names = [\"Bolt\", \"Zip\", \"bolt\"]\nlengths = {n: len(n) for n in names}\nunique = {n.lower() for n in names}\nprint(lengths)   # {'Bolt': 4, 'Zip': 3, 'bolt': 4}\nprint(len(unique))   # 2"
+    },
+    {
+      "title": "When a loop is clearer",
+      "text": "A comprehension is best when it fits on one readable line. If you need several steps, nested ifs or print() calls inside, a normal loop is clearer, and that is fine.",
+      "code": ""
+    },
+    {
+      "title": "Review: functions",
+      "text": "A function can give back a comprehension, so the transformation gets a name.",
+      "code": "def cleaned(levels):\n    return [x for x in levels if x >= 0]\n\nprint(cleaned([4, -1, 6]))   # [4, 6]"
+    }
+  ],
+  "predict": {
+    "code": "levels = [4, -1, 6]\nprint([x * 2 for x in levels if x > 0])",
+    "question": "What does this program print?",
+    "options": [
+      "[8, -2, 12]",
+      "[8, 12]",
+      "[4, 6]",
+      "An error"
+    ],
+    "answer": 1,
+    "explanation": "The if at the end keeps only 4 and 6, and each kept value is doubled: [8, 12]."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "First wave",
+      "instructions": "Fill the blank so doubled holds every energy times 2: [6, 16, 10].",
+      "setup": "energies = [3, 8, 5]",
+      "starter": "doubled = [x * 2 for x in ___]\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "doubled",
+          "value": [
+            6,
+            16,
+            10
+          ]
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "comprehension"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "for x in ... needs the list the values come from.",
+        "pointer": "The values come from the list in the setup: energies.",
+        "partial": "doubled = [x * 2 for x in e_______]\n",
+        "solution": "doubled = [x * 2 for x in energies]\n"
+      },
+      "solutions": [
+        "doubled = [x * 2 for x in energies]\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "doubled = [x * 2 for x in ___]\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "doubled = [x * 2 for x in range(3)]\n",
+          "expected_feedback": "'doubled' should be [6, 16, 10], but it is [0, 2, 4].",
+          "note": "counts 0, 1, 2 instead of the energies"
+        },
+        {
+          "code": "doubled = [x * 2 for x in doubled]\n",
+          "expected_feedback": "Python does not know the name 'doubled'.",
+          "note": "the new list does not exist yet"
+        }
+      ],
+      "success_text": "First wave drained!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's tangled comprehension",
+      "instructions": "Sensors sometimes report a negative value by mistake. safe should keep every reading but replace negative ones with 0: [12, 0, 7, 0, 9]. Glitch's comprehension does not even run. Fix it.",
+      "setup": "readings = [12, -3, 7, -1, 9]",
+      "starter": "safe = [r for r in readings if r > 0 else 0]\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "safe",
+          "value": [
+            12,
+            0,
+            7,
+            0,
+            9
+          ]
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "comprehension"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Do you want to skip the negative readings, or keep them with another value?",
+        "pointer": "Every reading stays, so this is choosing a value, not filtering. A choosing if/else goes before for: value if condition else other.",
+        "partial": "safe = [r if r > 0 else ___ for r in readings]\n",
+        "solution": "safe = [r if r > 0 else 0 for r in readings]\n"
+      },
+      "solutions": [
+        "safe = [r if r > 0 else 0 for r in readings]\n",
+        "safe = [0 if r < 0 else r for r in readings]\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "safe = [r for r in readings if r > 0 else 0]\n",
+          "expected_feedback": "Python could not read line 1.",
+          "note": "the planted bug: if/else at the end"
+        },
+        {
+          "code": "safe = [r for r in readings if r > 0]\n",
+          "expected_feedback": "'safe' should be [12, 0, 7, 0, 9], but it is [12, 7, 9].",
+          "note": "filtered instead of replaced"
+        },
+        {
+          "code": "safe = [0 if r > 0 else r for r in readings]\n",
+          "expected_feedback": "'safe' should be [12, 0, 7, 0, 9], but it is [0, -3, 0, -1, 0].",
+          "note": "the two values swapped"
+        }
+      ],
+      "success_text": "Second wave drained! Glitch is wobbling."
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Drain the flood",
+      "instructions": "Glitch's 8-line loop labels every sample that is not negative as \"high\" (above 10) or \"normal\". Replace the loop with a single dictionary comprehension: valid must be the same, and your code may be at most 2 lines (the comprehension and the print).",
+      "setup": "samples = {\"S1\": 12.5, \"S2\": -1.0, \"S3\": 8.0, \"S4\": 15.5, \"S5\": -2.0}",
+      "starter": "valid = {}\nfor sample in samples:\n    value = samples[sample]\n    if value >= 0:\n        if value > 10:\n            valid[sample] = \"high\"\n        else:\n            valid[sample] = \"normal\"\nprint(valid)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "valid",
+          "value": {
+            "S1": "high",
+            "S3": "normal",
+            "S4": "high"
+          }
+        },
+        {
+          "type": "max_lines",
+          "count": 2,
+          "axis": "goal"
+        }
+      ],
+      "hints": {
+        "clue": "You need all three parts: a key: value pair, a for, and a filter at the end.",
+        "pointer": "Loop with for s, v in samples.items(). The value is \"high\" if v > 10 else \"normal\" (choosing goes at the front), and if v >= 0 at the end skips the negative samples.",
+        "partial": "valid = {s: \"high\" if v > 10 else \"normal\" for s, v in samples.items() ___}\nprint(valid)\n",
+        "solution": "valid = {s: \"high\" if v > 10 else \"normal\" for s, v in samples.items() if v >= 0}\nprint(valid)\n"
+      },
+      "solutions": [
+        "valid = {s: \"high\" if v > 10 else \"normal\" for s, v in samples.items() if v >= 0}\nprint(valid)\n",
+        "valid = {s: (\"high\" if samples[s] > 10 else \"normal\") for s in samples if samples[s] >= 0}\nprint(valid)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "valid = {}\nfor sample in samples:\n    value = samples[sample]\n    if value >= 0:\n        if value > 10:\n            valid[sample] = \"high\"\n        else:\n            valid[sample] = \"normal\"\nprint(valid)\n",
+          "expected_feedback": "Try to do it in 2 lines or fewer (you used 9).",
+          "note": "the loop itself"
+        },
+        {
+          "code": "valid = {s: \"high\" if v > 10 else \"normal\" for s, v in samples.items()}\nprint(valid)\n",
+          "expected_feedback": "'valid' should be {'S1': 'high', 'S3': 'normal', 'S4': 'high'}, but it is {'S1': 'high', 'S2': 'normal', 'S3': 'normal', 'S4': 'high', 'S5': 'normal'}.",
+          "note": "forgot the filter"
+        },
+        {
+          "code": "valid = {s: \"high\" for s, v in samples.items() if v > 10 else \"normal\"}\nprint(valid)\n",
+          "expected_feedback": "Python could not read line 1.",
+          "note": "the choosing if/else at the end"
+        }
+      ],
+      "success_text": "The forge is drained! Glitch is defeated!"
+    }
+  ],
+  "real_python_tip": "In real Python, comprehensions are everywhere, and a common style rule is: if it does not fit on one readable line, write the loop. Remember the order: [value for item in items if keep] filters, while [a if test else b for item in items] chooses. A generator expression, sum(x * 2 for x in levels), works like a list comprehension without building the list."
+}

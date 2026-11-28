@@ -31,6 +31,7 @@ PLANNED = {
     17: "Machine Settings",
     18: "Private Rooms",
     19: "Quick Tools",
+    20: "BOSS: Forge Flood",
 }
 
 
