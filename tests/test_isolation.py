@@ -251,3 +251,40 @@ def test_learner_time_and_memory_limits_end_to_end():
     hog = run("data = [0] * (200 * 1024 * 1024)\n")
     assert not hog.ok
     assert hog.memory_exceeded or (hog.error is not None and "Memory" in hog.error.type)
+
+
+def test_guard_allows_reading_only_the_frozen_executable(tmp_path, monkeypatch):
+    """In the frozen build, modules are read from inside Pyobest.exe after the guard is on.
+
+    Exactly that file may be read; its folder, other files in it and writing stay blocked.
+    The guard object is called directly here, never installed in the test process.
+    """
+    from pyobest.engine.sandbox import guard as guard_module
+    from pyobest.engine.sandbox.guard import Guard, GuardError
+
+    app = tmp_path / "Pyobest"
+    internal = app / "_internal"
+    exe = app / "Pyobest.exe"
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(exe))
+    files = guard_module.default_read_files()
+    assert files == [os.path.normcase(str(exe))]
+
+    g = Guard([str(internal)], files)
+    g("open", (str(exe), "rb", 0))  # PyInstaller reading a module: allowed
+    g("open", (str(internal / "base_library.zip"), "rb", 0))
+    for event, args in (
+        ("open", (str(exe), "wb", 0)),
+        ("open", (str(exe), None, os.O_RDWR)),
+        ("open", (str(app / "notes.txt"), "r", 0)),
+        ("os.listdir", (str(app),)),
+    ):
+        with pytest.raises(GuardError):
+            g(event, args)
+
+
+def test_guard_allows_no_extra_files_from_source():
+    from pyobest.engine.sandbox.guard import default_read_files
+
+    assert not getattr(sys, "frozen", False)
+    assert default_read_files() == []

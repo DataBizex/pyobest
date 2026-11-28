@@ -85,9 +85,23 @@ def default_read_roots() -> list[str]:
     return sorted(_norm(r) for r in roots if r)
 
 
+def default_read_files() -> list[str]:
+    """Single files that may be read outside the read roots.
+
+    In the frozen (PyInstaller) build the Python modules are stored inside the
+    executable itself, and PyInstaller opens that file again for every module it
+    imports. Allow reading exactly that one file, not its folder.
+    """
+    if getattr(sys, "frozen", False):
+        return [_norm(sys.executable)]
+    return []
+
+
 class Guard:
-    def __init__(self, read_roots: Iterable[str]) -> None:
-        self.read_roots = [r.rstrip("\\/") + os.sep for r in read_roots]
+    def __init__(self, read_roots: Iterable[str], read_files: Iterable[str] = ()) -> None:
+        # Normalized here, so callers may pass plain paths in any letter case.
+        self.read_roots = [_norm(r).rstrip("\\/") + os.sep for r in read_roots]
+        self.read_files = {_norm(f) for f in read_files}
         self.active = True
 
     def _readable(self, path: Any) -> bool:
@@ -97,6 +111,8 @@ class Guard:
             text = _norm(os.fsdecode(path))
         except (TypeError, ValueError):
             return False
+        if text in self.read_files:
+            return True
         return any(text.startswith(root) or text + os.sep == root for root in self.read_roots)
 
     def __call__(self, event: str, args: tuple[Any, ...]) -> None:
@@ -123,6 +139,9 @@ class Guard:
 
 def install(read_roots: Iterable[str] | None = None) -> Guard:
     """Install the guard for the rest of this process's life."""
-    guard = Guard(read_roots if read_roots is not None else default_read_roots())
+    guard = Guard(
+        read_roots if read_roots is not None else default_read_roots(),
+        default_read_files(),
+    )
     sys.addaudithook(guard)
     return guard
