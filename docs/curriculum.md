@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 26)
+## Mistake patterns and new error types (Levels 1 to 27)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -216,6 +216,7 @@ certificate.
 | 24 | Importing a name the module does not have; forgetting to import a tool; no seed for random | ImportError |
 | 25 | Chained methods in the wrong order (`replace` before `strip`); values used without checking | – |
 | 26 | A method without `self`; a class name with the wrong capital letters | – (TypeError, with its own explanation) |
+| 27 | A method named without `( )`; a state change with no limit check | – |
 
 ---
 
@@ -256,7 +257,7 @@ times. Example:
 | `IO.INPUT` | input() | L05 | – | `INPUT_IS_TEXT` |
 | `BOOL.COMPARE` | Comparisons | L06 | L10, L11, L14 | `ASSIGN_IN_CONDITION`, `BOUNDARY_GT_VS_GE` |
 | `BOOL.LOGIC` | and, or, not | L06 | L10 | `AND_VS_OR` |
-| `FLOW.IF` | if and else | L06 | L10, L11, L13, L14, L15 | `ASSIGN_IN_CONDITION` |
+| `FLOW.IF` | if and else | L06 | L10, L11, L13, L14, L15, L27 | `ASSIGN_IN_CONDITION` |
 | `LIST.CREATE` | Lists | L07 | L08, L09, L10, L11, L13, L16 | – |
 | `LIST.INDEX` | List indexing | L07 | L11 | `COUNT_FROM_ONE`, `INDEX_PAST_END` |
 | `LIST.APPEND` | append() | L08 | L10, L11, L13, L15 | – |
@@ -338,6 +339,8 @@ times. Example:
 | `OOP.ATTRIBUTE` | Attributes | L26 | – | – |
 | `OOP.CLASS_ATTR` | Class attributes | L26 | – | – |
 | `OOP.SELF` | Methods and self | L26 | – | `MISSING_SELF` |
+| `OOP.INIT` | __init__ | L27 | – | `INIT_ARGUMENT_COUNT` |
+| `OOP.STATE` | Methods that change state | L27 | – | `METHOD_WITHOUT_CALL` |
 
-102 concepts in Levels 1 to 26. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+104 concepts in Levels 1 to 27. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

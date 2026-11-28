@@ -1,0 +1,237 @@
+{
+  "id": "L27",
+  "number": 27,
+  "title": "Robot Brains",
+  "objective": "Give objects behavior: __init__ sets up every new object, self is the object a method works on, and methods change the object's state.",
+  "concepts": [
+    "__init__",
+    "self",
+    "methods",
+    "changing an object's state"
+  ],
+  "scene": "blueprint_hall",
+  "review": "if/else",
+  "mastery_text": "Mastery: give objects behavior",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Robots need brains, Pixel: a setup when they are built, and methods that change them: charge, move, get tired."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "My robots have a charge button. Nobody ever presses it, but it's there."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "A button you only look at. I know that bug."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Your robots set themselves up, move, charge and respect their limits. State plus behavior: that's an object."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "One robot is easy. Wait until I give you a whole fleet."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "__init__ builds every object",
+      "text": "__init__ runs automatically when you call Robot(...). The values in the call arrive as its parameters, and self.name = name stores them on the new object.",
+      "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\nbolt = Robot(\"Bolt\", 80)\nprint(bolt.battery)   # 80"
+    },
+    {
+      "title": "self is this object",
+      "text": "Inside a method, self is the object before the dot. bolt.charge() runs charge with self = bolt; zip_bot.charge() runs the same code with self = zip_bot. Watch self in the call frame.",
+      "code": "class Robot:\n    def __init__(self, name):\n        self.name = name\n\n    def hello(self):\n        return \"I am \" + self.name\n\nprint(Robot(\"Zip\").hello())   # I am Zip"
+    },
+    {
+      "title": "Methods change state",
+      "text": "A method can change the object's attributes. The change stays on that object after the method returns.",
+      "code": "class Robot:\n    def __init__(self, battery):\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = self.battery + amount\n\nbolt = Robot(50)\nbolt.charge(20)\nprint(bolt.battery)   # 70"
+    },
+    {
+      "title": "Brackets call the method",
+      "text": "bolt.charge on its own only names the method and does nothing. bolt.charge() runs it.",
+      "code": ""
+    },
+    {
+      "title": "Review: if/else",
+      "text": "A method can decide with if/else, for example to keep the battery within its limits.",
+      "code": "battery = 120\nif battery > 100:\n    battery = 100\nelse:\n    battery = battery\nprint(battery)   # 100"
+    }
+  ],
+  "predict": {
+    "code": "class Robot:\n    def __init__(self, battery):\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 10\n\nbolt = Robot(50)\nzip_bot = Robot(50)\nbolt.charge()\nbolt.charge()\nprint(bolt.battery, zip_bot.battery)",
+    "question": "What does this program print?",
+    "options": [
+      "70 50",
+      "70 70",
+      "60 50",
+      "50 50"
+    ],
+    "answer": 0,
+    "explanation": "charge() runs twice on bolt, so bolt goes 50, 60, 70. zip_bot is a separate object and keeps 50."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Is the battery low?",
+      "instructions": "Fill the blank so is_low() gives back True when the battery is below 10. rover has 6, so low should end as True.",
+      "starter": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def is_low(self):\n        return self.battery ___ 10\n\nrover = Robot(\"Rover\", 6)\nlow = rover.is_low()\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "low",
+          "value": true
+        },
+        {
+          "type": "call_returns",
+          "name": "rover.is_low",
+          "value": true
+        }
+      ],
+      "hints": {
+        "clue": "Which comparison means 'below'?",
+        "pointer": "Line 7 compares self.battery with 10. Below 10 means smaller than 10: <.",
+        "partial": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def is_low(self):\n        return self.battery ? 10\n\nrover = Robot(\"Rover\", 6)\nlow = rover.is_low()\n",
+        "solution": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def is_low(self):\n        return self.battery < 10\n\nrover = Robot(\"Rover\", 6)\nlow = rover.is_low()\n"
+      },
+      "solutions": [
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def is_low(self):\n        return self.battery < 10\n\nrover = Robot(\"Rover\", 6)\nlow = rover.is_low()\n",
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def is_low(self):\n        return not self.battery >= 10\n\nrover = Robot(\"Rover\", 6)\nlow = rover.is_low()\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def is_low(self):\n        return self.battery ___ 10\n\nrover = Robot(\"Rover\", 6)\nlow = rover.is_low()\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def is_low(self):\n        return self.battery > 10\n\nrover = Robot(\"Rover\", 6)\nlow = rover.is_low()\n",
+          "expected_feedback": "'low' should be True, but it is False.",
+          "note": "the comparison points the wrong way"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def is_low(self):\n        return self.battery == 10\n\nrover = Robot(\"Rover\", 6)\nlow = rover.is_low()\n",
+          "expected_feedback": "'low' should be True, but it is False.",
+          "note": "equal is not below"
+        }
+      ],
+      "success_text": "The robot knows when it is tired!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's untouched button",
+      "instructions": "bolt starts at 50 and charge() adds 20, so bolt.battery should end as 70. Glitch's program runs without an error, but bolt never charges. Fix it.",
+      "starter": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 20\n\nbolt = Robot(\"Bolt\", 50)\nbolt.charge\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "bolt.battery",
+          "value": 70
+        }
+      ],
+      "hints": {
+        "clue": "The last line names the method. Does it run it?",
+        "pointer": "Line 10 writes bolt.charge without brackets: that only names the method. Add () to call it.",
+        "partial": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 20\n\nbolt = Robot(\"Bolt\", 50)\nbolt.charge___\n",
+        "solution": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 20\n\nbolt = Robot(\"Bolt\", 50)\nbolt.charge()\n"
+      },
+      "solutions": [
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 20\n\nbolt = Robot(\"Bolt\", 50)\nbolt.charge()\n",
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 20\n\nbolt = Robot(\"Bolt\", 50)\nbolt.charge()\nprint(bolt.battery)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 20\n\nbolt = Robot(\"Bolt\", 50)\nbolt.charge\n",
+          "expected_feedback": "Line 10: bolt.charge does nothing without ( ). Call it: bolt.charge().",
+          "note": "the planted bug: the method is never called"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 20\n\nbolt = Robot(\"Bolt\", 50)\nbolt.charge()\nbolt.charge()\n",
+          "expected_feedback": "'bolt.battery' should be 70, but it is 90.",
+          "note": "charged twice"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def charge(self):\n        self.battery = self.battery + 20\n\nbolt = Robot(\"Bolt\", 50)\nbolt.battery + 20\n",
+          "expected_feedback": "'bolt.battery' should be 70, but it is 50.",
+          "note": "the sum is never stored"
+        }
+      ],
+      "success_text": "Charged!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "A rover with limits",
+      "instructions": "Write a class Robot whose __init__(self, name, battery) stores name and battery and starts position at 0. move(self, steps) costs 5 battery per step: if there is not enough battery it does nothing and gives back False, otherwise it moves (position goes up by steps), uses the battery and gives back True. charge(self, amount) adds battery but never above 100. Then: rover = Robot(\"Rover\", 30), first = rover.move(4), second = rover.move(3), and rover.charge(200).",
+      "starter": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n        self.position = 0\n\n    # move(self, steps) and charge(self, amount)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "first",
+          "value": true
+        },
+        {
+          "type": "var_equals",
+          "name": "second",
+          "value": false
+        },
+        {
+          "type": "var_equals",
+          "name": "rover.position",
+          "value": 4
+        },
+        {
+          "type": "var_equals",
+          "name": "rover.battery",
+          "value": 100
+        },
+        {
+          "type": "call_returns",
+          "name": "rover.move",
+          "args": [
+            21
+          ],
+          "value": false
+        }
+      ],
+      "hints": {
+        "clue": "Check before you change: can the robot afford the move?",
+        "pointer": "In move(): cost = steps * 5; if cost > self.battery: return False. Otherwise lower the battery, raise the position and return True. In charge(): add the amount, then if it is above 100, set it to 100 (or use min(..., 100)).",
+        "partial": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n        self.position = 0\n\n    def move(self, steps):\n        cost = steps * 5\n        if cost > self.battery:\n            return False\n        self.battery = self.battery - cost\n        self.position = self.position + steps\n        return True\n\n    def charge(self, amount):\n        ___\n\nrover = Robot(\"Rover\", 30)\nfirst = rover.move(4)\nsecond = rover.move(3)\nrover.charge(200)\n",
+        "solution": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n        self.position = 0\n\n    def move(self, steps):\n        cost = steps * 5\n        if cost > self.battery:\n            return False\n        self.battery = self.battery - cost\n        self.position = self.position + steps\n        return True\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\nrover = Robot(\"Rover\", 30)\nfirst = rover.move(4)\nsecond = rover.move(3)\nrover.charge(200)\n"
+      },
+      "solutions": [
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n        self.position = 0\n\n    def move(self, steps):\n        cost = steps * 5\n        if cost > self.battery:\n            return False\n        self.battery = self.battery - cost\n        self.position = self.position + steps\n        return True\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\nrover = Robot(\"Rover\", 30)\nfirst = rover.move(4)\nsecond = rover.move(3)\nrover.charge(200)\n",
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n        self.position = 0\n\n    def move(self, steps):\n        cost = steps * 5\n        if cost > self.battery:\n            return False\n        self.battery = self.battery - cost\n        self.position = self.position + steps\n        return True\n\n    def charge(self, amount):\n        self.battery = self.battery + amount\n        if self.battery > 100:\n            self.battery = 100\n\nrover = Robot(\"Rover\", 30)\nfirst = rover.move(4)\nsecond = rover.move(3)\nrover.charge(200)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n        self.position = 0\n\n    def move(self, steps):\n        cost = steps * 5\n        self.battery = self.battery - cost\n        self.position = self.position + steps\n        return True\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\nrover = Robot(\"Rover\", 30)\nfirst = rover.move(4)\nsecond = rover.move(3)\nrover.charge(200)\n",
+          "expected_feedback": "'second' should be False, but it is True.",
+          "note": "no battery check"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n        self.position = 0\n\n    def move(self, steps):\n        cost = steps * 5\n        if cost > self.battery:\n            return False\n        self.battery = self.battery - cost\n        self.position = self.position + steps\n        return True\n\n    def charge(self, amount):\n        self.battery = self.battery + amount\n\nrover = Robot(\"Rover\", 30)\nfirst = rover.move(4)\nsecond = rover.move(3)\nrover.charge(200)\n",
+          "expected_feedback": "'rover.battery' should be 100, but it is 210.",
+          "note": "charge() has no upper limit"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n        self.position = 0\n\n    def move(self, steps):\n        cost = steps * 5\n        if cost > self.battery:\n            return False\n        self.battery = self.battery - cost\n        return True\n\n    def charge(self, amount):\n        self.battery = min(self.battery + amount, 100)\n\nrover = Robot(\"Rover\", 30)\nfirst = rover.move(4)\nsecond = rover.move(3)\nrover.charge(200)\n",
+          "expected_feedback": "'rover.position' should be 4, but it is 0.",
+          "note": "move() forgets the position"
+        }
+      ],
+      "success_text": "The rover respects its limits!"
+    }
+  ],
+  "real_python_tip": "In real Python, all of an object's attributes are set up in __init__, so every instance starts complete. Methods that change the object usually return None, while methods that answer a question (is_low, move succeeded) return a value; keeping those two kinds apart makes code easier to read. The name self is only a convention, but every Python programmer uses it."
+}
