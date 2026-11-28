@@ -127,7 +127,7 @@
       "wrong_attempts": [
         {"code": "if score > 90:\n    grade = \"gold\"\nelif score > 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n", "expected_feedback": "'grade' should be 'silver', but it is 'bronze'", "note": "> leaves out 70 itself"},
         {"code": "if score >= 90:\ngrade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\nprint(grade)\n", "expected_feedback": "The spaces at the start of the line do not match", "note": "block not indented"},
-        {"code": "if score >= 90:\n    grade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\n", "expected_feedback": "print(grade)", "note": "forgot to print"},
+        {"code": "if score >= 90:\n    grade = \"gold\"\nelif score >= 70:\n    grade = \"silver\"\nelse:\n    grade = \"bronze\"\n", "expected_feedback": "print(grade). Your program printed nothing", "note": "forgot to print"},
         {"code": "grade = \"silver\"\nprint(grade)\n", "expected_feedback": "Now try it with an if statement, elif and else", "note": "typed the answer"}
       ],
       "success_text": "Silver it is!"

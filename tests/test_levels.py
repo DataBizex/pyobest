@@ -70,3 +70,51 @@ def test_predict_answer_matches_real_output():
         assert p.options[p.answer] in result.stdout, level.id
         wrong = [o for i, o in enumerate(p.options) if i != p.answer]
         assert all(o.strip() != result.stdout.strip() for o in wrong), level.id
+
+
+# ----- authoring rules from docs/curriculum.md ------------------------------------------
+def test_every_level_follows_the_authoring_rules():
+    for level in all_levels():
+        assert level.predict.code and level.predict.question, level.id
+        assert len(level.real_python_tip) > 80, level.id
+        assert [c.kind for c in level.challenges] == ["fill", "fix", "write"], level.id
+        assert len(level.challenge("write").solutions) >= 2, level.id
+        for ch in level.challenges:
+            h = ch.hints
+            steps = [h.clue, h.pointer, h.partial, h.solution]
+            assert all(s.strip() for s in steps), (level.id, ch.id)
+            assert len(set(steps)) == 4, (level.id, ch.id)  # each step adds something
+            assert h.solution in ch.solutions or any(
+                h.solution.strip() == s.strip() for s in ch.solutions
+            ), (level.id, ch.id)
+            assert len(ch.wrong_attempts) >= 2, (level.id, ch.id)
+
+
+def test_at_most_one_new_error_type_per_level():
+    from pyobest.services.grading import grade
+
+    seen: set[str] = set()
+    new_per_level = {}
+    for level in all_levels():
+        types = set()
+        for ch in level.challenges:
+            for attempt in ch.wrong_attempts:
+                g = grade(level, ch, attempt.code)
+                if g.result is not None and g.result.error is not None:
+                    types.add(g.result.error.type)
+        new = types - seen
+        new_per_level[level.number] = sorted(new)
+        assert len(new) <= 1, (level.id, sorted(new))
+        seen |= types
+    # Matches the table in docs/curriculum.md.
+    assert new_per_level == {
+        1: ["SyntaxError"],
+        2: ["NameError"],
+        3: [],
+        4: ["TypeError"],
+        5: ["IndentationError"],
+        6: [],
+        7: ["IndexError"],
+        8: [],
+        9: ["ValueError"],
+    }

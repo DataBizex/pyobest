@@ -79,7 +79,7 @@
       "solutions": ["crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = len(crates)\n"],
       "wrong_attempts": [
         {"code": "crates.___(\"iron\")\ncrates.___(0, \"gold\")\nsize = ___(crates)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
-        {"code": "crates.append(\"iron\")\ncrates.insert(1, \"gold\")\nsize = len(crates)\n", "expected_feedback": "'crates' should be ['gold', 'coal', 'wood', 'iron']", "note": "position 1 is the second crate"},
+        {"code": "crates.append(\"iron\")\ncrates.insert(1, \"gold\")\nsize = len(crates)\n", "expected_feedback": "'crates' should be ['gold', 'coal', 'wood', 'iron'], but it is ['coal', 'gold', 'wood', 'iron']", "note": "position 1 is the second crate"},
         {"code": "crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = 4\n", "expected_feedback": "Now try it with len()", "note": "counted by hand"},
         {"code": "crates.append(\"iron\")\ncrates.insert(\"gold\")\nsize = len(crates)\n", "expected_feedback": "wrong number of values", "note": "insert needs a position"}
       ],
@@ -107,7 +107,7 @@
       "wrong_attempts": [
         {"code": "backup = crates\ncrates.append(\"D\")\n", "expected_feedback": "'backup' should be ['A', 'B', 'C'], but it is ['A', 'B', 'C', 'D']", "note": "the planted bug"},
         {"code": "backup = crates[:]\ncrates.append(\"D\")\n", "expected_feedback": "Now try it with copy()", "note": "slicing works, but this lesson is about copy()"},
-        {"code": "crates.append(\"D\")\nbackup = crates.copy()\n", "expected_feedback": "'backup' should be ['A', 'B', 'C']", "note": "copied too late"}
+        {"code": "crates.append(\"D\")\nbackup = crates.copy()\n", "expected_feedback": "'backup' should be ['A', 'B', 'C'], but it is ['A', 'B', 'C', 'D']", "note": "copied too late"}
       ],
       "success_text": "The backup is safe!"
     },
@@ -135,8 +135,8 @@
         "crates.append(\"E\")\ncrates.insert(1, \"C\")\ncrates.insert(0, \"A\")\nprint(len(crates))\n"
       ],
       "wrong_attempts": [
-        {"code": "crates.insert(0, \"A\")\ncrates.insert(1, \"C\")\ncrates.append(\"E\")\nprint(len(crates))\n", "expected_feedback": "'crates' should be ['A', 'B', 'C', 'D', 'E']", "note": "positions shift after the first insert"},
-        {"code": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\ncrates.append(\"E\")\n", "expected_feedback": "print(len(crates))", "note": "forgot to print"},
+        {"code": "crates.insert(0, \"A\")\ncrates.insert(1, \"C\")\ncrates.append(\"E\")\nprint(len(crates))\n", "expected_feedback": "'crates' should be ['A', 'B', 'C', 'D', 'E'], but it is ['A', 'C', 'B', 'D', 'E']", "note": "positions shift after the first insert"},
+        {"code": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\ncrates.append(\"E\")\n", "expected_feedback": "print(len(crates)). Your program printed nothing", "note": "forgot to print"},
         {"code": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nprint(len(crates))\n", "expected_feedback": "Do not write crates = [...]", "note": "typed the answer"}
       ],
       "success_text": "The train is complete!"

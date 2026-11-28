@@ -75,7 +75,8 @@
         {"code": "bars = ore ___ 5\nleft = ore ___ 5\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
         {"code": "bars = ore / 5\nleft = ore % 5\n", "expected_feedback": "'bars' should be 3, but it is 3.4", "note": "/ keeps the part after the dot"},
         {"code": "bars = ore % 5\nleft = ore // 5\n", "expected_feedback": "'bars' should be 3, but it is 2", "note": "the two operators swapped"},
-        {"code": "bars = ore // 5\nleft = ore - 5\n", "expected_feedback": "'left' should be 2, but it is 12", "note": "subtracts one bar only"}
+        {"code": "bars = ore // 5\nleft = ore - 5\n", "expected_feedback": "'left' should be 2, but it is 12", "note": "subtracts one bar only"},
+        {"code": "bars = ore // 5\nleft = ore / 5\n", "expected_feedback": "'left' should be 2, but it is 3.4", "note": "/ instead of % for what is left"}
       ],
       "success_text": "Three bars and 2 kg to spare!"
     },
@@ -133,7 +134,7 @@
         {"code": "total = price * count\nprint(total)\n", "expected_feedback": "'total' should be 6.45, but it is 6.449999999999999", "note": "float without round()"},
         {"code": "total = round(price * count)\nprint(total)\n", "expected_feedback": "'total' should be 6.45, but it is 6", "note": "round() with no digits gives a whole number"},
         {"code": "total = 6.45\nprint(total)\n", "expected_feedback": "Now try it with round()", "note": "typed the answer"},
-        {"code": "total = round(price * count, 2)\n", "expected_feedback": "print(total)", "note": "forgot to print"}
+        {"code": "total = round(price * count, 2)\n", "expected_feedback": "print(total). Your program printed nothing", "note": "forgot to print"}
       ],
       "success_text": "Three swords, 6.45 coins!"
     }

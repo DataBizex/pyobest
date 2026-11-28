@@ -68,7 +68,8 @@
       "wrong_attempts": [
         {"code": "robot = ___\nenergy = ___\nenergy = energy + ___\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
         {"code": "robot = Pixel\nenergy = 3\nenergy = energy + 2\n", "expected_feedback": "does not know the name 'Pixel'", "note": "text without quotes"},
-        {"code": "robot = \"Pixel\"\nenergy = 3\nenergy = energy + 3\n", "expected_feedback": "'energy' should be 5, but it is 6", "note": "wrong step"}
+        {"code": "robot = \"Pixel\"\nenergy = 3\nenergy = energy + 3\n", "expected_feedback": "'energy' should be 5, but it is 6", "note": "wrong step"},
+        {"code": "robot = \"pixel\"\nenergy = 3\nenergy = energy + 2\n", "expected_feedback": "'robot' should be 'Pixel', but it is 'pixel'", "note": "small p"}
       ],
       "success_text": "The vault is labeled!"
     },
@@ -118,7 +119,7 @@
       "solutions": ["age = 30\nprice = 4.5\nprint(type(price))\n", "price = 4.5\nage = 30\nkind = type(price)\nprint(kind)\n"],
       "wrong_attempts": [
         {"code": "age = \"30\"\nprice = 4.5\nprint(type(price))\n", "expected_feedback": "'age' should be 30, but it is '30'", "note": "text, not a number"},
-        {"code": "age = 30\nprice = 4.5\n", "expected_feedback": "print(type(price))", "note": "forgot to print"},
+        {"code": "age = 30\nprice = 4.5\n", "expected_feedback": "print(type(price)). Your program printed nothing", "note": "forgot to print"},
         {"code": "age = 30\nprice = 4.5\nprint(\"<class 'float'>\")\n", "expected_feedback": "Now try it with type()", "note": "typed the answer"}
       ],
       "success_text": "You know your types!"

@@ -77,8 +77,8 @@
       "wrong_attempts": [
         {"code": "print(___)\nprint(\"Energy:\", ___)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
         {"code": "print(Hello, Pixel!)\nprint(\"Energy:\", 3)\n", "expected_feedback": "typing mistake", "note": "text without quotes"},
-        {"code": "print(\"Hello Pixel\")\nprint(\"Energy:\", 3)\n", "expected_feedback": "Hello, Pixel! exactly", "note": "comma and ! missing"},
-        {"code": "print(\"Hello, Pixel!\")\nprint(\"Energy:\", 30)\n", "expected_feedback": "Energy: 3", "note": "30 is not 3; the check matches the whole line ending"}
+        {"code": "print(\"Hello Pixel\")\nprint(\"Energy:\", 3)\n", "expected_feedback": "Hello, Pixel! exactly, with the comma and the !. Your program printed 'Hello Pixel' and 'Energy: 3'", "note": "comma and ! missing"},
+        {"code": "print(\"Hello, Pixel!\")\nprint(\"Energy:\", 30)\n", "expected_feedback": "Energy: 3. Your program printed 'Hello, Pixel!' and 'Energy: 30'", "note": "30 is not 3; the check matches the whole line ending"}
       ],
       "success_text": "The screen is on!"
     },
@@ -105,7 +105,7 @@
       ],
       "wrong_attempts": [
         {"code": "print(\"Pixel online)\n# print(\"All systems go\")\n", "expected_feedback": "typing mistake", "note": "the planted bug"},
-        {"code": "print(\"Pixel online\")\n# print(\"All systems go\")\n", "expected_feedback": "A line that starts with # is a comment", "note": "fixed the quote, left the comment"}
+        {"code": "print(\"Pixel online\")\n# print(\"All systems go\")\n", "expected_feedback": "A line that starts with # is a comment and never runs. Your program printed 'Pixel online'", "note": "fixed the quote, left the comment"}
       ],
       "success_text": "All systems go!"
     },
@@ -131,9 +131,10 @@
         "# My first program\nprint('Pixel is ready')\nprint('Score:', 100)\n"
       ],
       "wrong_attempts": [
-        {"code": "print(Pixel is ready)\nprint(\"Score:\", 100)\n", "expected_feedback": "does not know the name 'Pixel'", "note": "no quotes: Python reads Pixel as a name"},
-        {"code": "# Show that Pixel is ready\nprint(\"Pixel is ready\")\n", "expected_feedback": "Score: 100", "note": "only one line"},
-        {"code": "# print(\"Pixel is ready\")\n# print(\"Score:\", 100)\n", "expected_feedback": "Pixel is ready", "note": "everything is a comment, nothing prints"}
+        {"code": "print(\"Pixel is ready)\nprint(\"Score:\", 100)\n", "expected_feedback": "typing mistake", "note": "missing closing quote"},
+        {"code": "# Show that Pixel is ready\nprint(\"Pixel is ready\")\n", "expected_feedback": "Score: 100. Try print(\"Score:\", 100). Your program printed 'Pixel is ready'", "note": "only one line"},
+        {"code": "# print(\"Pixel is ready\")\n# print(\"Score:\", 100)\n", "expected_feedback": "Pixel is ready. Your program printed nothing", "note": "everything is a comment, nothing prints"},
+        {"code": "print(\"Pixel is ready\")\nprint(\"Score:\", 10)\n", "expected_feedback": "Your program printed 'Pixel is ready' and 'Score: 10'.", "note": "wrong number"}
       ],
       "success_text": "Your first program works!"
     }

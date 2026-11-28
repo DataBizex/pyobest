@@ -73,9 +73,10 @@
       "solutions": ["crates.remove(\"junk\")\ncrates.pop()\n"],
       "wrong_attempts": [
         {"code": "crates.___(\"junk\")\ncrates.___()\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
-        {"code": "crates.remove(\"junk\")\ncrates.pop(0)\n", "expected_feedback": "'crates' should be ['box', 'box']", "note": "popped the first crate"},
+        {"code": "crates.remove(\"junk\")\ncrates.pop(0)\n", "expected_feedback": "'crates' should be ['box', 'box'], but it is ['box', 'bomb']", "note": "popped the first crate"},
         {"code": "crates.remove(\"Junk\")\ncrates.pop()\n", "expected_feedback": "is not on the belt", "note": "wrong capital letter"},
-        {"code": "crates.pop(1)\ncrates.pop()\n", "expected_feedback": "Now try it with remove()", "note": "right belt, wrong tool"}
+        {"code": "crates.pop(1)\ncrates.pop()\n", "expected_feedback": "Now try it with remove()", "note": "right belt, wrong tool"},
+        {"code": "crates.remove(\"bomb\")\ncrates.pop()\n", "expected_feedback": "'crates' should be ['box', 'box'], but it is ['box', 'junk']", "note": "removed the bomb instead of the junk"}
       ],
       "success_text": "The belt is correct!"
     },
@@ -101,7 +102,7 @@
       "wrong_attempts": [
         {"code": "crates = crates.sort()\nprint(crates)\n", "expected_feedback": "but it is None", "note": "the planted bug"},
         {"code": "crates = sorted(crates)\nprint(crates)\n", "expected_feedback": "Do not write crates =", "note": "works, but makes a new list"},
-        {"code": "crates.reverse()\nprint(crates)\n", "expected_feedback": "'crates' should be ['A', 'B', 'C', 'D']", "note": "wrong method"}
+        {"code": "crates.reverse()\nprint(crates)\n", "expected_feedback": "'crates' should be ['A', 'B', 'C', 'D'], but it is ['B', 'D', 'A', 'C']", "note": "wrong method"}
       ],
       "success_text": "The sorting machine works again!"
     },
@@ -129,7 +130,7 @@
       ],
       "wrong_attempts": [
         {"code": "crates.sort()\ncrates.reverse()\n", "expected_feedback": "but it is ['junk', 'E', 'D', 'C', 'B', 'A']", "note": "forgot the junk"},
-        {"code": "crates.remove(\"junk\")\ncrates.sort()\n", "expected_feedback": "'crates' should be ['E', 'D', 'C', 'B', 'A']", "note": "forgot to reverse"},
+        {"code": "crates.remove(\"junk\")\ncrates.sort()\n", "expected_feedback": "'crates' should be ['E', 'D', 'C', 'B', 'A'], but it is ['A', 'B', 'C', 'D', 'E']", "note": "forgot to reverse"},
         {"code": "crates = [\"E\", \"D\", \"C\", \"B\", \"A\"]\n", "expected_feedback": "Now try it with remove()", "note": "typed the answer"}
       ],
       "success_text": "The belt matches the target!"
