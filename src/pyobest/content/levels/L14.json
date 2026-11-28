@@ -1,0 +1,139 @@
+{
+  "id": "L14",
+  "number": 14,
+  "title": "Locker Scan",
+  "objective": "Read keys safely with .get(), loop over a dictionary with .keys(), .values() and .items(), count things with a dictionary, and know which changes are allowed while looping.",
+  "concepts": [".get()", ".keys()", ".values()", ".items()", "looping over a dictionary", "counting with a dictionary"],
+  "scene": "locker_wall",
+  "review": "Loops + if",
+  "mastery_text": "Mastery: summarize data with dictionaries",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "Time to scan the lockers, Pixel. A loop can visit every key, every value, or both at once."},
+      {"speaker": "Glitch", "text": "I'll clean out the empty lockers while you scan. At the same time. What could go wrong?"},
+      {"speaker": "Pixel", "text": "Let's find out, carefully."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Well done. You can count with a dictionary, loop over its items, and you know that adding or removing keys mid-loop is the one thing to avoid."},
+      {"speaker": "Glitch", "text": "Duplicates. I'll fill the next room with duplicates."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": ".get() reads safely",
+      "text": "samples.get(key, default) gives the value when the key is there, and the default when it is not, instead of a KeyError.",
+      "code": "counts = {\"Lab A\": 3}\nprint(counts.get(\"Lab A\", 0))   # 3\nprint(counts.get(\"Lab Z\", 0))   # 0"
+    },
+    {
+      "title": "keys(), values() and items()",
+      "text": "A loop over a dictionary gives its keys. .values() gives the values, and .items() gives (key, value) pairs you can unpack, like the tuples in Level 12.",
+      "code": "stock = {\"bolts\": 4, \"nuts\": 7}\nfor part, amount in stock.items():\n    print(part, amount)   # bolts 4, then nuts 7\nprint(list(stock.values()))   # [4, 7]"
+    },
+    {
+      "title": "Counting with a dictionary",
+      "text": "To count how often each thing appears, use the thing as the key and add 1 to its count. .get(key, 0) starts every new key at 0.",
+      "code": "counts = {}\nfor lab in [\"Lab A\", \"Lab B\", \"Lab A\"]:\n    counts[lab] = counts.get(lab, 0) + 1\nprint(counts)   # {'Lab A': 2, 'Lab B': 1}"
+    },
+    {
+      "title": "Changing a dictionary while looping over it",
+      "text": "Changing the value of a key that is already there is fine inside a loop. Adding or removing keys while looping over the same dictionary is not: Python stops with RuntimeError: dictionary changed size during iteration. Loop over a copy, or collect the keys first and remove them after the loop.",
+      "code": "stock = {\"bolts\": 0, \"nuts\": 5}\nfor part in stock:\n    stock[part] = stock[part] + 1   # fine: values only\nfor part in stock.copy():\n    if stock[part] == 1:\n        del stock[part]             # fine: looping over a copy"
+    },
+    {
+      "title": "Review: loops + if",
+      "text": "A loop with an if inside finds the biggest count: keep the best so far, and replace it whenever a bigger one turns up.",
+      "code": "counts = {\"Lab A\": 3, \"Lab B\": 5}\nbest = \"\"\nmost = 0\nfor lab, n in counts.items():\n    if n > most:\n        best = lab\n        most = n\nprint(best)   # Lab B"
+    }
+  ],
+  "predict": {
+    "code": "stock = {\"bolts\": 2, \"nuts\": 5}\nfor part in stock:\n    stock[part] = stock[part] * 2\nprint(stock[\"nuts\"])",
+    "question": "What does this program print?",
+    "options": ["5", "10", "An error", "7"],
+    "answer": 1,
+    "explanation": "The loop only changes the values of keys that are already there, which is allowed. nuts becomes 5 * 2 = 10. Only adding or removing keys during the loop would be an error."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Count the samples",
+      "instructions": "Fill the blank so every lab that appears for the first time starts counting from 0. counts should end as {'Lab A': 3, 'Lab B': 1, 'Lab C': 1}.",
+      "setup": "labs = [\"Lab A\", \"Lab B\", \"Lab A\", \"Lab C\", \"Lab A\"]",
+      "starter": "counts = {}\nfor lab in labs:\n    counts[lab] = counts.get(lab, ___) + 1\n",
+      "checks": [
+        {"type": "var_equals", "name": "counts", "value": {"Lab A": 3, "Lab B": 1, "Lab C": 1}},
+        {"type": "required_methods", "methods": ["get"]}
+      ],
+      "hints": {
+        "clue": "What count does a lab have before you have seen it?",
+        "pointer": "Line 3: the blank is the default .get() gives for a lab that is not in counts yet. Adding 1 to it should give 1.",
+        "partial": "counts = {}\nfor lab in labs:\n    counts[lab] = counts.get(lab, ___) + 1   # a new lab starts at ...\n",
+        "solution": "counts = {}\nfor lab in labs:\n    counts[lab] = counts.get(lab, 0) + 1\n"
+      },
+      "solutions": ["counts = {}\nfor lab in labs:\n    counts[lab] = counts.get(lab, 0) + 1\n"],
+      "wrong_attempts": [
+        {"code": "counts = {}\nfor lab in labs:\n    counts[lab] = counts.get(lab, ___) + 1\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "counts = {}\nfor lab in labs:\n    counts[lab] = counts.get(lab, 1) + 1\n", "expected_feedback": "'counts' should be {'Lab A': 3, 'Lab B': 1, 'Lab C': 1}, but it is {'Lab A': 4, 'Lab B': 2, 'Lab C': 2}", "note": "every count starts one too high"},
+        {"code": "counts = {}\nfor lab in labs:\n    counts[lab] = counts[lab] + 1\n", "expected_feedback": "There is no key 'Lab A' in counts.", "note": "[ ] on a key that is not there yet"}
+      ],
+      "success_text": "Every lab is counted!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's mid-scan cleanup",
+      "instructions": "Remove every part with 0 left from stock, so it ends as {'nuts': 5, 'rivets': 2}. Glitch deletes keys while the loop is still going through the dictionary. Fix it.",
+      "setup": "stock = {\"bolts\": 0, \"nuts\": 5, \"gears\": 0, \"rivets\": 2}",
+      "starter": "for part in stock:\n    if stock[part] == 0:\n        del stock[part]\n",
+      "checks": [
+        {"type": "var_equals", "name": "stock", "value": {"nuts": 5, "rivets": 2}}
+      ],
+      "hints": {
+        "clue": "Deleting is right; the trouble is when it happens.",
+        "pointer": "Line 3 removes a key from the same dictionary line 1 is looping over. Loop over stock.copy() instead, so the loop is not affected by the deletes.",
+        "partial": "for part in stock.___():\n    if stock[part] == 0:\n        del stock[part]\n",
+        "solution": "for part in stock.copy():\n    if stock[part] == 0:\n        del stock[part]\n"
+      },
+      "solutions": [
+        "for part in stock.copy():\n    if stock[part] == 0:\n        del stock[part]\n",
+        "empty = []\nfor part in stock:\n    if stock[part] == 0:\n        empty.append(part)\nfor part in empty:\n    del stock[part]\n"
+      ],
+      "wrong_attempts": [
+        {"code": "for part in stock:\n    if stock[part] == 0:\n        del stock[part]\n", "expected_feedback": "The dictionary changed size while a loop was going through it.", "note": "the planted bug"},
+        {"code": "for part in stock.keys():\n    if stock[part] == 0:\n        del stock[part]\n", "expected_feedback": "The dictionary changed size while a loop was going through it.", "note": "keys() is not a copy"},
+        {"code": "for part in stock:\n    if stock[part] == 0:\n        stock[part] = None\n", "expected_feedback": "'stock' should be {'nuts': 5, 'rivets': 2}, but it is {'bolts': None, 'nuts': 5, 'gears': None, 'rivets': 2}", "note": "changing values is allowed, but it does not remove the keys"}
+      ],
+      "success_text": "The empty lockers are gone!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Samples per lab",
+      "instructions": "Count the samples per lab in counts (a dictionary from lab to number). Find busiest: the lab with the most samples. Then print one line per lab, exactly like this:\nLab A: 3\nLab B: 2\nLab C: 1",
+      "setup": "samples = {\"S1\": \"Lab A\", \"S2\": \"Lab B\", \"S3\": \"Lab A\", \"S4\": \"Lab C\", \"S5\": \"Lab A\", \"S6\": \"Lab B\"}",
+      "starter": "counts = {}\n# count, find the busiest lab, print\n",
+      "checks": [
+        {"type": "var_equals", "name": "counts", "value": {"Lab A": 3, "Lab B": 2, "Lab C": 1}},
+        {"type": "var_equals", "name": "busiest", "value": "Lab A"},
+        {"type": "stdout_contains", "text": "Lab A: 3\nLab B: 2\nLab C: 1\n", "message": "Print one line per lab: Lab A: 3, then Lab B: 2, then Lab C: 1."}
+      ],
+      "hints": {
+        "clue": "Three steps: count, then pick the biggest count, then print.",
+        "pointer": "Loop over samples.values() and count with .get(lab, 0) + 1. Then loop over counts.items() with an if to keep the biggest. Print with an f-string in a loop over counts.items().",
+        "partial": "counts = {}\nfor lab in samples.values():\n    counts[lab] = counts.get(lab, 0) + 1\nbusiest = \"\"\nmost = 0\nfor lab, n in counts.items():\n    if n > most:\n        ___\nfor lab, n in counts.items():\n    print(f\"{lab}: {n}\")\n",
+        "solution": "counts = {}\nfor lab in samples.values():\n    counts[lab] = counts.get(lab, 0) + 1\nbusiest = \"\"\nmost = 0\nfor lab, n in counts.items():\n    if n > most:\n        busiest = lab\n        most = n\nfor lab, n in counts.items():\n    print(f\"{lab}: {n}\")\n"
+      },
+      "solutions": [
+        "counts = {}\nfor lab in samples.values():\n    counts[lab] = counts.get(lab, 0) + 1\nbusiest = \"\"\nmost = 0\nfor lab, n in counts.items():\n    if n > most:\n        busiest = lab\n        most = n\nfor lab, n in counts.items():\n    print(f\"{lab}: {n}\")\n",
+        "counts = {}\nfor key in samples:\n    lab = samples[key]\n    if lab in counts:\n        counts[lab] = counts[lab] + 1\n    else:\n        counts[lab] = 1\nbusiest = \"\"\nmost = 0\nfor lab in counts:\n    if counts[lab] > most:\n        busiest = lab\n        most = counts[lab]\n    print(lab + \": \" + str(counts[lab]))\n"
+      ],
+      "wrong_attempts": [
+        {"code": "counts = {}\nfor lab in samples.values():\n    counts[lab] = 1\nbusiest = \"Lab A\"\nfor lab, n in counts.items():\n    print(f\"{lab}: {n}\")\n", "expected_feedback": "'counts' should be {'Lab A': 3, 'Lab B': 2, 'Lab C': 1}, but it is {'Lab A': 1, 'Lab B': 1, 'Lab C': 1}", "note": "sets every count to 1 instead of adding"},
+        {"code": "counts = {}\nfor lab in samples.values():\n    counts[lab] = counts.get(lab, 0) + 1\nbusiest = \"\"\nmost = 100\nfor lab, n in counts.items():\n    if n < most:\n        busiest = lab\n        most = n\nfor lab, n in counts.items():\n    print(f\"{lab}: {n}\")\n", "expected_feedback": "'busiest' should be 'Lab A', but it is 'Lab C'", "note": "found the smallest count instead of the biggest"},
+        {"code": "counts = {}\nfor lab in samples.values():\n    counts[lab] = counts.get(lab, 0) + 1\n    print(f\"{lab}: {counts[lab]}\")\nbusiest = \"Lab A\"\n", "expected_feedback": "Your program printed 'Lab A: 1', 'Lab B: 1', 'Lab A: 2' and 3 more lines.", "note": "printed while still counting"}
+      ],
+      "success_text": "Every lab is summarized!"
+    }
+  ],
+  "real_python_tip": "In real Python, counting with a dictionary is so common that the standard library has collections.Counter for it. Changing values while looping over a dictionary is fine, but adding or removing keys raises RuntimeError: dictionary changed size during iteration, so real code loops over a copy (for key in list(d):) or builds a new dictionary."
+}
