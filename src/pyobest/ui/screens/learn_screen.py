@@ -32,6 +32,7 @@ PLANNED = {
     18: "Private Rooms",
     19: "Quick Tools",
     20: "BOSS: Forge Flood",
+    21: "Read the Red",
 }
 
 

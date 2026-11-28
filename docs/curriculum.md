@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 20)
+## Mistake patterns and new error types (Levels 1 to 21)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -210,6 +210,7 @@ certificate.
 | 18 | Assigning to a global name inside a function without passing it in | UnboundLocalError |
 | 19 | A sort key that compares the wrong part; `.sort()` where `sorted()` is needed | – |
 | 20 | A choosing `if`/`else` placed at the end of a comprehension; filtering where every item must stay | – |
+| 21 | Fixing the line Python stopped on instead of the caller that passed the bad value | – |
 
 ---
 
@@ -282,7 +283,7 @@ times. Example:
 | `SET.DEDUP` | De-duplication | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.SHARED_COPY` | Shared references and copies | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.CHOOSE` | Choosing a structure | L15 | – | – |
-| `FUNC.DEF` | Defining and calling a function | L16 | L20 | `FUNCTION_WITHOUT_CALL` |
+| `FUNC.DEF` | Defining and calling a function | L16 | L20, L21 | `FUNCTION_WITHOUT_CALL` |
 | `FUNC.RETURN` | return versus print | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.NONE` | None from a function | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.FRAMES` | Call frames | L16 | – | – |
@@ -303,6 +304,9 @@ times. Example:
 | `COMP.FILTER` | Filtering in a comprehension | L20 | – | `COMPREHENSION_IF_ELSE_PLACE` |
 | `COMP.CHOOSE` | Choosing a value in a comprehension | L20 | – | `COMPREHENSION_IF_ELSE_PLACE` |
 | `COMP.DICT_SET` | Dict and set comprehensions | L20 | – | – |
+| `DEBUG.TRACEBACK` | Reading a traceback | L21 | – | `FIRST_LINE_OF_TRACEBACK` |
+| `DEBUG.CALL_PATH` | The call path | L21 | – | `FIX_WHERE_IT_STOPPED` |
+| `DEBUG.PRINT` | Debugging with print() | L21 | – | – |
 
-73 concepts in Levels 1 to 20. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+76 concepts in Levels 1 to 21. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

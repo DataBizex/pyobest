@@ -1,0 +1,243 @@
+{
+  "id": "L21",
+  "number": 21,
+  "title": "Read the Red",
+  "objective": "Read a full traceback calmly: the last line says what went wrong, the line number says where Python stopped, and the call path says how it got there. Use print() to check values on the way.",
+  "concepts": [
+    "the last line of a traceback",
+    "the line number",
+    "the call path",
+    "debugging with print"
+  ],
+  "scene": "console",
+  "review": "Functions",
+  "mastery_text": "Mastery: read any error calmly",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Glitch",
+        "text": "Welcome to Glitch Labs! Here the errors come in red, three calls deep. Most people read the first line and panic."
+      },
+      {
+        "speaker": "Byte",
+        "text": "A traceback is a map, Pixel. Read it from the bottom: what happened, where Python stopped, and who called whom to get there."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Bottom first. Then follow the path back up."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "You read the red calmly. The line Python names is where it stopped; the real cause can be a line further up the path."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Reading errors is one thing. Next time I'll feed you bad data that should never stop your program at all."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "Read from the bottom",
+      "text": "The last line of a traceback is the most important one: the error type and Python's message. KeyError: 'Zap' means a dictionary had no key 'Zap'.",
+      "code": ""
+    },
+    {
+      "title": "Where Python stopped",
+      "text": "Each File line names a line number and the function it is in. The last File line is where Python stopped. In Pyobest the editor marks that line.",
+      "code": "Traceback (most recent call last):\n  File \"<your code>\", line 9, in <module>\n  File \"<your code>\", line 5, in report\n  File \"<your code>\", line 2, in battery_of\nKeyError: 'Zap'"
+    },
+    {
+      "title": "The call path",
+      "text": "Read the File lines from top to bottom: the main program (<module>) called report() on line 9, and report() called battery_of() on line 5. The real cause is often in a caller: battery_of() did what it was told; line 5 told it to look up 'Zap'. The Lab console draws this path.",
+      "code": ""
+    },
+    {
+      "title": "Debugging with print()",
+      "text": "When a value is surprising, print it just before the line that fails. Label it, so you know which print is which, and remove the prints when you are done.",
+      "code": "def battery_of(robots, name):\n    print(\"looking up\", name, \"in\", list(robots))\n    return robots[name]"
+    },
+    {
+      "title": "Review: functions",
+      "text": "Every call opens a frame, and the traceback lists the frames that were open when Python stopped, outermost first.",
+      "code": "def outer():\n    return inner()\n\ndef inner():\n    return 7\n\nprint(outer())   # 7: outer() called inner(), which gave back 7"
+    }
+  ],
+  "predict": {
+    "code": "def area(w, h):\n    print(\"w =\", w, \"h =\", h)\n    return w * h\n\nprint(area(3, 4))",
+    "question": "What does this program print first?",
+    "options": [
+      "12",
+      "w = 3 h = 4",
+      "w = 3",
+      "An error"
+    ],
+    "answer": 1,
+    "explanation": "To print area(3, 4), Python first has to call area(). The debugging print inside it runs first, then the result 12 is printed."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Point to the line",
+      "instructions": "Read the traceback in the comment. Fill in the line number where Python stopped, the function it stopped in (as text), and the error type (as text).",
+      "starter": "# Python printed this traceback for a program with three functions:\n#\n# Traceback (most recent call last):\n#   File \"<your code>\", line 9, in <module>\n#     message = report(fleet)\n#   File \"<your code>\", line 5, in report\n#     level = battery_of(robots, \"Zap\")\n#   File \"<your code>\", line 2, in battery_of\n#     return robots[name]\n# KeyError: 'Zap'\n\nstopped_on_line = ___\nstopped_in = ___     # the function's name, as text\nerror_type = ___     # as text\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "stopped_on_line",
+          "value": 2
+        },
+        {
+          "type": "var_equals",
+          "name": "stopped_in",
+          "value": "battery_of"
+        },
+        {
+          "type": "var_equals",
+          "name": "error_type",
+          "value": "KeyError"
+        }
+      ],
+      "hints": {
+        "clue": "Start at the bottom of the traceback and move up one line at a time.",
+        "pointer": "The last line is the error type. The File line just above it says where Python stopped: its line number and, after 'in', the function.",
+        "partial": "# Python printed this traceback for a program with three functions:\n#\n# Traceback (most recent call last):\n#   File \"<your code>\", line 9, in <module>\n#     message = report(fleet)\n#   File \"<your code>\", line 5, in report\n#     level = battery_of(robots, \"Zap\")\n#   File \"<your code>\", line 2, in battery_of\n#     return robots[name]\n# KeyError: 'Zap'\n\nstopped_on_line = 2\nstopped_in = ___     # the function's name, as text\nerror_type = \"KeyError\"\n",
+        "solution": "# Python printed this traceback for a program with three functions:\n#\n# Traceback (most recent call last):\n#   File \"<your code>\", line 9, in <module>\n#     message = report(fleet)\n#   File \"<your code>\", line 5, in report\n#     level = battery_of(robots, \"Zap\")\n#   File \"<your code>\", line 2, in battery_of\n#     return robots[name]\n# KeyError: 'Zap'\n\nstopped_on_line = 2\nstopped_in = \"battery_of\"\nerror_type = \"KeyError\"\n"
+      },
+      "solutions": [
+        "# Python printed this traceback for a program with three functions:\n#\n# Traceback (most recent call last):\n#   File \"<your code>\", line 9, in <module>\n#     message = report(fleet)\n#   File \"<your code>\", line 5, in report\n#     level = battery_of(robots, \"Zap\")\n#   File \"<your code>\", line 2, in battery_of\n#     return robots[name]\n# KeyError: 'Zap'\n\nstopped_on_line = 2\nstopped_in = \"battery_of\"\nerror_type = \"KeyError\"\n",
+        "# Python printed this traceback for a program with three functions:\n#\n# Traceback (most recent call last):\n#   File \"<your code>\", line 9, in <module>\n#     message = report(fleet)\n#   File \"<your code>\", line 5, in report\n#     level = battery_of(robots, \"Zap\")\n#   File \"<your code>\", line 2, in battery_of\n#     return robots[name]\n# KeyError: 'Zap'\n\nstopped_on_line = 2\nstopped_in = 'battery_of'\nerror_type = 'KeyError'\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "# Python printed this traceback for a program with three functions:\n#\n# Traceback (most recent call last):\n#   File \"<your code>\", line 9, in <module>\n#     message = report(fleet)\n#   File \"<your code>\", line 5, in report\n#     level = battery_of(robots, \"Zap\")\n#   File \"<your code>\", line 2, in battery_of\n#     return robots[name]\n# KeyError: 'Zap'\n\nstopped_on_line = ___\nstopped_in = ___     # the function's name, as text\nerror_type = ___     # as text\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "# Python printed this traceback for a program with three functions:\n#\n# Traceback (most recent call last):\n#   File \"<your code>\", line 9, in <module>\n#     message = report(fleet)\n#   File \"<your code>\", line 5, in report\n#     level = battery_of(robots, \"Zap\")\n#   File \"<your code>\", line 2, in battery_of\n#     return robots[name]\n# KeyError: 'Zap'\n\nstopped_on_line = 9\nstopped_in = \"battery_of\"\nerror_type = \"KeyError\"\n",
+          "expected_feedback": "'stopped_on_line' should be 2, but it is 9.",
+          "note": "read the first File line, not the last"
+        },
+        {
+          "code": "# Python printed this traceback for a program with three functions:\n#\n# Traceback (most recent call last):\n#   File \"<your code>\", line 9, in <module>\n#     message = report(fleet)\n#   File \"<your code>\", line 5, in report\n#     level = battery_of(robots, \"Zap\")\n#   File \"<your code>\", line 2, in battery_of\n#     return robots[name]\n# KeyError: 'Zap'\n\nstopped_on_line = 2\nstopped_in = \"report\"\nerror_type = \"KeyError\"\n",
+          "expected_feedback": "'stopped_in' should be 'battery_of', but it is 'report'.",
+          "note": "took the caller"
+        }
+      ],
+      "success_text": "You read the traceback from the bottom!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "The error two calls deep",
+      "instructions": "message should be 'Zip has 45'. Run Glitch's program and read the traceback in the Errors tab: Python stops in battery_of(), but is that where the mistake is? Fix the real cause.",
+      "starter": "def battery_of(robots, name):\n    return robots[name]\n\ndef report(robots):\n    level = battery_of(robots, \"Zap\")\n    return \"Zip has \" + str(level)\n\nfleet = {\"Bolt\": 80, \"Zip\": 45}\nmessage = report(fleet)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "message",
+          "value": "Zip has 45"
+        }
+      ],
+      "hints": {
+        "clue": "battery_of() only looks up the name it is given. Who gives it that name?",
+        "pointer": "The traceback says line 2 in battery_of(), called from line 5 in report(). Line 5 asks for \"Zap\", but the fleet has \"Zip\".",
+        "partial": "def battery_of(robots, name):\n    return robots[name]\n\ndef report(robots):\n    level = battery_of(robots, \"___\")\n    return \"Zip has \" + str(level)\n\nfleet = {\"Bolt\": 80, \"Zip\": 45}\nmessage = report(fleet)\n",
+        "solution": "def battery_of(robots, name):\n    return robots[name]\n\ndef report(robots):\n    level = battery_of(robots, \"Zip\")\n    return \"Zip has \" + str(level)\n\nfleet = {\"Bolt\": 80, \"Zip\": 45}\nmessage = report(fleet)\n"
+      },
+      "solutions": [
+        "def battery_of(robots, name):\n    return robots[name]\n\ndef report(robots):\n    level = battery_of(robots, \"Zip\")\n    return \"Zip has \" + str(level)\n\nfleet = {\"Bolt\": 80, \"Zip\": 45}\nmessage = report(fleet)\n",
+        "def battery_of(robots, name):\n    return robots[name]\n\ndef report(robots):\n    name = \"Zip\"\n    level = battery_of(robots, name)\n    return name + \" has \" + str(level)\n\nfleet = {\"Bolt\": 80, \"Zip\": 45}\nmessage = report(fleet)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def battery_of(robots, name):\n    return robots[name]\n\ndef report(robots):\n    level = battery_of(robots, \"Zap\")\n    return \"Zip has \" + str(level)\n\nfleet = {\"Bolt\": 80, \"Zip\": 45}\nmessage = report(fleet)\n",
+          "expected_feedback": "There is no key 'Zap'",
+          "note": "the planted bug: a wrong name two calls deep"
+        },
+        {
+          "code": "def battery_of(robots, name):\n    return robots.get(name, 0)\n\ndef report(robots):\n    level = battery_of(robots, \"Zap\")\n    return \"Zip has \" + str(level)\n\nfleet = {\"Bolt\": 80, \"Zip\": 45}\nmessage = report(fleet)\n",
+          "expected_feedback": "'message' should be 'Zip has 45', but it is 'Zip has 0'.",
+          "note": "hid the error where Python stopped instead of fixing the cause"
+        },
+        {
+          "code": "def battery_of(robots, name):\n    return robots[name]\n\ndef report(robots):\n    level = battery_of(robots, \"zip\")\n    return \"Zip has \" + str(level)\n\nfleet = {\"Bolt\": 80, \"Zip\": 45}\nmessage = report(fleet)\n",
+          "expected_feedback": "There is no key 'zip'",
+          "note": "capital letters matter"
+        }
+      ],
+      "success_text": "Found the real cause, one call up!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Text from the sensor log",
+      "instructions": "Readings from the sensor log arrive as text, like raw. Run the program and read the traceback: where does Python stop, and where does the bad value come from? Make lab_summary() work for readings that arrive as text, so summary is 'Lab A: 12.0', and average() must still work for a list of numbers.",
+      "starter": "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return total / len(readings)\n\ndef lab_summary(name, readings):\n    return name + \": \" + str(average(readings))\n\nraw = [\"12\", \"15\", \"9\"]   # read from the sensor log, as text\nsummary = lab_summary(\"Lab A\", raw)\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "lab_summary",
+          "args": [
+            "Lab B",
+            [
+              "1",
+              "2"
+            ]
+          ],
+          "value": "Lab B: 1.5"
+        },
+        {
+          "type": "call_returns",
+          "name": "average",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "value": 2.0
+        },
+        {
+          "type": "var_equals",
+          "name": "summary",
+          "value": "Lab A: 12.0"
+        }
+      ],
+      "hints": {
+        "clue": "Read the traceback from the bottom: which two kinds of values does line 4 try to add?",
+        "pointer": "Python stops on line 4 in average(): total is a number, but r is text such as '12'. The text comes from raw, through lab_summary(). Turn each reading into a number with int() before adding it.",
+        "partial": "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + ___(r)\n    return total / len(readings)\n\ndef lab_summary(name, readings):\n    return name + \": \" + str(average(readings))\n\nraw = [\"12\", \"15\", \"9\"]   # read from the sensor log, as text\nsummary = lab_summary(\"Lab A\", raw)\n",
+        "solution": "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + int(r)\n    return total / len(readings)\n\ndef lab_summary(name, readings):\n    return name + \": \" + str(average(readings))\n\nraw = [\"12\", \"15\", \"9\"]   # read from the sensor log, as text\nsummary = lab_summary(\"Lab A\", raw)\n"
+      },
+      "solutions": [
+        "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + int(r)\n    return total / len(readings)\n\ndef lab_summary(name, readings):\n    return name + \": \" + str(average(readings))\n\nraw = [\"12\", \"15\", \"9\"]   # read from the sensor log, as text\nsummary = lab_summary(\"Lab A\", raw)\n",
+        "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return total / len(readings)\n\ndef lab_summary(name, readings):\n    numbers = [float(r) for r in readings]\n    return name + \": \" + str(average(numbers))\n\nraw = [\"12\", \"15\", \"9\"]   # read from the sensor log, as text\nsummary = lab_summary(\"Lab A\", raw)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return total / len(readings)\n\ndef lab_summary(name, readings):\n    return name + \": \" + str(average(readings))\n\nraw = [\"12\", \"15\", \"9\"]   # read from the sensor log, as text\nsummary = lab_summary(\"Lab A\", raw)\n",
+          "expected_feedback": "Two values of different kinds were mixed.",
+          "note": "the starting program: text added to a number"
+        },
+        {
+          "code": "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + len(r)\n    return total / len(readings)\n\ndef lab_summary(name, readings):\n    return name + \": \" + str(average(readings))\n\nraw = [\"12\", \"15\", \"9\"]   # read from the sensor log, as text\nsummary = lab_summary(\"Lab A\", raw)\n",
+          "expected_feedback": "lab_summary('Lab B', ['1', '2']) should give back 'Lab B: 1.5', but it gives back 'Lab B: 1.0'.",
+          "note": "made the error go away, but adds the length of each text"
+        },
+        {
+          "code": "def average(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return total / len(readings)\n\ndef lab_summary(name, readings):\n    return name + \": \" + str(average(readings))\n\nraw = [\"12\", \"15\", \"9\"]   # read from the sensor log, as text\nsummary = \"Lab A: 12.0\"\n",
+          "expected_feedback": "lab_summary('Lab B', ['1', '2']) stopped with TypeError",
+          "note": "typed the answer instead of fixing the function"
+        }
+      ],
+      "success_text": "Text in, numbers out, summary right!"
+    }
+  ],
+  "real_python_tip": "In real Python, tracebacks look exactly like the ones here, with real file names instead of <your code>. Read them from the bottom, find the last line that is in your own files (library code can appear in between), and then walk up the call path to find where the bad value came from. A debugger can stop at a line and show every name, but print() is still the quickest first look."
+}
