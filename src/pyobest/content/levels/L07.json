@@ -1,0 +1,141 @@
+{
+  "id": "L07",
+  "number": 7,
+  "title": "Stack the Belt",
+  "objective": "Make a list of crates, read crates by index starting at 0, read from the end with a negative index, and count crates with len().",
+  "concepts": ["list literal", "indexing", "negative index", "len"],
+  "scene": "conveyor_belt",
+  "mastery_text": "Mastery: lists and indexes",
+  "vocab": {"item": "crate", "items": "crates", "container": "belt"},
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "Welcome to the conveyor belt, Pixel. A list keeps crates in order. Each crate has a number on it: its index."},
+      {"speaker": "Glitch", "text": "Numbers start at 1. Everybody knows that. Hehehe."},
+      {"speaker": "Pixel", "text": "Not in Python. Let's check the belt."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Great stacking! The first crate is index 0, the last is -1, and len() counts them all."},
+      {"speaker": "Glitch", "text": "Off by one... I was only off by one!"}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A list is a row of crates",
+      "text": "Square brackets make a list. Put commas between the values. The list keeps them in the order you wrote them.",
+      "code": "crates = [\"red\", \"green\", \"blue\"]\nprint(crates)   # ['red', 'green', 'blue']"
+    },
+    {
+      "title": "Indexes start at 0",
+      "text": "crates[index] reads one crate. The first crate is index 0, the second is index 1, and so on. Watch the small number above each crate on the belt.",
+      "code": "crates = [\"red\", \"green\", \"blue\"]\nprint(crates[0])   # red\nprint(crates[1])   # green"
+    },
+    {
+      "title": "Negative indexes count from the end",
+      "text": "crates[-1] is the last crate, crates[-2] the one before it. You do not need to know how long the list is.",
+      "code": "crates = [\"red\", \"green\", \"blue\"]\nprint(crates[-1])   # blue\nprint(crates[-2])   # green"
+    },
+    {
+      "title": "len() counts the crates",
+      "text": "len(crates) tells you how many crates are on the belt. Because indexes start at 0, the last index is len(crates) - 1. Asking for crates[len(crates)] is one step too far and gives an IndexError.",
+      "code": "crates = [\"red\", \"green\", \"blue\"]\nprint(len(crates))                # 3\nprint(crates[len(crates) - 1])    # blue"
+    }
+  ],
+  "predict": {
+    "code": "crates = [\"red\", \"green\", \"blue\", \"gold\"]\nprint(crates[1], crates[-1])",
+    "question": "What does this program print?",
+    "options": ["red gold", "green gold", "green blue", "red blue"],
+    "answer": 1,
+    "explanation": "Index 1 is the second crate, green, because counting starts at 0. Index -1 is the last crate, gold."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Read the belt",
+      "instructions": "Fill the blanks: first gets the first crate, last gets the last crate using a negative index, and count gets how many crates are on the belt.",
+      "setup": "crates = [\"coal\", \"wood\", \"iron\", \"gold\"]",
+      "starter": "first = crates[___]\nlast = crates[___]\ncount = ___(crates)\n",
+      "checks": [
+        {"type": "var_equals", "name": "first", "value": "coal"},
+        {"type": "var_equals", "name": "last", "value": "gold"},
+        {"type": "var_equals", "name": "count", "value": 4},
+        {"type": "required_methods", "methods": ["len"]},
+        {"type": "no_reassign", "name": "crates", "message": "Only read the belt in this challenge. Do not write crates = [...]."}
+      ],
+      "hints": {
+        "clue": "The first index is 0. The last crate is -1. len() counts.",
+        "partial": "first = crates[0]\nlast = crates[-1]\ncount = ___(crates)\n",
+        "solution": "first = crates[0]\nlast = crates[-1]\ncount = len(crates)\n"
+      },
+      "solutions": [
+        "first = crates[0]\nlast = crates[-1]\ncount = len(crates)\n"
+      ],
+      "wrong_attempts": [
+        {"code": "first = crates[___]\nlast = crates[___]\ncount = ___(crates)\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "first = crates[1]\nlast = crates[-1]\ncount = len(crates)\n", "expected_feedback": "'first' should be 'coal', but it is 'wood'", "note": "counted from 1"},
+        {"code": "first = crates[0]\nlast = crates[4]\ncount = len(crates)\n", "expected_feedback": "the belt has 4 crates", "note": "one step past the end"},
+        {"code": "first = crates[0]\nlast = crates[-1]\ncount = 4\n", "expected_feedback": "Now try it with len()", "note": "counted by hand"}
+      ],
+      "success_text": "You can read the belt!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's off-by-one",
+      "instructions": "Glitch thinks counting starts at 1. Glitch's code picks the wrong first crate and crashes on the last one. Fix it so first is \"A\" and last is \"C\".",
+      "setup": "crates = [\"A\", \"B\", \"C\"]",
+      "starter": "first = crates[1]\nlast = crates[len(crates)]\n",
+      "checks": [
+        {"type": "var_equals", "name": "first", "value": "A"},
+        {"type": "var_equals", "name": "last", "value": "C"},
+        {"type": "no_reassign", "name": "crates", "message": "Fix the indexes. Do not change the belt with crates = [...]."}
+      ],
+      "hints": {
+        "clue": "The belt has 3 crates, so the indexes are 0, 1 and 2. There is no crate at index 3.",
+        "partial": "first = crates[0]\nlast = crates[len(crates) ___]\n",
+        "solution": "first = crates[0]\nlast = crates[len(crates) - 1]\n"
+      },
+      "solutions": [
+        "first = crates[0]\nlast = crates[len(crates) - 1]\n",
+        "first = crates[0]\nlast = crates[-1]\n"
+      ],
+      "wrong_attempts": [
+        {"code": "first = crates[1]\nlast = crates[len(crates)]\n", "expected_feedback": "A belt with 3 crates has positions 0, 1 and 2", "note": "the planted bug"},
+        {"code": "first = crates[1]\nlast = crates[-1]\n", "expected_feedback": "'first' should be 'A', but it is 'B'", "note": "fixed only the crash"},
+        {"code": "first = crates[0]\nlast = crates[3]\n", "expected_feedback": "the belt has 3 crates", "note": "index 3 is past the end"}
+      ],
+      "success_text": "Glitch's off-by-one is gone!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Stack your own belt",
+      "instructions": "Make a list crates with \"A\", \"B\", \"C\", \"D\", \"E\" in that order. Store the middle crate in middle, the last crate in last using a negative index, and print how many crates there are with len().",
+      "starter": "# crates = [...]\n",
+      "checks": [
+        {"type": "var_equals", "name": "crates", "value": ["A", "B", "C", "D", "E"]},
+        {"type": "var_equals", "name": "middle", "value": "C"},
+        {"type": "var_equals", "name": "last", "value": "E"},
+        {"type": "stdout_contains", "text": "5", "message": "Print the number of crates with print(len(crates))."},
+        {"type": "required_methods", "methods": ["len"]}
+      ],
+      "hints": {
+        "clue": "Write the list in square brackets. The middle of 5 crates is index 2. The last crate is -1.",
+        "partial": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[___]\n# last crate, then print the length\n",
+        "solution": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[2]\nlast = crates[-1]\nprint(len(crates))\n"
+      },
+      "solutions": [
+        "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[2]\nlast = crates[-1]\nprint(len(crates))\n",
+        "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[len(crates) // 2]\nlast = crates[-1]\nprint(len(crates))\n"
+      ],
+      "wrong_attempts": [
+        {"code": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[3]\nlast = crates[-1]\nprint(len(crates))\n", "expected_feedback": "'middle' should be 'C', but it is 'D'", "note": "counted from 1"},
+        {"code": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[2]\nlast = crates[-1]\n", "expected_feedback": "print(len(crates))", "note": "forgot to print"},
+        {"code": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[2]\nlast = crates[-1]\nprint(5)\n", "expected_feedback": "Now try it with len()", "note": "counted by hand"},
+        {"code": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[2]\nlast = crates[5]\nprint(len(crates))\n", "expected_feedback": "the belt has 5 crates (numbers 0 to 4)", "note": "index 5 is past the end"}
+      ],
+      "success_text": "Your belt is stacked!"
+    }
+  ],
+  "real_python_tip": "In real Python, every sequence (lists, strings, tuples) starts counting at 0, and a[-1] is the usual way to get the last item. When you see IndexError: list index out of range, check len() and remember that the last index is len(a) - 1."
+}

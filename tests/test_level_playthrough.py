@@ -99,3 +99,20 @@ def test_real_python_script_runs_for_every_level(tmp_path, level_id):
     out = subprocess.run([sys.executable, str(path)], capture_output=True, text=True, timeout=20)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip()
+
+
+def test_l07_belt_shows_start_crates_and_a_new_list(qtbot, window):
+    screen = window.open_level("L07")
+    assert not screen.workspace.use_vault
+    screen.start_challenges()
+    wait_idle(qtbot, screen)  # starting belt from the challenge setup
+    assert screen.workspace.stage.values == ["coal", "wood", "iron", "gold"]
+    screen.session.challenge_index = 2  # Write: the list is made from nothing
+    screen.show_challenge()
+    screen.workspace.editor.set_code(screen.current_challenge.solutions[0])
+    screen.run_current()
+    wait_idle(qtbot, screen)
+    assert screen.last_grade.passed
+    screen.workspace.replay.pause()
+    screen.workspace.replay.jump_to_end()
+    assert screen.workspace.stage.values == ["A", "B", "C", "D", "E"]
