@@ -1,0 +1,139 @@
+{
+  "id": "L12",
+  "number": 12,
+  "title": "Sealed Boxes",
+  "objective": "Use tuples as fixed records that can not change, unpack them into names, number items with enumerate() and pair two lists with zip().",
+  "concepts": ["tuples", "immutability", "unpacking", "enumerate()", "zip()"],
+  "scene": "cargo_grid",
+  "review": "f-strings",
+  "mastery_text": "Mastery: use fixed records and pair data",
+  "story": {
+    "intro": [
+      {"speaker": "Byte", "text": "These are sealed boxes, Pixel: tuples. Once a tuple is packed, nothing inside it can change."},
+      {"speaker": "Glitch", "text": "Sealed? I'll just pry this one open."},
+      {"speaker": "Pixel", "text": "Then I'll pack a new box instead."}
+    ],
+    "outro": [
+      {"speaker": "Byte", "text": "Well done. You can pack and unpack records, number a list with enumerate() and pair two lists with zip()."},
+      {"speaker": "Glitch", "text": "The lockers are next. Let's see you find anything in there."}
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A tuple is a sealed record",
+      "text": "Round brackets make a tuple: a fixed group of values, like a dock's name and number. Read it by index, just like a list. The grid shows tuples as sealed boxes.",
+      "code": "dock = (\"A\", 7)\nprint(dock[0])   # A\nprint(dock[1])   # 7"
+    },
+    {
+      "title": "A tuple can not change",
+      "text": "dock[1] = 8 stops with a TypeError: a tuple has no way to change an item. To get different values, pack a new tuple and move the name tag to it.",
+      "code": "dock = (\"A\", 7)\ndock = (dock[0], 8)   # a new tuple\nprint(dock)          # ('A', 8)"
+    },
+    {
+      "title": "Unpacking",
+      "text": "Put one name for each item on the left of =, and Python unpacks the tuple into them.",
+      "code": "dock = (\"A\", 7)\nname, number = dock\nprint(name, number)   # A 7"
+    },
+    {
+      "title": "enumerate() numbers a list",
+      "text": "enumerate(items) gives (index, item) pairs, so the loop can unpack both at once.",
+      "code": "ships = [\"Atlas\", \"Borea\"]\nfor i, ship in enumerate(ships):\n    print(i, ship)   # 0 Atlas, then 1 Borea"
+    },
+    {
+      "title": "zip() pairs two lists",
+      "text": "zip(a, b) takes one item from each list at a time and gives them as a pair. It stops at the end of the shorter list.",
+      "code": "ships = [\"Atlas\", \"Borea\"]\ndocks = [\"D1\", \"D2\"]\nfor ship, dock in zip(ships, docks):\n    print(ship, dock)   # Atlas D1, then Borea D2"
+    },
+    {
+      "title": "Review: f-strings",
+      "text": "An f-string can hold any expression between { }, including a small calculation like i + 1.",
+      "code": "i = 0\nship = \"Atlas\"\nprint(f\"{i + 1}. {ship}\")   # 1. Atlas"
+    }
+  ],
+  "predict": {
+    "code": "dock = (\"A\", 7)\nname, number = dock\nprint(number)",
+    "question": "What does this program print?",
+    "options": ["A", "7", "('A', 7)", "An error"],
+    "answer": 1,
+    "explanation": "Unpacking gives name the first item, \"A\", and number the second item, 7."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Number the ships",
+      "instructions": "Fill the blank with the tool that gives each ship together with its index, so lines becomes ['0: Atlas', '1: Borea', '2: Cygnus'].",
+      "setup": "ships = [\"Atlas\", \"Borea\", \"Cygnus\"]",
+      "starter": "lines = []\nfor i, ship in ___(ships):\n    lines.append(f\"{i}: {ship}\")\n",
+      "checks": [
+        {"type": "var_equals", "name": "lines", "value": ["0: Atlas", "1: Borea", "2: Cygnus"]},
+        {"type": "required_methods", "methods": ["enumerate"]}
+      ],
+      "hints": {
+        "clue": "The loop wants two things each round: a number and a ship.",
+        "pointer": "Line 2 needs the function that gives (index, item) pairs for a list.",
+        "partial": "lines = []\nfor i, ship in enum___(ships):\n    lines.append(f\"{i}: {ship}\")\n",
+        "solution": "lines = []\nfor i, ship in enumerate(ships):\n    lines.append(f\"{i}: {ship}\")\n"
+      },
+      "solutions": ["lines = []\nfor i, ship in enumerate(ships):\n    lines.append(f\"{i}: {ship}\")\n"],
+      "wrong_attempts": [
+        {"code": "lines = []\nfor i, ship in ___(ships):\n    lines.append(f\"{i}: {ship}\")\n", "expected_feedback": "Fill in every ___ blank", "note": "untouched template"},
+        {"code": "lines = []\nfor i, ship in zip(ships):\n    lines.append(f\"{i}: {ship}\")\n", "expected_feedback": "not enough values to unpack (expected 2, got 1)", "note": "zip() of one list gives one item at a time"},
+        {"code": "lines = []\nfor i, ship in range(ships):\n    lines.append(f\"{i}: {ship}\")\n", "expected_feedback": "'list' object cannot be interpreted as an integer", "note": "range() needs a number"}
+      ],
+      "success_text": "Every ship has its number!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's crowbar",
+      "instructions": "dock is the sealed record (\"A\", 7). Its number should become 8, but Glitch tries to change the tuple in place. Make dock the new tuple (\"A\", 8) instead.",
+      "setup": "dock = (\"A\", 7)",
+      "starter": "dock[1] = 8\n",
+      "checks": [
+        {"type": "var_equals", "name": "dock", "value": ["A", 8], "value_type": "tuple"}
+      ],
+      "hints": {
+        "clue": "A tuple can not be changed. What can you do instead?",
+        "pointer": "Line 1 tries to change item 1 of a tuple. Pack a new tuple with the old name and the new number, and move the name dock to it.",
+        "partial": "dock = (dock[0], ___)\n",
+        "solution": "dock = (dock[0], 8)\n"
+      },
+      "solutions": ["dock = (dock[0], 8)\n", "name, number = dock\ndock = (name, 8)\n"],
+      "wrong_attempts": [
+        {"code": "dock[1] = 8\n", "expected_feedback": "'tuple' object does not support item assignment", "note": "the planted bug"},
+        {"code": "dock = [\"A\", 8]\n", "expected_feedback": "'dock' should be ('A', 8), but it is ['A', 8]", "note": "a list, not a tuple"},
+        {"code": "dock = (dock[0], dock[1] + 2)\n", "expected_feedback": "'dock' should be ('A', 8), but it is ('A', 9)", "note": "wrong number"}
+      ],
+      "success_text": "A freshly sealed box!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Ships to docks",
+      "instructions": "Pair each ship with its dock (use zip) and print a numbered list, exactly:\n1. Atlas -> D1\n2. Borea -> D2\n3. Cygnus -> D3",
+      "setup": "ships = [\"Atlas\", \"Borea\", \"Cygnus\"]\ndocks = [\"D1\", \"D2\", \"D3\"]",
+      "starter": "# for ... in zip(ships, docks):\n",
+      "checks": [
+        {"type": "stdout_contains", "text": "1. Atlas -> D1\n2. Borea -> D2\n3. Cygnus -> D3\n", "message": "Print the three lines exactly: 1. Atlas -> D1, then 2. Borea -> D2, then 3. Cygnus -> D3."}
+      ],
+      "hints": {
+        "clue": "zip() gives you a ship and its dock together; you only need the number.",
+        "pointer": "Keep a number that starts at 1 and grows by one each round, or use enumerate() around zip() and print i + 1.",
+        "partial": "number = 1\nfor ship, dock in zip(ships, docks):\n    print(f\"{number}. ___ -> ___\")\n    number = number + 1\n",
+        "solution": "number = 1\nfor ship, dock in zip(ships, docks):\n    print(f\"{number}. {ship} -> {dock}\")\n    number = number + 1\n"
+      },
+      "solutions": [
+        "number = 1\nfor ship, dock in zip(ships, docks):\n    print(f\"{number}. {ship} -> {dock}\")\n    number = number + 1\n",
+        "for i, (ship, dock) in enumerate(zip(ships, docks)):\n    print(f\"{i + 1}. {ship} -> {dock}\")\n"
+      ],
+      "wrong_attempts": [
+        {"code": "for i, (ship, dock) in enumerate(zip(ships, docks)):\n    print(f\"{i}. {ship} -> {dock}\")\n", "expected_feedback": "Your program printed '0. Atlas -> D1', '1. Borea -> D2' and '2. Cygnus -> D3'", "note": "numbering from 0"},
+        {"code": "number = 1\nfor ship, dock in zip(docks, ships):\n    print(f\"{number}. {ship} -> {dock}\")\n    number = number + 1\n", "expected_feedback": "Your program printed '1. D1 -> Atlas', '2. D2 -> Borea' and '3. D3 -> Cygnus'", "note": "the two lists given to zip() in the wrong order"},
+        {"code": "number = 1\nfor ship, dock in zip(ships, docks):\n    print(f\"{number}. {ship} -> {dock}\")\n", "expected_feedback": "Your program printed '1. Atlas -> D1', '1. Borea -> D2' and '1. Cygnus -> D3'", "note": "the number never grows"}
+      ],
+      "success_text": "Every ship has a dock!"
+    }
+  ],
+  "real_python_tip": "In real Python, tuples hold fixed records such as coordinates, colors or rows read from a database, and a function that returns several values really returns one tuple. enumerate() and zip() replace most loops that count indexes by hand."
+}

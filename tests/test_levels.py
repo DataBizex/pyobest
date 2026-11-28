@@ -132,6 +132,7 @@ def test_at_most_one_new_error_type_per_level():
         9: [],
         10: ["Timeout"],
         11: [],
+        12: [],
     }
 
 
@@ -174,7 +175,9 @@ INTRODUCED = {
     "sort": 9,
     "fstring": 4,
     "augassign": 99,
-    "tuple_unpack": 99,
+    "tuple_unpack": 12,
+    "enumerate": 12,
+    "zip": 12,
     "def": 99,
     "while": 10,
     "slice": 4,
