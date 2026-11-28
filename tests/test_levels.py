@@ -118,3 +118,101 @@ def test_at_most_one_new_error_type_per_level():
         8: [],
         9: ["ValueError"],
     }
+
+
+# Level that introduces each feature (docs/curriculum.md). 99 = not taught in Levels 1-9.
+INTRODUCED = {
+    "print": 1,
+    "type": 2,
+    "round": 3,
+    "upper": 4,
+    "lower": 4,
+    "strip": 4,
+    "replace": 4,
+    "str": 4,
+    "len": 4,
+    "compare": 5,
+    "if": 5,
+    "elif": 5,
+    "else": 5,
+    "bool": 5,
+    "for": 6,
+    "range": 6,
+    "list": 7,
+    "index": 7,
+    "append": 8,
+    "insert": 8,
+    "copy": 8,
+    "pop": 9,
+    "remove": 9,
+    "clear": 9,
+    "reverse": 9,
+    "sort": 9,
+    "fstring": 99,
+    "augassign": 99,
+    "tuple_unpack": 99,
+    "def": 99,
+    "while": 99,
+    "slice": 99,
+    "import": 99,
+}
+
+
+def _features(code: str) -> set[str]:
+    import ast
+
+    try:
+        tree = ast.parse(code.replace("___", "x"))
+    except SyntaxError:
+        return set()
+    found: set[str] = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call):
+            name = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")
+            found.add(name)
+        elif isinstance(n, ast.If):
+            found.add("if")
+        elif isinstance(n, ast.Compare):
+            found.add("compare")
+        elif isinstance(n, ast.For):
+            found.add("for")
+        elif isinstance(n, ast.While):
+            found.add("while")
+        elif isinstance(n, ast.List):
+            found.add("list")
+        elif isinstance(n, ast.Subscript):
+            found.add("slice" if isinstance(n.slice, ast.Slice) else "index")
+        elif isinstance(n, ast.JoinedStr):
+            found.add("fstring")
+        elif isinstance(n, ast.AugAssign):
+            found.add("augassign")
+        elif isinstance(n, ast.Assign) and any(isinstance(x, ast.Tuple) for x in n.targets):
+            found.add("tuple_unpack")
+        elif isinstance(n, ast.FunctionDef):
+            found.add("def")
+        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+            found.add("import")
+        elif isinstance(n, ast.Constant) and isinstance(n.value, bool):
+            found.add("bool")
+    return found & set(INTRODUCED)
+
+
+def test_no_level_teaches_or_requires_a_later_concept():
+    """What a level shows or asks for was introduced in that level or an earlier one.
+
+    Accepted alternative solutions may use more (a learner who already knows
+    left, right = right, left is not marked wrong), so they are not checked.
+    """
+    problems = []
+    for level in all_levels():
+        shown = [c.code for c in level.lesson_cards] + [level.predict.setup, level.predict.code]
+        required: set[str] = set()
+        for ch in level.challenges:
+            shown += [ch.setup, ch.starter, ch.hints.partial, ch.hints.solution]
+            for check in ch.checks:
+                required |= set(check.methods or []) | set(check.syntax or [])
+        used = set().union(*(_features(code) for code in shown)) | (required & set(INTRODUCED))
+        early = sorted(f for f in used if INTRODUCED[f] > level.number)
+        if early:
+            problems.append((level.id, early))
+    assert problems == []

@@ -187,3 +187,9 @@ Short log of choices made during development.
     rules (one new concept, at most one new error type, two solutions for every Write,
     feedback with real values, Byte's voice) and the mistake patterns were written into
     `docs/curriculum.md` first, then the levels were built and reviewed against them.
+46. **Concept order is checked by a test.** `test_no_level_teaches_or_requires_a_later_concept`
+    parses everything a level shows (cards, predict, setup, starters, partial and full
+    hints) and everything it requires (required_methods / required_syntax) and fails if
+    any feature comes from a later level. Accepted alternative solutions are not checked:
+    Level 2 accepts `left, right = right, left` for the swap, which is never taught, so a
+    learner who already knows it is not marked wrong.
