@@ -133,3 +133,14 @@ def test_set_and_tuple_type_errors_explain_why():
     assert "A set has no positions" in (exp.possible_cause or "")
     exp = explain("dock[1] = 8\n", setup="dock = ('A', 7)\n")
     assert "A tuple is sealed" in (exp.possible_cause or "")
+
+
+def test_index_error_on_a_loop_header_line_uses_the_real_values():
+    # The error is on a for header line, which only parses with a placeholder body.
+    exp = explain(
+        "count = 0\nfor r in range(len(grid) + 1):\n    for c in range(len(grid[r])):\n"
+        "        count = count + 1\n",
+        setup="grid = [[1, 2], [3, 4], [5, 6]]\n",
+        vocab={"item": "row", "items": "rows", "container": "grid"},
+    )
+    assert exp.friendly == "You asked for row 3, but the grid has 3 rows (numbers 0 to 2)."

@@ -46,10 +46,18 @@ def _line_text(code: str, line: int | None) -> str:
 
 
 def _parse_line(text: str) -> ast.AST | None:
+    line = text.strip()
     try:
-        return ast.parse(text.strip())
+        return ast.parse(line)
     except SyntaxError:
-        return None
+        pass
+    if line.endswith(":"):
+        # A block header (for, if, while, ...) on its own needs a body to parse.
+        try:
+            return ast.parse(line + " pass")
+        except SyntaxError:
+            return None
+    return None
 
 
 def translate(
