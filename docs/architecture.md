@@ -34,9 +34,25 @@ Layers, from top to bottom. A layer may only import layers below it.
 5a. After the program, the worker calls the learner functions named by `call_returns`
    checks (untraced, same limits) and returns what each gave back and printed. Errors
    carry the learner's part of the traceback (`ErrorInfo.traceback`), which the
-   translator prints the way Python does, under `File "<your code>"`.
+   translator prints the way Python does, under `File "<your code>"`. Checked calls run
+   only after the final values are recorded, so they can never change what checks see.
+5b. **Virtual lab files** (`engine/sandbox/vfs.py`): `open()` in learner code is a
+   dictionary of text files that the challenge fills (`RunRequest.files`) and the worker
+   sends back (`RunResult.files`); learner code never reaches the disk, and the audit-hook
+   guard still refuses real file access. Snapshots carry the files and the imported tools
+   (schema "3"); a `file` event marks each write.
+5c. **Test Bench** (`engine/sandbox/testing.py`): before compiling, every `assert` is
+   rewritten so a failing comparison records both sides (the real AssertionError and
+   traceback are unchanged; `ErrorInfo.assertion` holds the values). With
+   `RunRequest.run_tests` the worker runs the learner's `test_` functions after the
+   program, then again after each `test_patches` entry replaces a function with a broken
+   version; `RunResult.test_runs` feeds the `tests_pass` and `tests_catch` checks.
 6. The result comes back as plain JSON-safe data (`RunResult`). Learner objects are never
-   `repr()`-ed in the parent; serialization only walks safe built-in types.
+   `repr()`-ed in the parent; serialization only walks safe built-in types. Instances of
+   the learner's own classes are encoded as `{"t": "obj", "cls", "v": [[attribute,
+   value]]}` from the instance dictionary (no learner method, property or `__repr__` runs);
+   changes to them are `attribute` events (schema "4"), and method frames are named
+   `Class.method`.
 7. Evaluator checks the result against level checks; error translator explains errors.
 8. Animator turns events into a list of stage actions; the stage plays them with
    `QPropertyAnimation`. Any animation failure hides the stage and leaves the text panel.
@@ -52,7 +68,8 @@ of truth. A level picks its stage with `scene` in its JSON:
 | `memory_vault` | `ui/stage/vault.py` | each step's snapshot | name tags with arrows to value boxes; `scene_style` `letters` (one cell per letter with its index) or `lights` (True/False as ON/OFF lights with words) |
 | `cargo_grid` | `ui/stage/grid.py` | `ReplayController.step_shown` | lists of lists as grids with row and column numbers; tuples and lists of tuples as sealed boxes |
 | `locker_wall` | `ui/stage/lockers.py` | `ReplayController.step_shown` | dicts as walls of lockers labeled by key; sets (and plain lists, for comparison) as token pools |
-| `machine_forge`, `console` | `ui/stage/frames.py` | `ReplayController.step_shown` | the call stack: the main program's names, then one card per open function call with its local names; `console` titles it "Lab console: exception path" |
+| `machine_forge`, `console`, `lab_shelves`, `lab_toolbox` | `ui/stage/frames.py` | `ReplayController.step_shown` | the call stack: the main program's names, then one card per open function call with its local names; the lab titles add the virtual files as shelves and the imported tools as a toolbox line |
+| `blueprint_hall`, `city_core` | `ui/stage/objects.py` | `ReplayController.step_shown` | instances as boxes of attributes with name tags, lists of instances with their items, other names in a card; method calls as call-stack cards |
 
 **Snapshot scenes (grid, lockers).** `ReplayController.step_shown(prev, snapshot,
 events)` hands a scene the previous and current recorded snapshot and the versioned
@@ -82,6 +99,18 @@ here, line 2") and the exception path is written out ("Main program → report()
 read()"). Hidden recursion frames are counted on one line. The Variables panel shows
 local names too (rows like `double() › x`), so the text fallback has everything the
 scene draws.
+
+**Object scene (Blueprint Hall, City core).** `ObjectStage` is a call-stack scene whose
+main card is replaced: every instance of a learner class bound to a name is a box with
+its class, object id and attributes, and the names pointing to it are pink tags on its
+left with lines to the box, as in the Memory Vault ("(shared)" under two tags). An
+instance only a frame can see yet (`self` inside `__init__`) gets a box tagged
+`__init__() self`, so an object can be watched while it is built. Attributes changed by
+this step's `attribute` events are marked "◆" ("◆ new" for a new one); a list of
+instances is a box with one row per item, marked when an item changed. Method calls are
+the call-stack cards, where `self` is labeled "shared with bolt". Values the scene does
+not draw as boxes are listed in an "Other names" card; drawing errors fall back to the
+Variables panel, and reduced motion hides it like every stage.
 
 **Shared behavior.** Reduced motion hides every stage and shows the text note; the replay
 controls (step, back, skip, jump to end) work the same for every scene because every

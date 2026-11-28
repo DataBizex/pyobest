@@ -45,6 +45,11 @@ def _type_of(snapshot: dict[str, Any], oid: str) -> str:
     return str(dict(snapshot.get("objects", {})).get(oid, {}).get("type", ""))
 
 
+def _is_instance(snapshot: dict[str, Any], oid: str) -> bool:
+    value = dict(snapshot.get("objects", {})).get(oid, {}).get("value")
+    return isinstance(value, dict) and value.get("t") == "obj"
+
+
 def _value_text(snapshot: dict[str, Any], oid: str) -> str:
     obj = dict(snapshot.get("objects", {})).get(oid)
     if obj is None:
@@ -259,7 +264,7 @@ class CallStackStage(SnapshotScene):
             here = name if title == MAIN else f"{title} {name}"
             # Sharing matters for containers that can change (a list passed into a
             # function); small numbers and text are shared by Python too, which only confuses.
-            container = _type_of(snapshot, oid) in SHARED_TYPES
+            container = _type_of(snapshot, oid) in SHARED_TYPES or _is_instance(snapshot, oid)
             others = [p for p in places.get(oid, []) if p != here] if container else []
             text = _value_text(snapshot, oid)
             values[name] = text

@@ -208,6 +208,8 @@ class Level(_Strict):
         "console",
         "lab_shelves",
         "lab_toolbox",
+        "blueprint_hall",
+        "city_core",
     ]
     story: Story
     lesson_cards: list[LessonCard] = Field(min_length=1)
