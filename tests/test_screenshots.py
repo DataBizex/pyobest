@@ -102,6 +102,26 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
     screen.shutdown()
     w.close_level()
 
+    # Zone 1 boss on the belt, then the Zone 2 scenes (Cargo Grid, Locker Wall).
+    for level_id, index, name in (
+        ("L10", 2, "10_level10_belt_boss"),
+        ("L11", 2, "11_level11_cargo_grid"),
+        ("L12", 1, "12_level12_sealed_boxes"),
+        ("L13", 2, "13_level13_locker_wall"),
+        ("L14", 1, "14_level14_locker_scan"),
+        ("L15", 2, "15_level15_boss_lockers"),
+    ):
+        screen = w.open_level(level_id)
+        run_solution(qtbot, screen, index)
+        settle(qtbot, 1200)
+        screen.workspace.replay.jump_to_end()
+        taken.append(snap(qtbot, w, out_dir, name))
+        screen.shutdown()
+        w.close_level()
+
+    w.navigate("learn")
+    taken.append(snap(qtbot, w, out_dir, "16_learn"))
+
     store.record_level("L01", True, False, 100)
     store.record_level("L02", True, False, 100)
     store.record_level("L09", False, False, 40)
@@ -121,4 +141,11 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
         "07_level4_after_run.png",
         "08_level5_after_run.png",
         "09_level6_after_run.png",
+        "10_level10_belt_boss.png",
+        "11_level11_cargo_grid.png",
+        "12_level12_sealed_boxes.png",
+        "13_level13_locker_wall.png",
+        "14_level14_locker_scan.png",
+        "15_level15_boss_lockers.png",
+        "16_learn.png",
     ]
