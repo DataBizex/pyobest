@@ -218,6 +218,11 @@ def _syntax(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str])
         cause = "To compare two values use == (two equals signs). One = stores a value."
     elif "Perhaps you forgot a comma" in msg:
         cause = "Items in a list need commas between them."
+    elif "non-default argument follows default argument" in msg:
+        cause = (
+            'Parameters with a default value (color="silver") must come after the ones '
+            "without a default in the def line."
+        )
     question = None
     if re.search(r"[\[{].*\bfor\b.*\bif\b.*\belse\b", text):
         cause = (
@@ -280,6 +285,14 @@ def _name(
     )
 
 
+def _call_with(fn: ast.FunctionDef | None, name: str) -> str:
+    """How the fixed call could look: recharge(energy, amount)."""
+    if fn is None:
+        return f"update({name})"
+    params = [a.arg for a in fn.args.args if a.arg != name]
+    return f"{fn.name}({', '.join([name, *params])})"
+
+
 def _unbound(
     error: ErrorInfo, code: str, variables: dict[str, Any], _w: dict[str, str]
 ) -> Explanation:
@@ -299,7 +312,7 @@ def _unbound(
         f"does not reach the global one.{outside}",
         "",
         possible_cause=f"To change the global value, pass it in as a parameter and return "
-        f"the new value: {name} = {fn.name if fn else 'update'}({name}). "
+        f"the new value: {name} = {_call_with(fn, name)}. "
         f"(Writing global {name} on the first line of the function also works.)",
         question=f"Do you want a new local '{name}' inside {where}, or do you want to "
         "change the global one?",
@@ -465,7 +478,6 @@ def _arguments(msg: str, code: str) -> Explanation | None:
     fname = fn_match.group(1) if fn_match else None
     fn = _functions(code).get(fname or "")
     params = [a.arg for a in fn.args.args + fn.args.kwonlyargs] if fn else []
-    signature = f"def {fname}({', '.join(params)})" if fn else ""
     asks = f" The def line asks for: {', '.join(params) or 'nothing'}." if fn else ""
     question = "How many values does the def line ask for, and how many does the call give?"
     missing = re.search(r"missing (\d+) required (?:positional|keyword-only) arguments?: (.+)", msg)
@@ -475,8 +487,8 @@ def _arguments(msg: str, code: str) -> Explanation | None:
             f"{fname}() was called without a value for {names}.",
             f"Every parameter without a default needs a value in the call.{asks}",
             "",
-            possible_cause=f"Add the missing value to the call, or give the parameter a "
-            f'default in {signature or "the def line"}, like color="red".',
+            possible_cause=f"Add the missing value to the call, or give it a default value "
+            f"in the def line ({names.split(',')[0].strip()}=...).",
             question=question,
         )
     many = re.search(r"takes (\d+) positional arguments? but (\d+) (?:was|were) given", msg)
@@ -535,6 +547,11 @@ def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -
         cause = (
             "You put text and a number together with +. To add numbers, turn the text "
             "into a number with int(); to join text, turn the number into text with str()."
+        )
+    elif "unsupported operand type" in msg and "'int'" in msg and "'str'" in msg:
+        cause = (
+            "A number and a text were combined. Text that looks like a number, such as "
+            "'12', is still text: turn it into a number with int() first."
         )
     elif "unsupported operand type" in msg:
         cause = "This operator does not work for these two types."
@@ -666,6 +683,16 @@ def _key_target(
     return None
 
 
+def _subscript_name(text: str) -> str | None:
+    tree = _parse_line(text)
+    if tree is None:
+        return None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
+            return node.value.id
+    return None
+
+
 def _key(error: ErrorInfo, code: str, variables: dict[str, Any], _w: dict[str, str]) -> Explanation:
     raw = error.message or ""
     try:
@@ -674,10 +701,13 @@ def _key(error: ErrorInfo, code: str, variables: dict[str, Any], _w: dict[str, s
         key = raw
     found = _key_target(_line_text(code, error.line), variables, key)
     if found is None:
+        where = _subscript_name(_line_text(code, error.line))
         return Explanation(
-            f"There is no key {raw} in that dictionary.",
+            f"There is no key {raw} in {where or 'that dictionary'}.",
             "Keys must match exactly, capital letters included.",
             "",
+            possible_cause="A spelling or capital-letter mistake in the key, here or in the "
+            "line that passed it in.",
         )
     name, value = found
     keys = ", ".join(repr(k) for k in list(value)[:8]) or "no keys yet"

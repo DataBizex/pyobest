@@ -62,6 +62,7 @@ SYNTAX_NAMES = {
     "lambda": "a lambda",
     "comprehension": "a comprehension such as [x * 2 for x in items]",
     "global": "global",
+    "docstring": 'a docstring (a """text""" line right under def)',
 }
 
 
@@ -151,6 +152,13 @@ def _syntax_used(tree: ast.AST) -> set[str]:
             found.add("continue")
         elif isinstance(node, ast.FunctionDef):
             found.add("def")
+            first = node.body[0] if node.body else None
+            if (
+                isinstance(first, ast.Expr)
+                and isinstance(first.value, ast.Constant)
+                and isinstance(first.value.value, str)
+            ):
+                found.add("docstring")
         elif isinstance(node, ast.Return):
             found.add("return")
         elif isinstance(node, ast.Lambda):
@@ -232,18 +240,15 @@ def run_check(
 
     if kind == "var_equals":
         name = spec["name"]
-        expected = spec["value"]
-        # JSON has no tuples or sets, so a check can say which one it means.
-        if spec.get("value_type") == "tuple":
-            expected = tuple(expected)
-        elif spec.get("value_type") == "set":
-            expected = set(expected)
+        expected = _expected(spec)
         if name not in result.final_variables:
             if name in result.functions:
+                others = [f for f in result.functions if f != name]
+                example = f"{others[0]}(...)" if others else f"{name}(...)"
                 return outcome(
                     False,
                     f"'{name}' points to a function, not to its result. Call the function "
-                    "with round brackets, for example double(5), and store what it gives back.",
+                    f"with round brackets, for example {example}, and store what it gives back.",
                 )
             return outcome(False, f"I could not find a variable called '{name}' at the end.")
         actual_encoded = result.final_variables[name]
@@ -294,14 +299,23 @@ def run_check(
     raise ValueError(f"Unknown check type: {kind}")
 
 
+def _expected(spec: dict[str, Any]) -> Any:
+    """The expected value; JSON has no tuples or sets, so a check can say which it means."""
+    expected: Any = spec.get("value")
+    kind = spec.get("value_type")
+    if kind == "tuple":
+        return tuple(expected)
+    if kind == "set":
+        return set(expected)
+    if kind == "tuple_list":
+        return [tuple(item) for item in expected]
+    return expected
+
+
 def _call_outcome(spec: dict[str, Any], result: RunResult, outcome: Any) -> CheckOutcome:
     name = spec["name"]
     text = call_text(name, spec.get("args"), spec.get("kwargs"))
-    expected: Any = spec.get("value")
-    if spec.get("value_type") == "tuple":
-        expected = tuple(expected)
-    elif spec.get("value_type") == "set":
-        expected = set(expected)
+    expected = _expected(spec)
     entry = next((e for e in result.call_results if e.get("call") == text), None)
     if entry is None or entry.get("error") == "missing":
         return outcome(

@@ -38,6 +38,7 @@ SyntaxName = Literal[
     "lambda",
     "comprehension",
     "global",
+    "docstring",
 ]
 
 BLANK = "___"
@@ -87,7 +88,7 @@ class Check(_Strict):
     count: int | None = None
     syntax: list[SyntaxName] | None = None
     # var_equals only: compare as a tuple or a set (JSON can only write lists).
-    value_type: Literal["tuple", "set"] | None = None
+    value_type: Literal["tuple", "set", "tuple_list"] | None = None
     message: str | None = None
     axis: Literal["goal", "concept"] | None = None
     # call_returns only: the learner's function ``name`` is called with these.

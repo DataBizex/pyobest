@@ -154,3 +154,34 @@ def test_misplaced_if_else_in_a_comprehension():
     exp = translate(run(code).error, code)
     assert "goes before for" in exp.possible_cause
     assert "skip some items" in exp.question
+
+
+def test_tuple_list_and_docstring_checks():
+    code = "robots = sorted([('Zip', 45), ('Rex', 20)], key=lambda r: r[1])\n"
+    result = run(code)
+    spec = {"type": "var_equals", "name": "robots", "value_type": "tuple_list"}
+    assert evaluate([{**spec, "value": [["Rex", 20], ["Zip", 45]]}], code, result).passed
+    assert not evaluate([{**spec, "value": [["Zip", 45], ["Rex", 20]]}], code, result).passed
+    documented = 'def f():\n    """Give back 1."""\n    return 1\n'
+    plain = "def f():\n    return 1\n"
+    check_doc = [{"type": "required_syntax", "syntax": ["docstring"]}]
+    assert evaluate(check_doc, documented, run(documented)).passed
+    ev = evaluate(check_doc, plain, run(plain))
+    assert ev.goal_passed and not ev.concept_passed
+
+
+def test_error_texts_use_the_learners_own_names():
+    code = (
+        "energy = 40\n\ndef recharge(amount):\n"
+        "    energy = energy + amount\n    return energy\n\nenergy = recharge(25)\n"
+    )
+    exp = translate(run(code).error, code, {"energy": 40})
+    assert "energy = recharge(energy, amount)" in exp.possible_cause
+    code = "def get(robots, name):\n    return robots[name]\n\nget({'Zip': 4}, 'Zap')\n"
+    assert translate(run(code).error, code).title == "There is no key 'Zap' in robots."
+    code = "def add(a, b):\n    return a + b\n\nx = add(1, '2')\n"
+    assert "Text that looks like a number" in translate(run(code).error, code).possible_cause
+    code = "def charge(b):\n    return b + 50\n\nlevel = charge\n"
+    result = run(code)
+    ev = evaluate([{"type": "var_equals", "name": "level", "value": 80}], code, result)
+    assert "for example charge(...)" in ev.summary
