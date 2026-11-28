@@ -35,8 +35,18 @@ def wait_idle(qtbot, screen):
 
 def play_level(qtbot, window, level_id, base_xp):
     """Play a level through the real UI flow, checking the stored total at every step."""
+    window.open_level(level_id)
+    total = play_open_level(qtbot, window, base_xp)
+    window.level_screen.result_page.back_to_levels.emit()
+    assert window.level_screen is None
+    return total
+
+
+def play_open_level(qtbot, window, base_xp):
+    """Play the level that is open from its first card to its result screen."""
     store = window.store
-    screen = window.open_level(level_id)
+    screen = window.level_screen
+    level_id = screen.level.id
     for _ in screen.level.lesson_cards:
         screen.lesson.next_btn.click()
     assert screen.phase == "predict"
@@ -69,8 +79,6 @@ def play_level(qtbot, window, level_id, base_xp):
     level_xp = XP_PREDICT + len(screen.level.challenges) * XP_CHALLENGE
     assert store.level_status(level_id)["best_xp"] == level_xp
     assert store.level_status(level_id)["completed"] == 1
-    screen.result_page.back_to_levels.emit()
-    assert window.level_screen is None
     return base_xp + level_xp
 
 
@@ -131,3 +139,44 @@ def test_play_again_lets_predict_be_answered_again(qtbot, window, store):
     assert not screen.predict.continue_btn.isEnabled()
     screen.predict.choose(screen.level.predict.answer)
     assert screen.session.xp == XP_PREDICT
+
+
+def test_levels_1_to_9_in_order_are_reachable_and_completable(qtbot, window, store):
+    """A learner starts at Level 1 and only uses the Next level button.
+
+    Every level runs through the real worker process; XP is checked after every
+    step, and the Progress page, Learn cards and mastery agree at the end.
+    """
+    from pyobest.content.loader import all_levels
+    from pyobest.data.progress import DEMONSTRATED
+
+    window.navigate("learn")
+    window.learn.level_buttons["L01"].click()
+    seen, total = [], 0
+    while True:
+        screen = window.level_screen
+        assert screen is not None
+        seen.append(screen.level.number)
+        total = play_open_level(qtbot, window, total)
+        next_btn = screen.result_page.next_btn
+        if not next_btn.isVisibleTo(screen.result_page):
+            break
+        assert next_btn.text().startswith("Next level:")
+        next_btn.click()
+        assert window.level_screen is not screen
+
+    assert seen == list(range(1, 10))
+    per_level = XP_PREDICT + 3 * XP_CHALLENGE
+    assert total == store.total_xp() == 9 * per_level
+    window.level_screen.result_page.back_to_levels.emit()
+    window.navigate("progress")
+    assert window.progress_page.summary.text().endswith(f"{9 * per_level} XP in total")
+    table = window.progress_page.table
+    assert table.rowCount() == 9
+    for r in range(9):
+        assert table.item(r, 1).text() == "✔ Completed"
+        assert table.item(r, 2).text() == "● Demonstrated"
+        assert table.item(r, 3).text() == str(per_level)
+    for level in all_levels():
+        assert store.mastery(level.id) == DEMONSTRATED
+        assert window.learn.status_text(level.id) == "✔ Completed   ● Demonstrated"
