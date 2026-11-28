@@ -305,7 +305,10 @@ def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -
         title = "You used None as if it were a value."
         cause = _NONE_HINT
     elif "can only concatenate str" in msg or "must be str, not" in msg:
-        cause = "You joined text and a number with +. Turn the number into text with str()."
+        cause = (
+            "You put text and a number together with +. To add numbers, turn the text "
+            "into a number with int(); to join text, turn the number into text with str()."
+        )
     elif "unsupported operand type" in msg:
         cause = "This operator does not work for these two types."
     elif "argument" in msg and any(
