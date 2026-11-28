@@ -392,3 +392,22 @@ mypy (core and engine): Success: no issues found in 19 source files
 - The exe has no custom icon yet (Windows default).
 - Network and file access for learner code are blocked inside Python, not by the OS.
 - Python 3.11 instead of 3.12 (unchanged).
+
+## Update 2026-11-28: curriculum specification merged, Levels 4 to 6 realigned
+
+The full curriculum specification (Levels 4 to 30, practical projects, graduation
+mission, concept inventory rules) is now in `docs/curriculum.md`. No playtest notes or
+playtest logs exist in `docs/playtest/`, so there were no playtest findings to fix.
+
+### Levels 4 to 6: what differed from the specification and what changed
+
+| Level | Built earlier | Specification | Changes |
+|-------|---------------|---------------|---------|
+| 4 | Text Tools: upper/strip/lower/replace, `+`, `str()`, `len()`; Fix `name.upper()` on its own line; TypeError | Text Lab: indexing, slicing, len(), upper/lower/strip/replace/split, f-strings; Fill `code[___:___]`; Fix IndexError on a 6-letter word; Write: clean scanner IDs with strip, upper, a slice and an f-string; Review: math; letter boxes | Rebuilt as Text Lab to the specification. New error type IndexError (was TypeError). The vault draws text as letter boxes with indexes. `split()` is shown on a card only (DECISIONS 56). |
+| 5 | Decision Gate: comparisons, if/elif/else; Fix `if code = 42`; IndentationError | BOSS: Type Glitch: type(), int(), float(), str(), bool, input(); Fill `int(___)`; Fix TypeError and ValueError; Write: two inputs, their sum in a sentence; Review: f-strings; boss | Rebuilt as a boss level: Fill `int(text)`, Fix `coins + 5` with text coins (TypeError), planted `int("text")` (ValueError), Write reads two simulated inputs. Glitch's health bar is shown. |
+| 6 | Loop Line: for and range(); Fix range(1, 10) | Logic Gates: comparisons, True/False, and, or, not; Fill `energy ___ 50`; Fix `=` for `==`; Write: goal picture, energy AND key; Review: math; gate lights | Rebuilt as Logic Gates with `if`/`else` (DECISIONS 55). The vault shows True/False as ON/OFF lights. Loops move to Level 10. |
+
+Related fixes found while realigning: IndexError feedback now uses the real length for
+text and `len()` expressions instead of a made-up example; the TypeError hint for text +
+number names both int() and str(); exported scripts that use input() say what to type.
+`tools/run_solutions.py`: 170 attempts, 0 problems after the realignment.

@@ -236,3 +236,31 @@ Short log of choices made during development.
     and the brief did not allow installing it. `installer/pyobest.iss` is complete and the
     build script compiles it automatically once `iscc` is present; until then it prints
     `iscc /DAppVersion=0.1.0 installer\pyobest.iss`.
+
+## 2026-11-28 – Curriculum specification, Levels 4 to 6 realigned
+
+54. **The full curriculum specification is now docs/curriculum.md.** It was merged in
+    from a separate specification file (then removed). It replaces the Levels 4 to 6
+    written in decision 45: Text Lab, BOSS: Type Glitch and Logic Gates. Loops move to
+    Level 10. The merged rules keep the earlier authoring rules (hint ladder, Byte's
+    voice, value-quoting feedback, two Write solutions).
+55. **`if` and `else` are taught in Level 6.** The specification never lists `if`, but
+    Level 10's mission ("stop at the first faulty reading") and Level 14's review ("Loops
+    + if") need it, and Zone 1's goal includes "make decisions". Logic Gates builds
+    true/false tests, so `if`/`else` is taught there as the way to act on a test.
+56. **`split()` in Level 4 is shown, not required.** It gives back a list, and lists start
+    in Level 7, so Text Lab shows split() on a lesson card with a note and no challenge
+    needs it.
+57. **Level 5's conversion-error family.** TypeError (`"5" + 5`, the Fix challenge) and
+    ValueError (`int("text")`, a planted Fill attempt) are taught as one family, as the
+    specification's note allows; the error-type test counts the family as one new type.
+58. **Review.** Every level from 4 on (except the v0.1 levels 7 to 9) has a `review` field
+    and a lesson card "Review: <topic>" for the curriculum's Review concept, and its
+    challenges reuse it (for example `len(code) - len(lab)` in Level 4). A test checks
+    titles, boss flags, vault styles and review cards against the curriculum tables.
+59. **Boss levels and scene styles.** "Memory Vault + boss" and "boss overlay" are a boss
+    banner over the stage with Glitch's health (one heart per challenge). "Letter boxes"
+    and "gate lights" are vault styles chosen per level (`scene_style`).
+60. **Level 1's Fix has two bugs.** The specification says one bug per Fix (except Level
+    30), but Level 1 is part of the v0.1 path and outside this realignment; its Fix (a
+    missing quote and a hidden line) is left as it is and listed as a known deviation.
