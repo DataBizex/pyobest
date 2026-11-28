@@ -30,7 +30,7 @@ items (SQLite progress, Level 8 "Cargo Train", Memory Vault view). As a bonus, L
 
 ## Partial
 
-- **Practice Lab and Settings** screens are placeholders ("coming soon").
+- **Practice Lab** is a placeholder ("coming soon"). Settings was built on 2026-11-28.
 - **Levels 1, 3 and 7** were added on 2026-11-28 (see the update below). Levels 1 and 3
   use the Memory Vault stage, because the "Control room" and "Forge" stages are not built.
 - **Local variables** inside learner functions are not traced; only module-level names
@@ -41,7 +41,7 @@ items (SQLite progress, Level 8 "Cargo Train", Memory Vault view). As a bonus, L
 ## Next
 
 1. Own stages for the "Control room" (Level 1) and the "Forge" (Level 3).
-2. Settings screen (volumes per visible audio channel, default replay speed, font size).
+2. Done 2026-11-28: Settings screen (see the update at the end).
 3. Practice Lab: free editor using the same run service and stages.
 4. Trace function locals (frames) and show them in a call-stack section.
 5. Packaging with PyInstaller (`--worker` flag and `freeze_support()` are already wired).
@@ -163,3 +163,83 @@ tools/run_solutions.py: 104 attempts checked, 0 problems
 ruff check .: All checks passed!
 mypy (core and engine): Success: no issues found in 18 source files
 ```
+
+## Update 2026-11-28: ready for the first beginner playtest
+
+### What changed
+
+- **Python 3.12:** still not installed (`py -3.12`: "No suitable Python runtime found").
+  Nothing was installed; the venv stays on 3.11.4 (DECISIONS 1 and 26).
+- **Isolation (escape tests):** a new suite found two real ways out of the exercises
+  (`statistics.sys.modules["os"]` and `json.codecs.open`), plus a getattr gadget
+  (`string.Formatter.get_field`). All three are closed with safe module views, and a
+  second layer, an audit-hook guard in the worker, now refuses network, processes,
+  native code and file access. `tests/test_isolation.py` checks each layer on its own,
+  including the Windows Job Object on an unrestricted process (child processes blocked
+  with Windows error 1816, memory capped, CPU time killed). What can not be enforced is
+  documented in `docs/architecture.md` (DECISIONS 27-30).
+- **Robust runs:** friendly, accurate messages for timeouts, huge output, `input()` in a
+  challenge without input, syntax errors (line marked, real error kept), a killed or
+  crashed worker (the app recovers; this was a real bug), deep recursion and memory-hungry
+  code. Each has a UI test that also checks the event loop keeps running.
+- **Starting state:** the stage shows each challenge's starting values before the first
+  run, with "Press Run to see what your code does."
+- **First launch:** three short cards from Byte, an optional nickname, then Level 1.
+  Skippable, shown once (flag in the local store).
+- **Settings screen:** sound on/off and volume, reduced motion (text panel only, fully
+  playable), default replay speed, text size in four steps applied without restart,
+  reset all progress behind a confirmation, the playtest log switch and export, the
+  data folder link and About.
+- **Keyboard and accessibility:** shortcuts for run, replay step/back/play/skip, hint and
+  next challenge; F1 or "?" lists them; Ctrl+Tab leaves the editor; explicit tab order;
+  cyan focus rings; focus moves into each opened page; pass/fail always has an icon and
+  a word.
+- **Playtest log:** opt-in (off by default), local JSON per session with level start and
+  complete times, runs, hints, error types, time per challenge and whether a solution
+  was viewed; "Export playtest log" writes all sessions to one file. No network, ever.
+  This supports the **First-10-Minutes playtest script** in the blueprint: turn the log
+  on before each session, export it afterwards, and compare it with the observer notes.
+- **App essentials:** About dialog (name and version from the single source
+  `pyobest.__version__`), an application log for crashes and errors in the data folder,
+  and screenshots in `docs/screenshots/` for the README.
+
+### Test results
+
+```
+pytest: 188 passed
+tools/run_solutions.py: 104 attempts checked, 0 problems
+  (L01 17, L02 15, L03 19, L07 19, L08 17, L09 17)
+ruff check .: All checks passed!   ruff format --check: all files formatted
+mypy (core and engine): Success: no issues found in 19 source files
+```
+
+New test files: `test_isolation.py` (20), `test_robustness.py` (10),
+`test_settings_ui.py` (11), `test_keyboard.py` (9), `test_app_essentials.py` (8),
+`test_playtest_log.py` (6), `test_welcome.py` (5), `test_settings_store.py` (4),
+`test_stage_start.py` (4), `test_screenshots.py` (1). Reduced motion is tested by playing
+Level 1 and Level 9 end to end with it on.
+
+### Known issues
+
+- Python 3.11 instead of 3.12 (see above).
+- There is no OS-level network or file block for learner code; Windows needs admin
+  rights for that. The in-process layers block it and are tested (architecture.md).
+- `pip install -e .` can not be re-run offline in this venv (no `wheel` package); the
+  existing editable install works and the version resolves from `__version__`.
+- The first run of a challenge with setup code shows "Loading the starting values…" for
+  about half a second while a worker starts.
+- Focus rings also appear after mouse clicks on buttons inside pages (Qt style sheets
+  have no `:focus-visible`).
+- Screenshots and animation timing were checked on this machine only.
+
+### Left for the playtest
+
+1. Before each session: fresh data folder (or Delete my data), turn on the playtest log,
+   text size as the player prefers.
+2. Run the First-10-Minutes script; observe the welcome, Level 1 and the first Fix.
+3. After each session: Export playtest log, save it with the observer notes.
+4. Watch especially: whether the starting state and "Press Run" line are understood,
+   whether hints are found without prompting (Ctrl+H / the button), and how players
+   react to the Glitch bug messages and the IndexError wording on the belt.
+5. Practice Lab is still a placeholder; Levels 4-6 are not built (no new levels in
+   this round).

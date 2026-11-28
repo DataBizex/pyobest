@@ -91,3 +91,86 @@ Short log of choices made during development.
 25. **Play again resets Predict.** "Play again" used to leave the Predict buttons disabled
     from the first play, so Predict XP could not be earned on a replay. The page is now
     reset with the new session.
+
+## 2026-11-28 – Playtest readiness
+
+26. **Python 3.12 still not available.** `py -3.12` finds no runtime, and installing
+    system software was out of scope, so decision 1 stays open (venv on 3.11.4).
+27. **Routes out of the allowed modules are closed.** An escape test showed that learner
+    code could reach `os` through `statistics.sys.modules` and write files through
+    `json.codecs.open`, and that `string.Formatter().get_field` reaches any attribute by
+    name (skipping the dunder scan). `import` now hands learner code a *view* of each
+    allowed module: public, non-module attributes only, `string.Formatter` left out.
+    Submodules such as `collections.abc` get their own view.
+28. **Audit-hook guard in the worker only.** A second, independent layer: the worker
+    installs a `sys.addaudithook` guard after pre-importing the allowed modules and just
+    before learner code runs. It refuses `socket.*`, `subprocess.*`, `os.system`/`spawn`/
+    `exec`/`startfile`, `ctypes.*`, `winreg.*`, every file change, and reading files or
+    listing folders outside the Python installation (and the pyobest package). It is
+    never installed in the app or test process, because audit hooks can not be removed.
+    Paths are compared as plain strings (no `realpath`) so the hook makes no file system
+    calls of its own. Results carry `guarded=True` so tests can prove the hook was on.
+29. **Job Object tests use the base interpreter.** In a venv on Windows,
+    `.venv\Scripts\python.exe` is a launcher that starts the real interpreter as a
+    child, so a Job Object on the launcher's PID does not cover the code. multiprocessing
+    already starts `sys._base_executable` (the worker's PID is the real interpreter,
+    checked by hand), and the isolation tests now do the same.
+30. **What can not be enforced is written down,** in `docs/architecture.md` (no OS-level
+    network/file block without admin rights; audit hooks are not a boundary on their own;
+    the Job Object needs pywin32). Wording everywhere is "isolated execution for learning
+    exercises", never "secure sandbox".
+31. **A crashed worker is reported as a crash.** It used to be reported as a memory
+    problem. Polling a pipe whose worker was killed raised `BrokenPipeError` out of
+    `run_code`; that now gives a `WorkerCrash` result ("The code runner stopped
+    unexpectedly ... Press Run to try again") and is written to the app log.
+32. **`input()` in a challenge without input.** No current level uses `input()`, so a
+    challenge without planned answers explains "This challenge does not use input()" and
+    suggests putting the value in the code. Challenges with planned answers say when the
+    code asks for more answers than there are.
+33. **Limit messages keep the exact numbers** (seconds, characters, MB) from the runner
+    and put the likely cause on the "Possible cause" line.
+34. **Starting state.** Challenges with setup code already ran it once to show the
+    starting values; the stage now says "Loading the starting values…" for that moment,
+    then shows the values with "These are the starting values for this challenge. Press
+    Run to see what your code does." Stages that really start empty say what the code
+    will do instead of "Run some code!".
+35. **Reduced motion** hides the stage (belt and vault) and shows a note; nothing
+    animates, runs jump straight to the final state, the Variables tab comes to the
+    front, and Step/Back still move through the run in the text panel. Turning it on in
+    an open level applies at once.
+36. **Text size** has four steps (small, medium, large, extra large) that change the
+    interface font, headings (stylesheet) and every code editor without a restart. The
+    stage drawings are not resized: they already scale with the window.
+37. **Settings storage.** A key/value `settings` table in `progress.db` (JSON values,
+    bad values fall back to defaults). "Reset all progress" (Settings) clears levels and
+    runs but keeps the nickname and settings; "Delete my data" (Progress) still removes
+    everything, settings and the first-launch flag included. The reset dialog uses the
+    words "Reset progress" / "Cancel" and Cancel is the default button.
+38. **First launch.** Three Byte cards at most; the nickname is optional and only on
+    the last card; "Start Level 1" opens Level 1. "Skip intro" also counts as finished,
+    so the welcome is never shown again either way.
+39. **Shortcuts.** Ctrl+Enter or F5 run, Alt+Right/Left step, Alt+P play/pause,
+    Alt+Down skip to the next change, Ctrl+H hint, Ctrl+Shift+Enter next challenge, F1 or
+    "?" help. Ctrl+Left/Right were avoided because the editor uses them to move by word.
+    Tab indents in the editor, so Ctrl+Tab leaves it. "?" opens help only when no text
+    field takes it. The shortcuts are window-wide but only while the workspace is shown.
+    One table feeds both the key bindings and the help list.
+40. **Focus.** Every focusable control gets a 2 px cyan ring. Opening a page moves focus
+    to its first control, and the nav buttons take focus from Tab only, so a mouse click
+    does not leave a ring on the nav bar.
+41. **Playtest log.** Off by default. One JSON file per app session in
+    `<data folder>/playtest/`, rewritten after each event (so a crash loses nothing):
+    a per-level summary (start and complete times, runs, hints, error types, Predict
+    answer, solution viewed, per-challenge times) plus the raw event list. It never
+    stores code or output and has no network code; a test checks its imports.
+42. **App log.** `<data folder>/logs/pyobest.log`, rotated at 512 KB with 3 backups.
+    It records start-up, uncaught exceptions (main thread and other threads), Qt
+    warnings and code runner crashes, never learner code.
+43. **Version.** `pyobest.__version__` is the only place the version is written;
+    `pyproject.toml` reads it as a dynamic version. Re-running the editable install
+    offline fails in this venv (setuptools 65 without `wheel`), which does not affect
+    running the code; setuptools' config reader confirms the version resolves.
+44. **Screenshots** come from a pytest-qt test. It writes to a temporary folder by
+    default (so `pytest` never changes tracked files) and to `docs/screenshots/` only
+    with `PYOBEST_SCREENSHOTS=1`; the committed images were taken with the real Windows
+    platform.
