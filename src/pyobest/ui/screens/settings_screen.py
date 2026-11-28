@@ -10,6 +10,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QFileDialog,
     QGridLayout,
     QHBoxLayout,
     QMessageBox,
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (
 from pyobest import __version__
 from pyobest.data.progress import default_data_dir
 from pyobest.data.settings import REPLAY_SPEEDS, TEXT_SIZE_LABELS, TEXT_SIZES, AppSettings
+from pyobest.services.playtest import export_logs
 from pyobest.ui.about import AboutDialog
 from pyobest.ui.widgets.common import button, label, panel
 
@@ -123,6 +125,24 @@ class SettingsScreen(QWidget):
         self.reset_btn = button("✖ Reset all progress…")
         lay.addWidget(self.reset_btn, 0, Qt.AlignmentFlag.AlignLeft)
         self.body.addWidget(box)
+        # Playtest log (opt-in).
+        box, lay = _section(
+            "Playtest log",
+            "Off unless you turn it on. When on, Pyobest saves a log on this computer: when "
+            "each level and challenge starts and ends, how many runs and hints, which kinds "
+            "of errors appeared and whether a solution was viewed. It never saves your code, "
+            "and nothing is ever sent anywhere.",
+        )
+        self.playtest_log = QCheckBox("Record a playtest log on this computer")
+        self.playtest_log.setAccessibleName("Record a playtest log")
+        row = QHBoxLayout()
+        self.export_log_btn = button("Export playtest log…")
+        row.addWidget(self.export_log_btn)
+        row.addStretch(1)
+        lay.addWidget(self.playtest_log)
+        lay.addLayout(row)
+        self.body.addWidget(box)
+
         # Files and about.
         box, lay = _section(
             "Files and about",
@@ -150,6 +170,8 @@ class SettingsScreen(QWidget):
         self.reduced_motion.toggled.connect(self._emit)
         self.replay_speed.currentIndexChanged.connect(self._emit)
         self.text_size.currentIndexChanged.connect(self._emit)
+        self.playtest_log.toggled.connect(self._emit)
+        self.export_log_btn.clicked.connect(self._export_log)
         self.reset_btn.clicked.connect(self._reset)
         self.open_folder_btn.clicked.connect(self.open_data_folder)
         self.about_btn.clicked.connect(self.show_about)
@@ -168,6 +190,7 @@ class SettingsScreen(QWidget):
         self.reduced_motion.setChecked(settings.reduced_motion)
         self.replay_speed.setCurrentIndex(max(0, self.replay_speed.findData(settings.replay_speed)))
         self.text_size.setCurrentIndex(max(0, self.text_size.findData(settings.text_size)))
+        self.playtest_log.setChecked(settings.playtest_log)
         self._loading = False
 
     def current(self) -> AppSettings:
@@ -178,6 +201,7 @@ class SettingsScreen(QWidget):
             reduced_motion=self.reduced_motion.isChecked(),
             replay_speed=float(self.replay_speed.currentData()),
             text_size=str(self.text_size.currentData()),
+            playtest_log=self.playtest_log.isChecked(),
         )
 
     def _emit(self, *_: object) -> None:
@@ -188,6 +212,15 @@ class SettingsScreen(QWidget):
         self.volume.setEnabled(self.settings.sound_on)
         self.status.setText("✔ Saved")
         self.changed.emit(self.settings)
+
+    # ----- playtest log ------------------------------------------------------------------
+    def _export_log(self) -> None:
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Export playtest log", "pyobest_playtest_log.json", "JSON files (*.json)"
+        )
+        if path:
+            count = export_logs(self.data_dir, Path(path))
+            self.status.setText(f"✔ Exported {count} session(s)")
 
     # ----- files and about --------------------------------------------------------------
     def open_data_folder(self) -> bool:

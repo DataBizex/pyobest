@@ -30,6 +30,7 @@ class LevelScreen(QWidget):
     next_level = Signal()
     progress = Signal(object)  # LevelSession, after each change worth saving
     attempt = Signal(str, str, bool, int)  # level id, challenge id, passed, hint level
+    activity = Signal(str, dict)  # event name, details (for the opt-in playtest log)
 
     def __init__(
         self, level: Level, audio: AudioService | None = None, parent: QWidget | None = None
@@ -131,6 +132,7 @@ class LevelScreen(QWidget):
         )
         self._show_setup_state(ch)
         self.stack.setCurrentWidget(self.workspace)
+        self._activity("challenge_start", challenge=ch.id)
 
     def show_real_python(self) -> None:
         self.session.phase = "real_python"
@@ -144,6 +146,12 @@ class LevelScreen(QWidget):
         self.result_page.show_session(self.session)
         self.stack.setCurrentWidget(self.result_page)
         self.audio.play_effect("level_complete")
+        if self.session.completed:
+            self._activity(
+                "level_complete",
+                xp=self.session.xp,
+                solution_viewed=self.session.solution_viewed_any,
+            )
         self.progress.emit(self.session)
 
     def restart(self) -> None:
@@ -165,7 +173,11 @@ class LevelScreen(QWidget):
         return self.level.challenges[self.session.challenge_index]
 
     # ----- actions -----------------------------------------------------------------------
-    def _on_predict_answered(self, _correct: bool) -> None:
+    def _activity(self, event: str, **data: object) -> None:
+        self.activity.emit(event, {"level": self.level.id, **data})
+
+    def _on_predict_answered(self, correct: bool) -> None:
+        self._activity("predict", correct=correct)
         self._refresh_score()
         self.progress.emit(self.session)
 
@@ -222,8 +234,19 @@ class LevelScreen(QWidget):
         self.last_grade = g
         error_text = g.explanation.as_text() if g.explanation else ""
         self.workspace.show_result(result, error_text)
+        first_pass = g.passed and not self.session.current.passed
         self.session.record_attempt(self._run_code, g.passed)
         self.attempt.emit(self.level.id, ch.id, g.passed, self.session.current.hint_level)
+        self._activity(
+            "run",
+            challenge=ch.id,
+            passed=g.passed,
+            goal_passed=g.goal_passed,
+            concept_passed=g.concept_passed,
+            error_type=result.error.type if result.error else None,
+        )
+        if first_pass:
+            self._activity("challenge_passed", challenge=ch.id)
         if g.passed:
             self.workspace.feedback.show_status("success", g.feedback)
             self.workspace.next_btn.setEnabled(True)
@@ -251,6 +274,7 @@ class LevelScreen(QWidget):
             return
         ch = self.current_challenge
         level = self.session.next_hint()
+        self._activity("hint", challenge=ch.id, hint_level=level)
         name = HINT_NAMES[level]
         if level == 1:
             self.workspace.show_hint(f"Byte • {name}: {ch.hints.clue}")

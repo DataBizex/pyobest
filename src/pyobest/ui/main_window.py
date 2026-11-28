@@ -27,6 +27,7 @@ from pyobest.data.settings import (
     save_settings,
 )
 from pyobest.services.level_session import LevelSession
+from pyobest.services.playtest import PlaytestLog
 from pyobest.ui.screens.learn_screen import LearnScreen
 from pyobest.ui.screens.level_screen import LevelScreen
 from pyobest.ui.screens.progress_screen import ProgressScreen
@@ -63,6 +64,7 @@ class MainWindow(QMainWindow):
         self.audio = AudioService()
         self.level_screen: LevelScreen | None = None
         self.settings_data = load_settings(self.store)
+        self.playtest: PlaytestLog | None = None
 
         root = QWidget()
         row = QHBoxLayout(root)
@@ -162,6 +164,8 @@ class MainWindow(QMainWindow):
         from pyobest.ui.app import apply_text_size
 
         self.settings_data = settings
+        if not settings.playtest_log:
+            self.playtest = None  # stop recording; saved files stay until exported or deleted
         self.audio.set_enabled("effects", settings.sound_on)
         self.audio.set_volume("effects", settings.volume / 100)
         apply_text_size(settings.ui_point_size, settings.code_point_size)
@@ -171,6 +175,14 @@ class MainWindow(QMainWindow):
     def change_settings(self, settings: AppSettings) -> None:
         save_settings(self.store, settings)
         self.apply_settings(settings)
+
+    def record_activity(self, event: str, data: dict[str, object]) -> None:
+        """Write to the playtest log, only when the learner turned it on."""
+        if not self.settings_data.playtest_log:
+            return
+        if self.playtest is None:
+            self.playtest = PlaytestLog(self.store.path.parent)
+        self.playtest.record(event, data)
 
     def reset_progress(self) -> None:
         self.store.reset_progress()
@@ -220,6 +232,8 @@ class MainWindow(QMainWindow):
         screen.finished.connect(self.close_level)
         screen.progress.connect(self._on_progress)
         screen.attempt.connect(self.store.record_attempt)
+        screen.activity.connect(self.record_activity)
+        self.record_activity("level_start", {"level": level_id})
         following = self.next_level_after(level_id)
         if following is not None:
             screen.set_next_level(following.title)
