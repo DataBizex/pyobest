@@ -23,9 +23,9 @@ Help is never punished. Hints come in three steps (clue, partial, full solution)
 Viewing the full solution still completes the level but marks it "solution viewed".
 
 ## First-release scope
-Levels 1, 2, 3, 7, 8, 9 (see `curriculum.md`). This build ships Levels 2
-"Memory Vault", 8 "Cargo Train" and 9 "Crate Smasher", playable end to end.
-Levels 1, 3 and 7 are listed as "coming soon".
+Levels 1, 2, 3, 7, 8, 9 (see `curriculum.md`). All six are playable end to end:
+1 "Hello, Pixel", 2 "Memory Vault", 3 "Number Forge", 7 "Stack the Belt",
+8 "Cargo Train" and 9 "Crate Smasher". The result screen links to the next level.
 
 ## Acceptance criteria
 1. `python -m pyobest` opens a window titled "Pyobest" in the theme colors.

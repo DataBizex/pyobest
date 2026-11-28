@@ -31,8 +31,8 @@ items (SQLite progress, Level 8 "Cargo Train", Memory Vault view). As a bonus, L
 ## Partial
 
 - **Practice Lab and Settings** screens are placeholders ("coming soon").
-- **Levels 1, 3 and 7** of the first release have no content yet; they show as
-  "coming soon" on the Learn screen.
+- **Levels 1, 3 and 7** were added on 2026-11-28 (see the update below). Levels 1 and 3
+  use the Memory Vault stage, because the "Control room" and "Forge" stages are not built.
 - **Local variables** inside learner functions are not traced; only module-level names
   are shown (see DECISIONS 7).
 - **Memory Vault** redraws per step without motion animation (the belt is animated).
@@ -40,7 +40,7 @@ items (SQLite progress, Level 8 "Cargo Train", Memory Vault view). As a bonus, L
 
 ## Next
 
-1. Content for Levels 1 ("Hello, Pixel"), 3 ("Number Forge") and 7 ("Stack the Belt").
+1. Own stages for the "Control room" (Level 1) and the "Forge" (Level 3).
 2. Settings screen (volumes per visible audio channel, default replay speed, font size).
 3. Practice Lab: free editor using the same run service and stages.
 4. Trace function locals (frames) and show them in a call-stack section.
@@ -102,3 +102,62 @@ mypy: Success: no issues found in 18 source files
   Python behavior, but may surprise learners (DECISIONS 8).
 - UI tests run with Qt's offscreen platform. The app was also launched on the real
   Windows platform, but animation timing was only checked from screenshots, not by eye.
+
+## Update 2026-11-28: XP fix and Levels 1, 3, 7
+
+### What was wrong with XP
+
+The level screen kept XP in memory and only saved it when the whole level was finished
+(or the result page opened). Answering Predict did not save anything at all. So if a
+player earned XP and then opened the Progress page, left the level, or had not passed every
+challenge yet, the Progress page still showed 0 XP. The real progress database on this
+machine showed exactly that: two L02 runs were saved, but no level row and no XP.
+
+### What changed
+
+- Every progress signal now saves the level row: the Predict answer, every graded run and
+  the result page (`MainWindow._on_progress`). Predict now sends a progress signal and
+  updates the header straight away.
+- `ProgressStore.record_level` keeps one best XP per level; the total is the sum of those.
+  An unfinished replay of a completed level keeps the completion and can only raise the
+  best XP. No schema change (DECISIONS 20).
+- "Play again" now resets the Predict question, so its XP can be earned on a replay
+  (DECISIONS 25).
+- Regression tests in `tests/test_xp_persistence.py` play L02, L08 and L09 through the UI
+  and check the stored total after every step, including after leaving a level half way.
+  They fail on the old code (stored total 0, expected 10) and pass now.
+- Checked by hand in the real app (native Windows platform, fresh data folder): after
+  L02, L08 and L09 the Progress page showed 100, 200 and 300 XP; after also playing
+  L01, L03 and L07 it showed 600 XP with all six levels "Completed".
+
+### Levels
+
+| Level | Title | Stage | Status |
+|-------|-------|-------|--------|
+| 1 | Hello, Pixel | Memory Vault | New: `print()`, strings, numbers, `#` comments, reading output. Fix: missing quote and a line hidden behind `#`. |
+| 2 | Memory Vault | Memory Vault | Done (unchanged). |
+| 3 | Number Forge | Memory Vault | New: int and float, `/`, `//`, `%`, `round()`, operator order. Fix: average without parentheses. |
+| 7 | Stack the Belt | Conveyor belt | New: list literals, index 0, negative index, `len()`. Fix: Glitch's off-by-one (`crates[len(crates)]`). |
+| 8 | Cargo Train | Conveyor belt | Done (unchanged). |
+| 9 | Crate Smasher | Conveyor belt | Done (unchanged). |
+
+All six levels are on the Learn screen (no "coming soon" cards left). The result screen
+has a "Next level" button, so a player can go 1, 2, 3, 7, 8, 9 in order. Each new level
+has lesson cards, Predict, Observe, Fill, Fix, Write, three hints per challenge, In Real
+Python and the result screen.
+
+New tests: `tests/test_level_playthrough.py` plays every level end to end through the
+level screen (wrong Predict answer, Observe replay, a planted wrong attempt, all three
+hints, the solution, replay controls, In Real Python, result), runs every level's In Real
+Python script with plain Python, checks the L07 belt, and follows the Next level chain
+from Level 1 to Level 9.
+
+### Results
+
+```
+pytest: 110 passed
+tools/run_solutions.py: 104 attempts checked, 0 problems
+  (L01 17, L02 15, L03 19, L07 19, L08 17, L09 17)
+ruff check .: All checks passed!
+mypy (core and engine): Success: no issues found in 18 source files
+```

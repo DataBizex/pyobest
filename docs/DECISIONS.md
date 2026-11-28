@@ -71,3 +71,23 @@ Short log of choices made during development.
     replaying a level never counts its XP twice. No schema change was needed. An
     unfinished replay of a completed level keeps the completion and can only raise
     `best_xp`.
+21. **Scenes for Levels 1 and 3.** The curriculum names a "Control room" (Level 1) and a
+    "Forge" (Level 3), but only two stages exist: the conveyor belt and the Memory Vault.
+    Building two new stages was out of scope, so both levels use the Memory Vault scene,
+    which fits their content best (Level 3's boxes show `int` versus `float`; Level 1's
+    story calls the room the control room). Level 7 uses the conveyor belt with the
+    `crates` variable, as the curriculum says. When a run creates no variables (most of
+    Level 1), the vault now says "No name tags yet. Printed text is in the Output tab."
+22. **Level 1 checks.** There is no check type for comments, so comments are taught
+    through the Fix challenge (a needed line hidden behind `#`) and the Predict question,
+    not by grading a learner's own comment. `stdout_contains` checks that must match a
+    whole value end with a newline (`"Energy: 3\n"`), so `Energy: 30` does not pass.
+23. **Level 3 float example.** The Write challenge uses `2.15 * 3`, which is
+    `6.449999999999999` as a float, so `round(..., 2)` really changes the result.
+    (`3 * 4.99` was considered but is exactly `14.97` as a float.)
+24. **Next level.** The result screen has a "Next level" button that opens the next level
+    with content, ordered by level number (1, 2, 3, 7, 8, 9). It is hidden after the last
+    level. Levels stay unlocked; the order is a suggestion, not a gate.
+25. **Play again resets Predict.** "Play again" used to leave the Predict buttons disabled
+    from the first play, so Predict XP could not be earned on a replay. The page is now
+    reset with the new session.
