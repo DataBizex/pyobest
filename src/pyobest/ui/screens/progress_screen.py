@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from pyobest.content.loader import all_levels
-from pyobest.data.progress import ProgressStore
+from pyobest.data.progress import MASTERY_LABELS, ProgressStore
 from pyobest.ui.widgets.common import button, label
 
 
@@ -43,8 +43,8 @@ class ProgressScreen(QWidget):
 
         self.summary = label("")
         outer.addWidget(self.summary)
-        self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["Level", "Status", "Best XP", "Runs"])
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["Level", "Status", "Mastery", "Best XP", "Runs"])
         self.table.verticalHeader().hide()
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -80,6 +80,7 @@ class ProgressScreen(QWidget):
             cells = (
                 f"{level.number}. {level.title}",
                 text,
+                MASTERY_LABELS[self.store.mastery(level.id)],
                 str(status["best_xp"] if status else 0),
                 str(self.store.attempt_count(level.id)),
             )

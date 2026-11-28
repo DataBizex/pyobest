@@ -193,3 +193,13 @@ Short log of choices made during development.
     any feature comes from a later level. Accepted alternative solutions are not checked:
     Level 2 accepts `left, right = right, left` for the swap, which is never taught, so a
     learner who already knows it is not marked wrong.
+47. **Mastery states.** Agreed rules: *Not yet* = no challenge passed; *Developing* = a
+    challenge passed, or the level completed with a solution viewed; *Demonstrated* = the
+    level completed without viewing any solution in that play-through; *Retained* =
+    another clean completion at least 24 hours after the first one (a later session, not
+    an immediate replay). Mastery only goes up: a later look at a solution never lowers it
+    and never removes a completion mark. Stored as `demonstrated_at` and `retained_at` in
+    `level_progress`; older `progress.db` files get the columns when opened. A level that
+    was completed before mastery existed shows as Developing until it is completed
+    cleanly once more. Shown with an icon and a word on the Learn cards, in a new Mastery
+    column on the Progress page and next to the mastery goal in the level header.

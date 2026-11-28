@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
 from pyobest.audio.service import AudioService
 from pyobest.content.models import Challenge, Level
 from pyobest.content.real_python import make_script
+from pyobest.data.progress import MASTERY_LABELS, NOT_YET
 from pyobest.data.settings import AppSettings
 from pyobest.engine.sandbox import RunRequest, RunResult
 from pyobest.services.grading import blank_feedback, grade_result
@@ -49,6 +50,7 @@ class LevelScreen(QWidget):
         self.runner.finished.connect(self._on_run_finished)
         self.last_grade = None
         self._run_code = ""
+        self.mastery_state = NOT_YET
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
@@ -166,6 +168,11 @@ class LevelScreen(QWidget):
         self.lesson.show_card(0)
         self._refresh_score()
         self.show_lesson()
+
+    def set_mastery(self, state: str) -> None:
+        """Show the level's mastery state next to its mastery goal in the header."""
+        self.mastery_state = state
+        self.header.mastery.setText(f"{self.level.mastery_text}   ·   {MASTERY_LABELS[state]}")
 
     def apply_settings(self, settings: AppSettings) -> None:
         self.workspace.set_reduced_motion(settings.reduced_motion)

@@ -134,9 +134,7 @@ class MainWindow(QMainWindow):
         self.welcome = WelcomeScreen()
         self.welcome.finished.connect(self.finish_welcome)
         self.pages.addWidget(self.welcome)
-        for row in self.store.all_levels():
-            if row["completed"]:
-                self.learn.mark_completed(row["level_id"], bool(row["solution_viewed"]))
+        self.refresh_marks()
         self.apply_settings(self.settings_data)
         self.navigate("home")
         if not onboarding_done(self.store):
@@ -189,8 +187,21 @@ class MainWindow(QMainWindow):
 
     def reset_progress(self) -> None:
         self.store.reset_progress()
-        self.learn.clear_marks()
+        self.refresh_marks()
         self.progress_page.refresh()
+
+    def refresh_marks(self) -> None:
+        """Completion marks and mastery from the store: Learn cards and the open level."""
+        for level in all_levels():
+            row = self.store.level_status(level.id)
+            self.learn.set_progress(
+                level.id,
+                bool(row and row["completed"]),
+                bool(row and row["solution_viewed"]),
+                self.store.mastery(level.id),
+            )
+        if self.level_screen is not None:
+            self.level_screen.set_mastery(self.store.mastery(self.level_screen.level.id))
 
     def _home_page(self) -> QWidget:
         page = QWidget()
@@ -249,6 +260,7 @@ class MainWindow(QMainWindow):
         self.close_level()
         screen = LevelScreen(load_level(level_id), self.audio)
         screen.apply_settings(self.settings_data)
+        screen.set_mastery(self.store.mastery(level_id))
         screen.finished.connect(self.close_level)
         screen.progress.connect(self._on_progress)
         screen.attempt.connect(self.store.record_attempt)
@@ -290,8 +302,7 @@ class MainWindow(QMainWindow):
         self.store.record_level(
             session.level.id, session.completed, session.solution_viewed_any, session.xp
         )
-        if session.completed:
-            self.learn.mark_completed(session.level.id, session.solution_viewed_any)
+        self.refresh_marks()
 
     # ----- help ----------------------------------------------------------------------------
     def show_shortcuts(self) -> ShortcutsDialog:

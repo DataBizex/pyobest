@@ -96,7 +96,8 @@ def test_default_replay_speed_is_used_by_levels(window):
 
 def test_reset_progress_asks_first_and_cancel_keeps_everything(qtbot, window):
     window.store.record_level("L01", True, False, 100)
-    window.learn.mark_completed("L01")
+    window.refresh_marks()
+    assert "Completed" in window.learn.status_text("L01")
     seen = {}
 
     def answer_dialog():
@@ -120,13 +121,14 @@ def test_reset_progress_after_confirming(window, monkeypatch):
     window.store.set_nickname("Ada")
     window.store.record_attempt("L01", "fill", True)
     window.store.record_level("L01", True, False, 100)
-    window.learn.mark_completed("L01")
+    window.refresh_marks()
+    assert "Completed" in window.learn.status_text("L01")
     monkeypatch.setattr(window.settings, "confirm_reset", lambda: True)
     window.settings.reset_btn.click()
     assert window.store.total_xp() == 0
     assert window.store.attempt_count() == 0
     assert window.store.get_nickname() == "Ada"
-    assert window.learn._cards["L01"].text() == ""
+    assert window.learn.status_text("L01") == "○ Not yet"
     assert window.progress_page.summary.text().endswith("0 XP in total")
 
 

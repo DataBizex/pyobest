@@ -9,7 +9,8 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
-from datetime import UTC, datetime
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,9 @@ CREATE TABLE IF NOT EXISTS level_progress (
     completed INTEGER NOT NULL DEFAULT 0,
     solution_viewed INTEGER NOT NULL DEFAULT 0,
     best_xp INTEGER NOT NULL DEFAULT 0,
-    completed_at TEXT
+    completed_at TEXT,
+    demonstrated_at TEXT,
+    retained_at TEXT
 );
 CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
@@ -45,6 +48,23 @@ CREATE TABLE IF NOT EXISTS attempts (
     created_at TEXT NOT NULL
 );
 """
+
+
+# Mastery of a level, from weakest to strongest.
+NOT_YET, DEVELOPING, DEMONSTRATED, RETAINED = "not_yet", "developing", "demonstrated", "retained"
+MASTERY_STATES = (NOT_YET, DEVELOPING, DEMONSTRATED, RETAINED)
+MASTERY_LABELS = {
+    NOT_YET: "○ Not yet",
+    DEVELOPING: "◐ Developing",
+    DEMONSTRATED: "● Demonstrated",
+    RETAINED: "★ Retained",
+}
+# A clean completion counts as "retained" when it comes at least this long after the
+# first clean completion (so it is from a later session, not a replay straight away).
+RETAIN_AFTER = timedelta(hours=24)
+
+# Columns added after the first release; older progress.db files get them on open.
+_ADDED_COLUMNS = {"demonstrated_at": "TEXT", "retained_at": "TEXT"}
 
 
 def default_data_dir() -> Path:
@@ -65,7 +85,16 @@ class ProgressStore:
         self._conn = sqlite3.connect(str(self.path))
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
+        self._migrate()
         self._conn.commit()
+        # Replaceable in tests, to check mastery over days without waiting.
+        self.clock: Callable[[], datetime] = lambda: datetime.now(UTC)
+
+    def _migrate(self) -> None:
+        have = {r["name"] for r in self._conn.execute("PRAGMA table_info(level_progress)")}
+        for name, kind in _ADDED_COLUMNS.items():
+            if name not in have:
+                self._conn.execute(f"ALTER TABLE level_progress ADD COLUMN {name} {kind}")
 
     def close(self) -> None:
         self._conn.close()
@@ -114,14 +143,51 @@ class ProgressStore:
         if row is not None and row["completed"]:
             # A later clean completion clears the "solution viewed" mark.
             viewed = bool(row["solution_viewed"]) and solution_viewed
+        now = self.clock()
+        stamp = now.isoformat(timespec="seconds")
+        demonstrated = row["demonstrated_at"] if row else None
+        retained = row["retained_at"] if row else None
+        if completed and not solution_viewed:
+            # A clean completion (no solution viewed in this play-through).
+            if demonstrated is None:
+                demonstrated = stamp
+            elif retained is None and now - datetime.fromisoformat(demonstrated) >= RETAIN_AFTER:
+                retained = stamp
         self._conn.execute(
             "INSERT INTO level_progress (level_id, completed, solution_viewed, best_xp, "
-            "completed_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(level_id) DO UPDATE SET "
+            "completed_at, demonstrated_at, retained_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(level_id) DO UPDATE SET "
             "completed = excluded.completed, solution_viewed = excluded.solution_viewed, "
-            "best_xp = excluded.best_xp, completed_at = excluded.completed_at",
-            (level_id, int(completed), int(viewed), best, _now() if completed else None),
+            "best_xp = excluded.best_xp, completed_at = excluded.completed_at, "
+            "demonstrated_at = excluded.demonstrated_at, retained_at = excluded.retained_at",
+            (
+                level_id,
+                int(completed),
+                int(viewed),
+                best,
+                stamp if completed else None,
+                demonstrated,
+                retained,
+            ),
         )
         self._conn.commit()
+
+    def mastery(self, level_id: str) -> str:
+        """Not yet, Developing, Demonstrated or Retained (see MASTERY_STATES).
+
+        It only ever goes up: viewing a solution later never lowers it.
+        """
+        row = self.level_status(level_id)
+        if row is not None and row["retained_at"]:
+            return RETAINED
+        if row is not None and row["demonstrated_at"]:
+            return DEMONSTRATED
+        passed = self._conn.execute(
+            "SELECT COUNT(*) AS n FROM attempts WHERE level_id = ? AND passed = 1", (level_id,)
+        ).fetchone()["n"]
+        if (row is not None and row["completed"]) or passed:
+            return DEVELOPING
+        return NOT_YET
 
     def level_status(self, level_id: str) -> dict[str, Any] | None:
         row = self._conn.execute(
