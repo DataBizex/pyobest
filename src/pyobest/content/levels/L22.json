@@ -1,0 +1,274 @@
+{
+  "id": "L22",
+  "number": 22,
+  "title": "Safety Net",
+  "objective": "Keep a program running when data is bad: try and except, several except blocks, else and finally, and raise your own error. Catch only the errors you expect.",
+  "concepts": [
+    "try and except",
+    "several except blocks",
+    "else and finally",
+    "raise",
+    "why a bare except hides bugs"
+  ],
+  "scene": "console",
+  "review": "Loops",
+  "mastery_text": "Mastery: keep programs running when data is bad",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Glitch",
+        "text": "My sensors send garbage now and then. 'oops', empty lines, minus nine hundred ninety-nine. Your programs will crash all day."
+      },
+      {
+        "speaker": "Byte",
+        "text": "Then we put up a safety net, Pixel: try the risky line, and say exactly which error we expect."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Exactly which error. Not every error."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Bad data no longer stops you, and real mistakes are not hidden. That balance is the whole skill."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Fine. Then I'll hide the data in files. Good luck opening them."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "try and except",
+      "text": "Put the line that might fail inside try. If it raises the error named after except, Python jumps to the except block instead of stopping.",
+      "code": "try:\n    level = int(\"12a\")\nexcept ValueError:\n    level = 0\nprint(level)   # 0"
+    },
+    {
+      "title": "Several except blocks",
+      "text": "Different errors can get different answers. Python uses the first except block that matches the error.",
+      "code": "stock = {\"bolts\": 4}\ntry:\n    count = int(stock[\"nuts\"])\nexcept KeyError:\n    count = 0\nexcept ValueError:\n    count = -1\nprint(count)   # 0: there is no key \"nuts\""
+    },
+    {
+      "title": "else and finally",
+      "text": "else runs only when the try block raised nothing. finally always runs, error or not: a good place to say a step is done.",
+      "code": "try:\n    value = int(\"7\")\nexcept ValueError:\n    print(\"bad\")\nelse:\n    print(\"good:\", value)\nfinally:\n    print(\"checked\")\n# good: 7, then checked"
+    },
+    {
+      "title": "raise your own error",
+      "text": "raise stops the code with an error you choose. Use it when a value is wrong for your program, even though Python itself would accept it.",
+      "code": "def check_battery(level):\n    if level < 0:\n        raise ValueError(\"battery can not be negative\")\n    return level"
+    },
+    {
+      "title": "Never catch everything",
+      "text": "A bare except: catches every error, also a misspelled name or a forgotten variable. The program keeps going with wrong results, and nothing tells you why. Always name the error you expect.",
+      "code": ""
+    },
+    {
+      "title": "Review: loops",
+      "text": "A try block inside a loop lets one bad item fail without stopping the whole loop.",
+      "code": "count = 0\nfor text in [\"3\", \"x\", \"4\"]:\n    try:\n        count = count + int(text)\n    except ValueError:\n        print(\"skipped\", text)\nprint(count)   # 7"
+    }
+  ],
+  "predict": {
+    "code": "total = 0\nfor text in [\"5\", \"x\", \"7\"]:\n    try:\n        total = total + int(text)\n    except ValueError:\n        total = total + 100\nprint(total)",
+    "question": "What does this program print?",
+    "options": [
+      "12",
+      "112",
+      "An error",
+      "5"
+    ],
+    "answer": 1,
+    "explanation": "\"5\" and \"7\" convert fine and add 12. int(\"x\") raises ValueError, so the except block adds 100 instead: 112."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Catch the right error",
+      "instructions": "Fill the blank with the error int() raises for text that is not a number, so good ends as [12, 15, 9] and skipped as 1.",
+      "starter": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ngood = []\nskipped = 0\nfor r in readings:\n    try:\n        good.append(int(r))\n    except ___:\n        skipped = skipped + 1\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "good",
+          "value": [
+            12,
+            15,
+            9
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "skipped",
+          "value": 1
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "try",
+            "except_named"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Run int(\"oops\") in your head. Which error does Python name?",
+        "pointer": "Line 7: after except comes the name of the error to catch. int() of text that is not a number raises ValueError.",
+        "partial": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ngood = []\nskipped = 0\nfor r in readings:\n    try:\n        good.append(int(r))\n    except V_________:\n        skipped = skipped + 1\n",
+        "solution": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ngood = []\nskipped = 0\nfor r in readings:\n    try:\n        good.append(int(r))\n    except ValueError:\n        skipped = skipped + 1\n"
+      },
+      "solutions": [
+        "readings = [\"12\", \"15\", \"oops\", \"9\"]\ngood = []\nskipped = 0\nfor r in readings:\n    try:\n        good.append(int(r))\n    except ValueError:\n        skipped = skipped + 1\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ngood = []\nskipped = 0\nfor r in readings:\n    try:\n        good.append(int(r))\n    except ___:\n        skipped = skipped + 1\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ngood = []\nskipped = 0\nfor r in readings:\n    try:\n        good.append(int(r))\n    except TypeError:\n        skipped = skipped + 1\n",
+          "expected_feedback": "int() could not turn that text into a number.",
+          "note": "the wrong error: ValueError is not caught"
+        },
+        {
+          "code": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ngood = []\nskipped = 0\nfor r in readings:\n    try:\n        good.append(int(r))\n    except KeyError:\n        skipped = skipped + 1\n",
+          "expected_feedback": "int() could not turn that text into a number.",
+          "note": "another wrong error"
+        }
+      ],
+      "success_text": "The bad reading is skipped, the good ones are kept!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's silent net",
+      "instructions": "total should be the sum of the good readings, 36, and skipped should be 1. Glitch's net catches everything, so the program runs without an error but the numbers are wrong. Find the real bug, and make the net catch only ValueError.",
+      "starter": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ntotal = 0\nskipped = 0\nfor r in readings:\n    try:\n        total = total + int(rr)\n    except:\n        skipped = skipped + 1\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "total",
+          "value": 36
+        },
+        {
+          "type": "var_equals",
+          "name": "skipped",
+          "value": 1
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "except_named"
+          ],
+          "message": "The numbers are right! Now make the net name the error it expects: except ValueError:, so a real bug can never hide again."
+        }
+      ],
+      "hints": {
+        "clue": "skipped ends as 4, so every single reading failed. Even \"12\"? Why?",
+        "pointer": "The bare except on line 7 hides the real error. Change it to except ValueError: and run: Python then shows the bug it was hiding on line 6.",
+        "partial": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ntotal = 0\nskipped = 0\nfor r in readings:\n    try:\n        total = total + int(rr)\n    except ValueError:\n        skipped = skipped + 1\n",
+        "solution": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ntotal = 0\nskipped = 0\nfor r in readings:\n    try:\n        total = total + int(r)\n    except ValueError:\n        skipped = skipped + 1\n"
+      },
+      "solutions": [
+        "readings = [\"12\", \"15\", \"oops\", \"9\"]\ntotal = 0\nskipped = 0\nfor r in readings:\n    try:\n        total = total + int(r)\n    except ValueError:\n        skipped = skipped + 1\n",
+        "readings = [\"12\", \"15\", \"oops\", \"9\"]\ntotal = 0\nskipped = 0\nfor r in readings:\n    try:\n        value = int(r)\n        total = total + value\n    except ValueError:\n        skipped = skipped + 1\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ntotal = 0\nskipped = 0\nfor r in readings:\n    try:\n        total = total + int(rr)\n    except:\n        skipped = skipped + 1\n",
+          "expected_feedback": "'total' should be 36, but it is 0.",
+          "note": "the planted bug: a typo hidden by a bare except"
+        },
+        {
+          "code": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ntotal = 0\nskipped = 0\nfor r in readings:\n    try:\n        total = total + int(rr)\n    except ValueError:\n        skipped = skipped + 1\n",
+          "expected_feedback": "Python does not know the name 'rr'.",
+          "note": "the net is fixed and now shows the real bug"
+        },
+        {
+          "code": "readings = [\"12\", \"15\", \"oops\", \"9\"]\ntotal = 0\nskipped = 0\nfor r in readings:\n    try:\n        total = total + int(r)\n    except:\n        skipped = skipped + 1\n",
+          "expected_feedback": "Now make the net name the error it expects",
+          "note": "typo fixed, but the bare except stays"
+        }
+      ],
+      "success_text": "Right numbers, and nothing can hide in the net any more!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "The sensor report",
+      "instructions": "Write parse_reading(text): it gives back the reading as a float, and raises ValueError(\"sensor fault\") for values below -50. Then go through readings: put every good value in valid, count the bad ones (text that is not a number, or a sensor fault) in skipped, and print exactly: 4 readings used, 3 skipped",
+      "setup": "readings = [\"21.5\", \"22.0\", \"n/a\", \"23.5\", \"\", \"-999\", \"22.5\"]",
+      "starter": "def parse_reading(text):\n    # float(text), and raise ValueError for a sensor fault\n    pass\n\nvalid = []\nskipped = 0\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "parse_reading",
+          "args": [
+            "21.5"
+          ],
+          "value": 21.5
+        },
+        {
+          "type": "call_raises",
+          "name": "parse_reading",
+          "args": [
+            "-999"
+          ],
+          "text": "ValueError"
+        },
+        {
+          "type": "var_equals",
+          "name": "valid",
+          "value": [
+            21.5,
+            22.0,
+            23.5,
+            22.5
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "skipped",
+          "value": 3
+        },
+        {
+          "type": "stdout_contains",
+          "text": "4 readings used, 3 skipped",
+          "message": "Print the report: 4 readings used, 3 skipped"
+        }
+      ],
+      "hints": {
+        "clue": "Two jobs: parse_reading() decides what is bad, the loop decides what to do about it.",
+        "pointer": "In parse_reading(), convert with float(text) (that raises ValueError by itself for \"n/a\" and \"\"), then raise ValueError(\"sensor fault\") if the value is below -50. In the loop, try valid.append(parse_reading(text)) and add 1 to skipped in except ValueError.",
+        "partial": "def parse_reading(text):\n    value = float(text)\n    if value < -50:\n        ___\n    return value\n\nvalid = []\nskipped = 0\nfor text in readings:\n    try:\n        valid.append(parse_reading(text))\n    except ValueError:\n        skipped = skipped + 1\nprint(f\"{len(valid)} readings used, {skipped} skipped\")\n",
+        "solution": "def parse_reading(text):\n    value = float(text)\n    if value < -50:\n        raise ValueError(\"sensor fault\")\n    return value\n\nvalid = []\nskipped = 0\nfor text in readings:\n    try:\n        valid.append(parse_reading(text))\n    except ValueError:\n        skipped = skipped + 1\nprint(f\"{len(valid)} readings used, {skipped} skipped\")\n"
+      },
+      "solutions": [
+        "def parse_reading(text):\n    value = float(text)\n    if value < -50:\n        raise ValueError(\"sensor fault\")\n    return value\n\nvalid = []\nskipped = 0\nfor text in readings:\n    try:\n        valid.append(parse_reading(text))\n    except ValueError:\n        skipped = skipped + 1\nprint(f\"{len(valid)} readings used, {skipped} skipped\")\n",
+        "def parse_reading(text):\n    value = float(text)\n    if value >= -50:\n        return value\n    raise ValueError(\"sensor fault\")\n\nvalid = []\nskipped = 0\nfor text in readings:\n    try:\n        value = parse_reading(text)\n    except ValueError:\n        skipped = skipped + 1\n    else:\n        valid.append(value)\nprint(str(len(valid)) + \" readings used, \" + str(skipped) + \" skipped\")\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def parse_reading(text):\n    value = float(text)\n    return value\n\nvalid = []\nskipped = 0\nfor text in readings:\n    try:\n        valid.append(parse_reading(text))\n    except ValueError:\n        skipped = skipped + 1\nprint(f\"{len(valid)} readings used, {skipped} skipped\")\n",
+          "expected_feedback": "parse_reading('-999') should raise ValueError, but it gives back -999.0.",
+          "note": "no raise for a sensor fault"
+        },
+        {
+          "code": "def parse_reading(text):\n    value = float(text)\n    if value < -50:\n        raise ValueError(\"sensor fault\")\n    return value\n\nvalid = []\nskipped = 0\nfor text in readings:\n    try:\n        valid.append(parse_reading(text))\n    except ValueError:\n        valid.append(0.0)\nprint(f\"{len(valid)} readings used, {skipped} skipped\")\n",
+          "expected_feedback": "'valid' should be [21.5, 22.0, 23.5, 22.5], but it is [21.5, 22.0, 0.0, 23.5, 0.0, 0.0, 22.5].",
+          "note": "bad readings kept as 0.0"
+        },
+        {
+          "code": "def parse_reading(text):\n    value = float(text)\n    if value < -50:\n        raise ValueError(\"sensor fault\")\n    return value\n\nvalid = []\nskipped = 0\nfor text in readings:\n    valid.append(parse_reading(text))\nprint(f\"{len(valid)} readings used, {skipped} skipped\")\n",
+          "expected_feedback": "float() could not turn that text into a number.",
+          "note": "no safety net in the loop"
+        }
+      ],
+      "success_text": "Bad data skipped, and counted!"
+    }
+  ],
+  "real_python_tip": "In real Python, catch the narrowest error you can, and keep the try block small, so it only covers the line that may fail. A bare except: (or except Exception:) that silently passes is one of the most common reasons real programs give wrong results without any message. When you do catch something broad, at least log it."
+}

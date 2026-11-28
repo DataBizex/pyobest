@@ -60,8 +60,16 @@ def features(code: str) -> set[str]:
             found.add("comprehension")
             if any(g.ifs for g in n.generators):
                 found.add("comprehension_if")
-        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+        elif isinstance(n, ast.Import):
             found.add("import")
+        elif isinstance(n, ast.ImportFrom):
+            found.add("from_import")
+        elif isinstance(n, ast.Try):
+            found.add("try")
+        elif isinstance(n, ast.Raise):
+            found.add("raise")
+        elif isinstance(n, ast.With):
+            found.add("with")
         elif isinstance(n, ast.Constant) and isinstance(n.value, bool):
             found.add("bool")
         elif isinstance(n, ast.BoolOp):

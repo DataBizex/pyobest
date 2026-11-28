@@ -142,6 +142,7 @@ def test_at_most_one_new_error_type_per_level():
         19: [],
         20: [],
         21: [],
+        22: [],
     }
 
 

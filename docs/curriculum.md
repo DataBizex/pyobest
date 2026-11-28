@@ -20,7 +20,7 @@ one gap), full solution (marks the challenge "solution viewed").
   concept (Levels 4 to 30; the Review column below).
 - **Fix challenges contain exactly one bug,** except Level 30, the only multi-bug
   challenge. The bug follows the level's main mistake pattern.
-- **Write checks:** in Zone 1 (Levels 1 to 10), Write challenges check the exact
+- **Write checks:** in Zone 1 (Levels 1 to 22), Write challenges check the exact
   required approach; from Zone 2 (Level 11) onward, any correct solution passes.
 - **Write challenges accept at least two reasonable solutions,** and every solution and
   planted wrong attempt is checked by `tools/run_solutions.py`.
@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 21)
+## Mistake patterns and new error types (Levels 1 to 22)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -211,6 +211,7 @@ certificate.
 | 19 | A sort key that compares the wrong part; `.sort()` where `sorted()` is needed | – |
 | 20 | A choosing `if`/`else` placed at the end of a comprehension; filtering where every item must stay | – |
 | 21 | Fixing the line Python stopped on instead of the caller that passed the bad value | – |
+| 22 | A bare `except:` that hides a real bug; catching the wrong error type | – |
 
 ---
 
@@ -260,7 +261,7 @@ times. Example:
 | `LIST.POP` | pop() | L09 | L10 | `POP_BY_VALUE` |
 | `LIST.REMOVE` | remove() and clear() | L09 | – | `REMOVE_MISSING_VALUE` |
 | `LIST.REORDER` | sort() and reverse() | L09 | – | `SORT_RETURNS_NONE` |
-| `LOOP.FOR` | for loops | L10 | L11, L13, L14, L15, L18 | `QUOTED_LIST_NAME` |
+| `LOOP.FOR` | for loops | L10 | L11, L13, L14, L15, L18, L22 | `QUOTED_LIST_NAME` |
 | `LOOP.RANGE` | range() | L10 | L11, L12 | `RANGE_STOP_INCLUDED` |
 | `LOOP.WHILE` | while loops | L10 | – | `LOOP_NEVER_ENDS` |
 | `LOOP.BREAK_CONTINUE` | break and continue | L10 | – | `NO_BREAK_AT_FAULT` |
@@ -307,6 +308,11 @@ times. Example:
 | `DEBUG.TRACEBACK` | Reading a traceback | L21 | – | `FIRST_LINE_OF_TRACEBACK` |
 | `DEBUG.CALL_PATH` | The call path | L21 | – | `FIX_WHERE_IT_STOPPED` |
 | `DEBUG.PRINT` | Debugging with print() | L21 | – | – |
+| `EXC.TRY_EXCEPT` | try and except | L22 | – | `WRONG_ERROR_CAUGHT` |
+| `EXC.MULTI` | Several except blocks | L22 | – | – |
+| `EXC.ELSE_FINALLY` | else and finally | L22 | – | – |
+| `EXC.RAISE` | raise | L22 | – | – |
+| `EXC.NAMED` | Naming the expected error | L22 | – | `BARE_EXCEPT_HIDES_BUGS` |
 
-76 concepts in Levels 1 to 21. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+81 concepts in Levels 1 to 22. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->
