@@ -1,7 +1,9 @@
 """Turn Python errors into easy English.
 
-The real Python message is always kept (``real``). Guesses are labeled
-"Possible cause" so the learner knows they are hints, not facts.
+The real Python message is always kept (``real``), with the real traceback of the
+learner's code (``traceback``). Guesses are labeled "Possible cause" so the learner
+knows they are hints, not facts, and every explanation ends with a diagnostic
+question (``question``) that tells the learner what to look at.
 """
 
 from __future__ import annotations
@@ -17,6 +19,9 @@ from pyobest.engine.sandbox.restricted import NO_INPUT_MESSAGE, SAFE_BUILTIN_NAM
 from pyobest.engine.sandbox.serialize import decode, display
 
 POSSIBLE_CAUSE = "Possible cause"
+ASK_YOURSELF = "Ask yourself"
+# How the traceback names the learner's code (it is not a file on disk).
+CODE_FILE = "<your code>"
 
 GENERIC_VOCAB = {"item": "item", "items": "items", "container": "list"}
 BELT_VOCAB = {"item": "crate", "items": "crates", "container": "belt"}
@@ -29,13 +34,61 @@ class Explanation:
     real: str
     line: int | None = None
     possible_cause: str | None = None
+    question: str | None = None
+    traceback: str = ""
 
     def as_text(self) -> str:
         parts = [self.title, self.friendly]
         if self.possible_cause:
             parts.append(f"{POSSIBLE_CAUSE}: {self.possible_cause}")
+        if self.question:
+            parts.append(f"{ASK_YOURSELF}: {self.question}")
         parts.append(f"Python says: {self.real}")
-        return "\n".join(p for p in parts if p)
+        if self.traceback:
+            parts.append("")
+            parts.append("The full traceback, as Python prints it (read it from the bottom):")
+            parts.append(self.traceback)
+        return "\n".join(p for p in parts if p or p == "")
+
+
+def format_traceback(error: ErrorInfo, code: str) -> str:
+    """The real traceback of the learner's code, laid out like Python prints it."""
+    if not error.traceback:
+        return ""
+    lines = ["Traceback (most recent call last):"]
+    source = code.splitlines()
+    for line, function in error.traceback:
+        if not line:
+            lines.append(f"  [... {str(function).lstrip('+')} more calls like the ones above ...]")
+            continue
+        lines.append(f'  File "{CODE_FILE}", line {line}, in {function}')
+        if 1 <= int(line) <= len(source) and source[int(line) - 1].strip():
+            lines.append(f"    {source[int(line) - 1].strip()}")
+    lines.append(f"{error.type}: {error.message}" if error.message else error.type)
+    return "\n".join(lines)
+
+
+def call_path(error: ErrorInfo) -> list[tuple[int, str]]:
+    """(line, function) of the learner's frames, outermost first (without left-out parts)."""
+    return [(int(line), str(fn)) for line, fn in error.traceback if line]
+
+
+# A question for every error type, used when a handler has no sharper one.
+QUESTIONS = {
+    "SyntaxError": "Which bracket, quote or colon on that line is missing or extra?",
+    "IndentationError": "Do the spaces at the start of this line match the lines around it?",
+    "NameError": "Where does this name get its value with =, and does that happen first?",
+    "UnboundLocalError": "Do you want a new local name here, or the global one?",
+    "IndexError": "How long is it really, and which position did you ask for?",
+    "ValueError": "What exactly is inside the value you passed in?",
+    "TypeError": "What type is each value on this line? The Variables tab shows them.",
+    "AttributeError": "What type is the value before the dot, and does it have that method?",
+    "ZeroDivisionError": "Which value is 0 here, and where did it get that value?",
+    "RecursionError": "When should the function stop calling itself?",
+    "KeyError": "Which keys does the dictionary really have at this moment?",
+    "RuntimeError": "Is the loop changing the same collection it goes through?",
+    "Timeout": "What makes the loop stop, and does that ever happen?",
+}
 
 
 def _line_text(code: str, line: int | None) -> str:
@@ -75,6 +128,9 @@ def translate(
         exp = handler(error, code, variables, words)
         exp.real = real
         exp.line = error.line
+        exp.traceback = format_traceback(error, code)
+        if exp.question is None:
+            exp.question = _deep_question(error) or QUESTIONS.get(error.type)
         return exp
     if error.kind in ("limit", "safety"):
         return Explanation("Pyobest stopped your code", error.message, real, error.line)
@@ -83,7 +139,59 @@ def translate(
         "Read the line it points to and check each part.",
         real,
         error.line,
+        question=_deep_question(error) or "Which value on that line is not what you expected?",
+        traceback=format_traceback(error, code),
     )
+
+
+def _deep_question(error: ErrorInfo) -> str | None:
+    """For an error inside a function: was the value wrong already when it came in?"""
+    path = call_path(error)
+    if len(path) < 2:
+        return None
+    caller_line, _ = path[-2]
+    _, function = path[-1]
+    return (
+        f"The error happened inside {function}(), which was called on line {caller_line}. "
+        "Was the value already wrong when it came in, or did the function make it wrong?"
+    )
+
+
+# ----- functions in the learner's code ---------------------------------------------------
+def _functions(code: str) -> dict[str, ast.FunctionDef]:
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return {}
+    return {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+
+
+def _has_return_value(fn: ast.FunctionDef) -> bool:
+    return any(isinstance(n, ast.Return) and n.value is not None for n in ast.walk(fn))
+
+
+def _assigns(fn: ast.FunctionDef, name: str) -> int | None:
+    """First line inside ``fn`` that gives ``name`` a value (=, +=, for ... in)."""
+    lines = []
+    for node in ast.walk(fn):
+        targets: list[ast.AST] = []
+        if isinstance(node, ast.Assign):
+            targets = list(node.targets)
+        elif isinstance(node, (ast.AugAssign, ast.AnnAssign, ast.For)):
+            targets = [node.target]
+        for target in targets:
+            if any(isinstance(t, ast.Name) and t.id == name for t in ast.walk(target)):
+                lines.append(target.lineno if isinstance(target, ast.expr) else 0)
+    return min(lines) if lines else None
+
+
+def _function_at(code: str, line: int | None) -> ast.FunctionDef | None:
+    if line is None:
+        return None
+    inside = [
+        fn for fn in _functions(code).values() if fn.lineno <= line <= (fn.end_lineno or fn.lineno)
+    ]
+    return max(inside, key=lambda fn: fn.lineno) if inside else None
 
 
 # ----- SyntaxError ----------------------------------------------------------------
@@ -110,8 +218,16 @@ def _syntax(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str])
         cause = "To compare two values use == (two equals signs). One = stores a value."
     elif "Perhaps you forgot a comma" in msg:
         cause = "Items in a list need commas between them."
+    question = None
+    if re.search(r"[\[{].*\bfor\b.*\bif\b.*\belse\b", text):
+        cause = (
+            "In a comprehension, an if that skips items goes at the end and has no else: "
+            "[x for x in items if x > 0]. An if/else that chooses between two values goes "
+            "before for: [x if x > 0 else 0 for x in items]."
+        )
+        question = "Do you want to skip some items, or choose between two values for each one?"
     friendly = "Your code has a typing mistake, so it did not run at all."
-    return Explanation(title, friendly, "", possible_cause=cause)
+    return Explanation(title, friendly, "", possible_cause=cause, question=question)
 
 
 # ----- NameError ------------------------------------------------------------------
@@ -136,6 +252,19 @@ def _name(
 ) -> Explanation:
     match = re.search(r"name '([^']+)' is not defined", error.message or "")
     missing = match.group(1) if match else "?"
+    for fn in _functions(code).values():
+        params = [a.arg for a in fn.args.args + fn.args.kwonlyargs]
+        local = missing in params or _assigns(fn, missing) is not None
+        if local and _function_at(code, error.line) is not fn:
+            return Explanation(
+                f"'{missing}' only exists inside {fn.name}().",
+                f"Names made inside a function are local: they disappear when {fn.name}() "
+                "finishes, so the rest of the program can not see them.",
+                "",
+                possible_cause=f"Give the value back with return {missing}, and store "
+                f"the result outside, for example result = {fn.name}(...).",
+                question=f"Where outside {fn.name}() does the program get this value?",
+            )
     candidates = [n for n in _known_names(code, variables) if n != missing]
     close = difflib.get_close_matches(missing, candidates, n=1, cutoff=0.6)
     cause = (
@@ -148,6 +277,32 @@ def _name(
         "A name must get a value (with =) before you use it. Capital letters matter.",
         "",
         possible_cause=cause,
+    )
+
+
+def _unbound(
+    error: ErrorInfo, code: str, variables: dict[str, Any], _w: dict[str, str]
+) -> Explanation:
+    match = re.search(r"local variable '([^']+)'", error.message or "")
+    name = match.group(1) if match else "?"
+    fn = _function_at(code, error.line)
+    where = f"{fn.name}()" if fn else "the function"
+    assigned = _assigns(fn, name) if fn else None
+    because = f" (line {assigned})" if assigned else ""
+    outside = ""
+    if name in variables:
+        outside = f" Outside, the global {name} is {display(variables[name])}."
+    return Explanation(
+        f"Inside {where}, '{name}' is a local name that has no value yet.",
+        f"{where} gives '{name}' a value with ={because}, so Python treats '{name}' as a "
+        f"local name everywhere in {where}, even on the lines before. Reading it first "
+        f"does not reach the global one.{outside}",
+        "",
+        possible_cause=f"To change the global value, pass it in as a parameter and return "
+        f"the new value: {name} = {fn.name if fn else 'update'}({name}). "
+        f"(Writing global {name} on the first line of the function also works.)",
+        question=f"Do you want a new local '{name}' inside {where}, or do you want to "
+        "change the global one?",
     )
 
 
@@ -304,12 +459,76 @@ _NONE_HINT = (
 )
 
 
+def _arguments(msg: str, code: str) -> Explanation | None:
+    """Wrong argument count or names: missing, too many, or an unknown keyword."""
+    fn_match = re.match(r"(\w+)\(\)", msg)
+    fname = fn_match.group(1) if fn_match else None
+    fn = _functions(code).get(fname or "")
+    params = [a.arg for a in fn.args.args + fn.args.kwonlyargs] if fn else []
+    signature = f"def {fname}({', '.join(params)})" if fn else ""
+    asks = f" The def line asks for: {', '.join(params) or 'nothing'}." if fn else ""
+    question = "How many values does the def line ask for, and how many does the call give?"
+    missing = re.search(r"missing (\d+) required (?:positional|keyword-only) arguments?: (.+)", msg)
+    if missing and fname:
+        names = missing.group(2).replace("'", "")
+        return Explanation(
+            f"{fname}() was called without a value for {names}.",
+            f"Every parameter without a default needs a value in the call.{asks}",
+            "",
+            possible_cause=f"Add the missing value to the call, or give the parameter a "
+            f'default in {signature or "the def line"}, like color="red".',
+            question=question,
+        )
+    many = re.search(r"takes (\d+) positional arguments? but (\d+) (?:was|were) given", msg)
+    if many and fname:
+        return Explanation(
+            f"{fname}() got {many.group(2)} values, but it takes {many.group(1)}.",
+            f"Each value in the call fills one parameter, in order.{asks}",
+            "",
+            possible_cause="One value too many in the call, or a parameter missing from the "
+            "def line.",
+            question=question,
+        )
+    unknown = re.search(r"got an unexpected keyword argument '(\w+)'", msg)
+    if unknown and fname:
+        close = difflib.get_close_matches(unknown.group(1), params, n=1, cutoff=0.6)
+        return Explanation(
+            f"{fname}() has no parameter called '{unknown.group(1)}'.",
+            f"A keyword argument must use a name from the def line.{asks}",
+            "",
+            possible_cause=f"Did you mean {close[0]}=...?" if close else "Check the spelling.",
+            question="Which names does the def line use for its parameters?",
+        )
+    return None
+
+
 def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
     msg = error.message or ""
     title = "Two values of different kinds were mixed."
     friendly = "Check the type of each value on this line. The Variables tab shows the types."
     cause = None
-    if "NoneType" in msg:
+    question = None
+    functions = _functions(code)
+    no_return = sorted(n for n, fn in functions.items() if not _has_return_value(fn))
+    args = _arguments(msg, code) if "argument" in msg else None
+    if args is not None:
+        return args
+    if "'function'" in msg or "'builtin_function_or_method'" in msg:
+        title = "You used a function itself, not its result."
+        cause = (
+            "A function's name without round brackets is the machine, not what it makes. "
+            "Call it to get its result, for example double(5) instead of double."
+        )
+        question = "Did you mean the function's result? Then call it with ( )."
+    elif "NoneType" in msg and no_return:
+        title = "You used None as if it were a value."
+        named = ", ".join(f"{n}()" for n in no_return)
+        cause = (
+            f"A function without a return line gives back None, and {named} has none. "
+            "print() only shows a value; return gives it back to the caller."
+        )
+        question = "What does the function give back: did it return the value, or only print it?"
+    elif "NoneType" in msg:
         title = "You used None as if it were a value."
         cause = _NONE_HINT
     elif "can only concatenate str" in msg or "must be str, not" in msg:
@@ -340,7 +559,7 @@ def _type(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -
         )
     elif "not callable" in msg:
         cause = "Round brackets ( ) call a function. Use [ ] to get an item from a list."
-    return Explanation(title, friendly, "", possible_cause=cause)
+    return Explanation(title, friendly, "", possible_cause=cause, question=question)
 
 
 def _attribute(error: ErrorInfo, code: str, _v: dict[str, Any], _w: dict[str, str]) -> Explanation:
@@ -495,7 +714,7 @@ _HANDLERS = {
     "IndentationError": _syntax,
     "TabError": _syntax,
     "NameError": _name,
-    "UnboundLocalError": _name,
+    "UnboundLocalError": _unbound,
     "IndexError": _index,
     "ValueError": _value,
     "TypeError": _type,
