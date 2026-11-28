@@ -7,7 +7,7 @@ Layers, from top to bottom. A layer may only import layers below it.
 | ui | `pyobest.ui` | PySide6 widgets: main window, screens, code editor, stage, widgets. No game rules. |
 | services | `pyobest.services`, `pyobest.audio` | Glue used by the UI: run service (background thread around the worker), level session state, audio. |
 | core | `pyobest.core` | Plain Python: theme constants, paths, shared types. No Qt. |
-| engine | `pyobest.engine` | Sandbox worker, tracer, events, evaluator, error translator, animation planning. No Qt. |
+| engine | `pyobest.engine` | Isolated worker for learner code (package `engine.sandbox`), tracer, events, evaluator, error translator, animation planning. No Qt. |
 | content | `pyobest.content` | Pydantic level models and JSON level files. |
 | data | `pyobest.data` | SQLite progress storage in the platformdirs data folder. |
 
@@ -26,6 +26,39 @@ Layers, from top to bottom. A layer may only import layers below it.
 7. Evaluator checks the result against level checks; error translator explains errors.
 8. Animator turns events into a list of stage actions; the stage plays them with
    `QPropertyAnimation`. Any animation failure hides the stage and leaves the text panel.
+
+## Isolated execution for learning exercises
+
+Learner code runs in isolated execution meant for learning exercises. It is built to
+stop beginner mistakes (endless loops, huge output, runaway memory) and the obvious
+ways out of an exercise. It is not a security sandbox for hostile code, and the app
+and docs never call it one. The layers, each tested on its own in
+`tests/test_isolation.py`:
+
+| Layer | What it does |
+|-------|--------------|
+| Safety scan (AST) | Refuses imports outside the allow-list, dunder and `_private` attributes, frame attributes, `open`/`eval`/`exec`/`getattr` and similar names, attribute fields in format strings. Friendly messages. |
+| Restricted builtins | Only a fixed list of builtins; `print` and `input` are replaced; `__import__` only allows math, random, statistics, string, collections, itertools, json. |
+| Safe module views | `import` gives learner code a copy of an allowed module with only its public, non-module attributes, so `statistics.sys` or `json.codecs` do not exist. `string.Formatter` is left out because `get_field` reaches any attribute by name. |
+| Audit-hook guard | Installed in the worker process only, just before learner code runs: refuses sockets, new processes, `ctypes`, registry access, any file change, and reading files or folders outside the Python installation. |
+| Worker process | A fresh `spawn` process per run, results sent back as JSON (never pickle). Wall time 3 s, output 10,000 characters, recursion limit, ~256 MB memory watch with psutil; the whole process tree is killed on a limit. |
+| Windows Job Object | One active process (no child processes), a hard memory limit (2 x the watch) and a CPU time limit; kill on close. |
+
+What can not be enforced, and how it is mitigated:
+
+- **No OS-level network or file system block.** Windows only offers that with admin
+  rights (firewall rules) or AppContainer/low-integrity tokens, which a per-user app
+  can not set up simply. Mitigation: the import allow-list, the safety scan, the safe
+  module views and the audit-hook guard, each tested to block network connects, DNS,
+  file writes, reads outside Python and folder listings.
+- **Audit hooks are not a security boundary** in CPython's own terms: native code could
+  skip them. Mitigation: learner code can not load native code (no `ctypes`, no
+  imports outside the allow-list) and the other layers stand on their own.
+- **The Job Object needs pywin32.** If it can not be created, runs continue with the
+  psutil watch only (time, memory) and the in-process layers; child processes are
+  then blocked by the guard and the safety scan, not by the OS.
+- **Symbolic links** inside the Python installation are not resolved by the guard (it
+  works on plain paths to avoid extra file system calls inside the hook).
 
 ## Process safety
 - Restricted builtins: no `open`, `exec`, `eval`, `compile`; `__import__` only for the

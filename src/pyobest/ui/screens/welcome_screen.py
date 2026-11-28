@@ -16,7 +16,8 @@ CARDS = (
     (
         "Help is free",
         "Stuck? Ask me for a hint at any time. Hints never cost XP, and wrong answers are "
-        "part of learning. Nothing you type can break your computer.",
+        "part of learning. Your code runs on its own with time and memory limits, so a "
+        "mistake simply stops the run.",
     ),
     (
         "What should we call you?",
