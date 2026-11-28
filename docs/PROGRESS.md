@@ -243,3 +243,82 @@ Level 1 and Level 9 end to end with it on.
    react to the Glitch bug messages and the IndexError wording on the belt.
 5. Practice Lab is still a placeholder; Levels 4-6 are not built (no new levels in
    this round).
+
+## Update 2026-11-28: Levels 4 to 6, content pass, mastery
+
+### Summary
+
+- **The curriculum had no Levels 4, 5 and 6.** `docs/curriculum.md` listed only 1, 2, 3,
+  7, 8 and 9, and the mistake-pattern list, error-type rule and concept inventory the
+  brief referred to did not exist either. With the product owner's agreement they were
+  written first (DECISIONS 45), then the levels were built against them.
+- **New levels**, all on the Memory Vault stage (lists start in Level 7):
+  4 "Text Tools" (string methods give a new string, `+`, `str()`, `len()`),
+  5 "Decision Gate" (comparisons, `if`/`elif`/`else`),
+  6 "Loop Line" (`for` with `range()`, running totals). Each has lesson cards, Predict,
+  Fill, Fix (Glitch's bug), Write, four hint steps, wrong attempts and a real-Python tip,
+  plus a golden trace test (`string_methods`, `if_branch`, `for_range_total`).
+- **Progression:** Levels 1 to 9 with no gap; the Learn screen lists all nine and the
+  Next level button chains them.
+- **Mastery:** Not yet, Developing, Demonstrated and Retained per level (agreed rules in
+  DECISIONS 47), stored in `progress.db`, shown on the Learn cards, the Progress page
+  and the level header. Mastery only goes up; viewing a solution never removes a
+  completion mark.
+- **Engine:** a `required_syntax` check (`if`, `elif`, `else`, `for`, `while`,
+  comparisons) so Levels 5 and 6 can not be passed by typing in the answer; output
+  feedback now quotes what the program printed; plural "the tools from this lesson".
+- **Hint ladder:** four free steps for every challenge: clue (a nudge), where to look
+  (the line or the concept), partial code (one gap), full solution (marks "solution
+  viewed").
+
+### Quality checklist: what changed per level
+
+| Level | Changes |
+|-------|---------|
+| 1 Hello, Pixel | Where-to-look hints; Fix and Write clues made gentler; second Write solution (single quotes); the NameError wrong attempt became a missing-quote SyntaxError (one new error type per level); new wrong attempt "Score: 10"; output feedback now quotes the printed lines. |
+| 2 Memory Vault | Where-to-look hints; Fix clue made gentler (follow the arrows); second Write solution; new wrong attempt with a lower-case "pixel"; "forgot to print" now says the program printed nothing. |
+| 3 Number Forge | Where-to-look hints; new wrong attempt `/` instead of `%` ("'left' should be 2, but it is 3.4"); "forgot to print" quotes the empty output. |
+| 4 Text Tools | New level (19 checked attempts). |
+| 5 Decision Gate | New level (19 checked attempts). |
+| 6 Loop Line | New level (19 checked attempts). |
+| 7 Stack the Belt | Where-to-look hints; all three clues made gentler; Byte's outro calmer ("Nice work."); new wrong attempt with the crates in the wrong order; "forgot to print" quotes the empty output. |
+| 8 Cargo Train | Where-to-look hints; Fill and Write clues made gentler; expected feedback now pins the real values ("..., but it is ['coal', 'gold', 'wood', 'iron']"). |
+| 9 Crate Smasher | Where-to-look hints; Fill and Write clues made gentler; new wrong attempt removing the bomb instead of the junk; expected feedback pins the real values in all three challenges. |
+
+Checked for every level by tests (`tests/test_levels.py`): a Predict step and a
+real-Python tip; Fill, Fix, Write; four distinct hint steps whose full solution passes;
+at least two Write solutions; at least two wrong attempts per challenge; at most one new
+error type per level, in the curriculum's order (SyntaxError, NameError, –, TypeError,
+IndentationError, –, IndexError, –, ValueError); and nothing shown or required before
+the level that teaches it. Byte's voice was reviewed by reading every Byte line and hint
+together; only Level 7's "Great stacking!" was changed.
+
+### Results
+
+```
+All 168 attempts and 215 tests pass.
+  tools/run_solutions.py: 168 attempts checked, 0 problems
+  (L01 19, L02 17, L03 20, L04 19, L05 19, L06 19, L07 20, L08 17, L09 18)
+  pytest: 215 passed
+ruff check .: All checks passed!   ruff format --check: all files formatted
+mypy (core and engine): Success: no issues found in 19 source files
+```
+
+`tests/test_xp_persistence.py::test_levels_1_to_9_in_order_are_reachable_and_completable`
+plays Levels 1 to 9 in order through the real worker process, reaching each level only
+with the Next level button, and checks the stored XP after every step (900 XP at the end,
+every level completed and demonstrated). Screenshots of Levels 4, 5 and 6 were added to
+`docs/screenshots/` and the others retaken.
+
+### Known issues
+
+- Levels 4 to 6 follow a curriculum written in this round (agreed with the product
+  owner), not an earlier specification; they have not been playtested yet.
+- `required_syntax` can not tell `elif` from an `else:` block that only holds an `if`
+  (Python builds the same tree for both); both count as `elif`.
+- Retained is time-based (24 hours after the first clean completion), so it does not
+  know about sessions as such.
+- A level completed before mastery existed shows as Developing until it is completed
+  cleanly once more (there is no record of whether a solution was viewed back then).
+- Python 3.11 instead of 3.12 (unchanged).
+
