@@ -70,7 +70,11 @@ def test_session_rewards_do_not_punish_help():
     assert session.next_hint() == 1
     assert session.next_hint() == 2
     assert session.next_hint() == 3
+    # Clue, where to look and partial code are not the solution.
+    assert not session.current.solution_viewed
+    assert session.next_hint() == 4
     assert session.current.solution_viewed
+    assert session.next_hint() == 4  # stays on the last step
     session.record_attempt("code", passed=True)
     assert session.xp == 10 + XP_CHALLENGE
     assert session.advance_challenge()

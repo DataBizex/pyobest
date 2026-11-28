@@ -72,6 +72,7 @@
       ],
       "hints": {
         "clue": "append() adds at the end. insert(position, value) adds at a position. len() counts.",
+        "pointer": "Line 1 adds at the end, line 2 adds at a position, line 3 counts. Each blank is the name of one method or function.",
         "partial": "crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = ___(crates)\n",
         "solution": "crates.append(\"iron\")\ncrates.insert(0, \"gold\")\nsize = len(crates)\n"
       },
@@ -98,6 +99,7 @@
       ],
       "hints": {
         "clue": "Check the Variables tab: backup and crates have the same object ID. They are one list with two names.",
+        "pointer": "Line 1 gives the same list a second name. Make backup a separate list before line 2 changes crates.",
         "partial": "backup = crates.___()\ncrates.append(\"D\")\n",
         "solution": "backup = crates.copy()\ncrates.append(\"D\")\n"
       },
@@ -124,6 +126,7 @@
       ],
       "hints": {
         "clue": "Put \"A\" at position 0 first. After that, \"C\" goes at position 2. \"E\" goes at the end.",
+        "pointer": "Positions move after each insert. Put \"A\" at position 0 first; after that, \"C\" belongs at position 2.",
         "partial": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\n# add E at the end, then print the length\n",
         "solution": "crates.insert(0, \"A\")\ncrates.insert(2, \"C\")\ncrates.append(\"E\")\nprint(len(crates))\n"
       },

@@ -66,6 +66,7 @@
       ],
       "hints": {
         "clue": "// counts full groups. % gives what is left over.",
+        "pointer": "Line 1 counts full bars of 5 kg: that is //. Line 2 is what is left over: that is %.",
         "partial": "bars = ore // 5\nleft = ore ___ 5\n",
         "solution": "bars = ore // 5\nleft = ore % 5\n"
       },
@@ -91,6 +92,7 @@
       ],
       "hints": {
         "clue": "Python divides before it adds. Which part should Python work out first?",
+        "pointer": "On line 1 Python works out evening / 2 first. The two temperatures have to be added before you divide.",
         "partial": "average = (morning + ___) / 2\n",
         "solution": "average = (morning + evening) / 2\n"
       },
@@ -119,6 +121,7 @@
       ],
       "hints": {
         "clue": "Multiply price by count. Then use round(..., 2) to keep 2 digits after the dot.",
+        "pointer": "Multiply price by count first, then give that result to round() with 2 as the second value.",
         "partial": "total = round(price * count, ___)\nprint(total)\n",
         "solution": "total = round(price * count, 2)\nprint(total)\n"
       },

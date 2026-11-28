@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from pyobest import __version__
+from pyobest.services.level_session import HINT_SOLUTION
 
 FORMAT = 1
 FOLDER = "playtest"
@@ -97,7 +98,7 @@ class PlaytestLog:
         elif event == "hint" and challenge is not None:
             level["hints_used"] += 1
             challenge["hints_used"] += 1
-            if data.get("hint_level") == 3:
+            if data.get("hint_level") == HINT_SOLUTION:
                 level["solution_viewed"] = True
                 challenge["solution_viewed"] = True
         elif event == "challenge_passed" and challenge is not None:

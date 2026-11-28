@@ -66,6 +66,7 @@
       ],
       "hints": {
         "clue": "To take a crate off by its value, use remove(). To take the last crate, use pop() with nothing in the brackets.",
+        "pointer": "Line 1 takes a crate off by its value. Line 2 takes off the last crate. Those are two different list methods.",
         "partial": "crates.remove(\"junk\")\ncrates.___()\n",
         "solution": "crates.remove(\"junk\")\ncrates.pop()\n"
       },
@@ -92,6 +93,7 @@
       ],
       "hints": {
         "clue": "sort() changes the list itself and gives back None. What does crates = None do to your belt?",
+        "pointer": "Line 1 keeps what sort() gives back, and sort() gives back None. Call sort() on its own, without crates = in front.",
         "partial": "# Call sort() on the belt, but do not store its result\ncrates.___()\nprint(crates)\n",
         "solution": "crates.sort()\nprint(crates)\n"
       },
@@ -117,6 +119,7 @@
       ],
       "hints": {
         "clue": "Three steps: remove() the junk, sort() the letters, then flip them with reverse().",
+        "pointer": "Three steps on the same belt: remove the junk, put the letters in order, then flip the order.",
         "partial": "crates.remove(\"junk\")\ncrates.sort()\n# one more step to flip the order\n",
         "solution": "crates.remove(\"junk\")\ncrates.sort()\ncrates.reverse()\n"
       },

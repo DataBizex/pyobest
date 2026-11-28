@@ -60,6 +60,7 @@
       ],
       "hints": {
         "clue": "Text needs quotes: \"Pixel\". Numbers do not.",
+        "pointer": "Line 1 needs text, so use quotes. Line 2 needs a whole number. Line 3 adds to the value energy already has.",
         "partial": "robot = \"Pixel\"\nenergy = 3\nenergy = energy + ___\n",
         "solution": "robot = \"Pixel\"\nenergy = 3\nenergy = energy + 2\n"
       },
@@ -85,6 +86,7 @@
       ],
       "hints": {
         "clue": "After left = right, nothing points to \"gold\" any more. Put a third tag on \"gold\" first.",
+        "pointer": "After line 1, left points to \"silver\" and nothing points to \"gold\" any more, so line 2 only copies \"silver\" back.",
         "partial": "temp = left\nleft = right\nright = ___\n",
         "solution": "temp = left\nleft = right\nright = temp\n"
       },
@@ -109,6 +111,7 @@
       ],
       "hints": {
         "clue": "Whole numbers have no dot. Use type(price) inside print().",
+        "pointer": "type(value) gives the type of a value. Put it inside print() so the answer shows in the Output tab.",
         "partial": "age = 30\nprice = 4.5\n# print the type here\n",
         "solution": "age = 30\nprice = 4.5\nprint(type(price))\n"
       },

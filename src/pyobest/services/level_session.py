@@ -9,6 +9,8 @@ from pyobest.content.models import Level
 PHASES = ("lesson", "predict", "observe", "challenge", "real_python", "result")
 
 XP_PREDICT = 10
+
+HINT_CLUE, HINT_POINTER, HINT_PARTIAL, HINT_SOLUTION = 1, 2, 3, 4
 XP_CHALLENGE = 30
 COINS_CHALLENGE = 5
 
@@ -17,7 +19,7 @@ COINS_CHALLENGE = 5
 class ChallengeState:
     attempts: int = 0
     passed: bool = False
-    hint_level: int = 0  # 0 none, 1 clue, 2 partial, 3 full solution
+    hint_level: int = 0  # 0 none, 1 clue, 2 where to look, 3 partial, 4 full solution
     solution_viewed: bool = False
     last_code: str = ""
 
@@ -66,9 +68,9 @@ class LevelSession:
 
     def next_hint(self) -> int:
         state = self.current
-        if state.hint_level < 3:
+        if state.hint_level < HINT_SOLUTION:
             state.hint_level += 1
-        if state.hint_level == 3:
+        if state.hint_level == HINT_SOLUTION:
             state.solution_viewed = True
         return state.hint_level
 
@@ -90,7 +92,7 @@ class LevelSession:
 
     @property
     def hints_used(self) -> int:
-        return sum(min(s.hint_level, 2) for s in self.challenges.values())
+        return sum(min(s.hint_level, HINT_PARTIAL) for s in self.challenges.values())
 
     @property
     def total_attempts(self) -> int:

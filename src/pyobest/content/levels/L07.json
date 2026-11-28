@@ -64,6 +64,7 @@
       ],
       "hints": {
         "clue": "The first index is 0. The last crate is -1. len() counts.",
+        "pointer": "Line 1: the first crate is index 0. Line 2: the last crate is -1. Line 3 counts the crates with a function.",
         "partial": "first = crates[0]\nlast = crates[-1]\ncount = ___(crates)\n",
         "solution": "first = crates[0]\nlast = crates[-1]\ncount = len(crates)\n"
       },
@@ -92,6 +93,7 @@
       ],
       "hints": {
         "clue": "The belt has 3 crates, so the indexes are 0, 1 and 2. There is no crate at index 3.",
+        "pointer": "Line 1 asks for index 1, which is the second crate. Line 2 asks for index 3, but a belt of 3 crates ends at index 2.",
         "partial": "first = crates[0]\nlast = crates[len(crates) ___]\n",
         "solution": "first = crates[0]\nlast = crates[len(crates) - 1]\n"
       },
@@ -121,6 +123,7 @@
       ],
       "hints": {
         "clue": "Write the list in square brackets. The middle of 5 crates is index 2. The last crate is -1.",
+        "pointer": "Five crates have indexes 0 to 4, so the middle one is index 2. The last one is -1. Print len(crates) at the end.",
         "partial": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[___]\n# last crate, then print the length\n",
         "solution": "crates = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nmiddle = crates[2]\nlast = crates[-1]\nprint(len(crates))\n"
       },

@@ -124,6 +124,9 @@ def test_hints_and_solution_viewed(qtbot, window):
     wait_idle(qtbot, screen)
     for _ in range(3):
         screen.give_hint()
+    assert not screen.session.current.solution_viewed
+    assert screen.workspace.hint_btn.text() == "? Next hint (4 of 4)"
+    screen.give_hint()
     assert screen.session.current.solution_viewed
     assert screen.workspace.use_hint_btn.isVisibleTo(screen.workspace)
     screen.workspace.use_hint_btn.click()

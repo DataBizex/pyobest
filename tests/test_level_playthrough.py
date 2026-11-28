@@ -61,11 +61,14 @@ def test_level_plays_end_to_end(qtbot, window, level_id):
             assert not screen.workspace.next_btn.isEnabled()
             assert screen.workspace.feedback.status in ("error", "warning")
             assert screen.workspace.feedback.text()
-        # Byte's three hints.
-        for step in (1, 2, 3):
+        # Byte's four hint steps: clue, where to look, partial code, full solution.
+        expected = [ch.hints.clue, ch.hints.pointer, ch.hints.partial, ch.hints.solution]
+        for step, text in enumerate(expected, start=1):
             screen.give_hint()
             assert screen.session.current.hint_level == step
             assert screen.workspace.hint_box.isVisibleTo(screen.workspace)
+            assert text in screen.workspace.hint_box.text()
+            assert screen.session.current.solution_viewed == (step == 4)
         screen.workspace.use_hint_btn.click()
         assert screen.workspace.editor.code() == ch.hints.solution
         screen.run_current()

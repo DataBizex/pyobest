@@ -11,14 +11,20 @@ from pyobest.content.real_python import make_script
 from pyobest.data.settings import AppSettings
 from pyobest.engine.sandbox import RunRequest, RunResult
 from pyobest.services.grading import blank_feedback, grade_result
-from pyobest.services.level_session import LevelSession
+from pyobest.services.level_session import (
+    HINT_CLUE,
+    HINT_PARTIAL,
+    HINT_POINTER,
+    HINT_SOLUTION,
+    LevelSession,
+)
 from pyobest.services.run_service import RunService
 from pyobest.ui.screens.level_pages import LessonPage, PredictPage, RealPythonPage, ResultPage
 from pyobest.ui.screens.workspace import LOADING_START, Workspace
 from pyobest.ui.widgets.common import Header
 
 KIND_NAMES = {"fill": "Fill the blanks", "fix": "Fix Glitch's bug", "write": "Write it yourself"}
-HINT_NAMES = {1: "Clue", 2: "Partial code", 3: "Full solution"}
+HINT_NAMES = {1: "Clue", 2: "Where to look", 3: "Partial code", 4: "Full solution"}
 
 
 def stage_var_for(level: Level) -> str:
@@ -128,7 +134,7 @@ class LevelScreen(QWidget):
         self.workspace.hint_btn.setText(
             "? Ask Byte for a hint"
             if state.hint_level == 0
-            else f"? Next hint ({min(state.hint_level + 1, 3)} of 3)"
+            else f"? Next hint ({min(state.hint_level + 1, HINT_SOLUTION)} of {HINT_SOLUTION})"
         )
         self._show_setup_state(ch)
         self.stack.setCurrentWidget(self.workspace)
@@ -276,9 +282,11 @@ class LevelScreen(QWidget):
         level = self.session.next_hint()
         self._activity("hint", challenge=ch.id, hint_level=level)
         name = HINT_NAMES[level]
-        if level == 1:
+        if level == HINT_CLUE:
             self.workspace.show_hint(f"Byte • {name}: {ch.hints.clue}")
-        elif level == 2:
+        elif level == HINT_POINTER:
+            self.workspace.show_hint(f"Byte • {name}: {ch.hints.pointer}")
+        elif level == HINT_PARTIAL:
             self.workspace.show_hint(f"Byte • {name}: fill in the rest.", ch.hints.partial)
         else:
             self.workspace.show_hint(
@@ -287,7 +295,9 @@ class LevelScreen(QWidget):
                 ch.hints.solution,
             )
         self.workspace.hint_btn.setText(
-            "? Show hint again" if level == 3 else f"? Next hint ({level + 1} of 3)"
+            "? Show hint again"
+            if level == HINT_SOLUTION
+            else f"? Next hint ({level + 1} of {HINT_SOLUTION})"
         )
         self.audio.play_effect("hint")
 

@@ -91,9 +91,12 @@ class Check(_Strict):
 
 
 class Hints(_Strict):
-    clue: str
-    partial: str
-    solution: str
+    """Byte's four free hint steps, from a nudge to the full solution."""
+
+    clue: str  # 1: a gentle nudge
+    pointer: str  # 2: where to look (the line or the concept)
+    partial: str  # 3: a near-solution with one gap
+    solution: str  # 4: one full solution (marks "solution viewed")
 
 
 class WrongAttempt(_Strict):

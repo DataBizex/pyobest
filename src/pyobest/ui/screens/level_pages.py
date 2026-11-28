@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 
 from pyobest.content.models import Level
 from pyobest.core import theme
-from pyobest.services.level_session import LevelSession
+from pyobest.services.level_session import HINT_SOLUTION, LevelSession
 from pyobest.ui.editor.code_editor import CodeEditor
 from pyobest.ui.widgets.common import FeedbackBanner, SpeakerLine, button, label, panel
 
@@ -263,7 +263,7 @@ class ResultPage(QWidget):
             state = session.challenges[ch.id]
             mark = "✔ Passed" if state.passed else "✖ Not passed yet"
             extra = []
-            if state.hint_level and state.hint_level < 3:
+            if state.hint_level and state.hint_level < HINT_SOLUTION:
                 extra.append(f"{state.hint_level} hint(s)")
             if state.solution_viewed:
                 extra.append("solution viewed")

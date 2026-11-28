@@ -66,13 +66,18 @@ def test_summary_counts_and_times(tmp_path):
     log.record("challenge_start", {"level": "L01", "challenge": "fix"})
     for n in (1, 2, 3):
         log.record("hint", {"level": "L01", "challenge": "fix", "hint_level": n})
+    assert (
+        json.loads(log.path.read_text(encoding="utf-8"))["levels"]["L01"]["solution_viewed"]
+        is False
+    )  # partial code is not the solution
+    log.record("hint", {"level": "L01", "challenge": "fix", "hint_level": 4})
     clock.now += 15
     log.record("level_complete", {"level": "L01", "xp": 100, "solution_viewed": True})
 
     saved = json.loads(log.path.read_text(encoding="utf-8"))
     level = saved["levels"]["L01"]
     assert level["runs"] == 2
-    assert level["hints_used"] == 4
+    assert level["hints_used"] == 5
     assert level["error_types"] == {"SyntaxError": 1}
     assert level["solution_viewed"] is True
     assert level["predict_correct"] is False
