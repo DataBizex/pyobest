@@ -149,7 +149,7 @@ class Level(_Strict):
     title: str
     objective: str
     concepts: list[str]
-    scene: Literal["conveyor_belt", "memory_vault", "console"]
+    scene: Literal["conveyor_belt", "memory_vault", "cargo_grid", "locker_wall", "console"]
     story: Story
     lesson_cards: list[LessonCard] = Field(min_length=1)
     predict: Predict
@@ -160,6 +160,8 @@ class Level(_Strict):
     # How the Memory Vault draws values: plain boxes, one cell per letter for short
     # strings (Text Lab), or ON/OFF lights for True/False (Logic Gates).
     scene_style: Literal["plain", "letters", "lights"] = "plain"
+    # The variable the conveyor belt shows (belt scenes only).
+    stage_var: str = "crates"
     # A boss level: Glitch's health (one heart per challenge) is shown over the stage.
     boss: bool = False
     # The earlier concept this level reviews (docs/curriculum.md, Review column).

@@ -1,0 +1,236 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "grid",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    [
+     "red",
+     "blue"
+    ],
+    [
+     "blue",
+     "red"
+    ]
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "object_id": "obj_1",
+   "names": [
+    "grid"
+   ],
+   "operation": "setitem",
+   "before": [
+    [
+     "red",
+     "blue"
+    ],
+    [
+     "blue",
+     "red"
+    ]
+   ],
+   "after": [
+    [
+     "red",
+     "blue"
+    ],
+    [
+     "gold",
+     "red"
+    ]
+   ],
+   "return_value": null,
+   "confidence": "inferred",
+   "changes": [
+    [
+     "replace",
+     1,
+     2,
+     1,
+     2
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "name": "blue",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": 0,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "row",
+   "object_id": "obj_3",
+   "previous_object_id": null,
+   "value": [
+    "red",
+    "blue"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "name": "box",
+   "object_id": "obj_4",
+   "previous_object_id": null,
+   "value": "red",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 6,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 7,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 7,
+   "line": 5,
+   "name": "box",
+   "object_id": "obj_5",
+   "previous_object_id": "obj_4",
+   "value": "blue",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 8,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 7,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 7,
+   "name": "blue",
+   "object_id": "obj_6",
+   "previous_object_id": "obj_2",
+   "value": 1,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 10,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 11,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 11,
+   "line": 4,
+   "name": "row",
+   "object_id": "obj_7",
+   "previous_object_id": "obj_3",
+   "value": [
+    "gold",
+    "red"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 12,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 12,
+   "line": 5,
+   "name": "box",
+   "object_id": "obj_8",
+   "previous_object_id": "obj_5",
+   "value": "gold",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 13,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 14,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 14,
+   "line": 5,
+   "name": "box",
+   "object_id": "obj_4",
+   "previous_object_id": "obj_8",
+   "value": "red",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 15,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 16,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 17,
+   "line": 4,
+   "kind": "step"
+  }
+ ]
+}

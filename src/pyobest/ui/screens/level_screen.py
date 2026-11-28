@@ -29,7 +29,7 @@ HINT_NAMES = {1: "Clue", 2: "Where to look", 3: "Partial code", 4: "Full solutio
 
 
 def stage_var_for(level: Level) -> str:
-    return "crates" if level.scene == "conveyor_belt" else ""
+    return level.stage_var if level.scene == "conveyor_belt" else ""
 
 
 class LevelScreen(QWidget):

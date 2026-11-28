@@ -1,0 +1,201 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "ships",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    "Atlas",
+    "Borea"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "name": "docks",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": [
+    "D1",
+    "D2"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "name": "pairs",
+   "object_id": "obj_3",
+   "previous_object_id": null,
+   "value": [
+    {
+     "t": "tuple",
+     "v": [
+      "Atlas",
+      "D1"
+     ]
+    },
+    {
+     "t": "tuple",
+     "v": [
+      "Borea",
+      "D2"
+     ]
+    }
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "i",
+   "object_id": "obj_4",
+   "previous_object_id": null,
+   "value": 0,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "ship",
+   "object_id": "obj_5",
+   "previous_object_id": null,
+   "value": "Atlas",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "dock",
+   "object_id": "obj_6",
+   "previous_object_id": null,
+   "value": "D1",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "name": "label",
+   "object_id": "obj_7",
+   "previous_object_id": null,
+   "value": "1. Atlas -> D1",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 6,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 4,
+   "name": "i",
+   "object_id": "obj_8",
+   "previous_object_id": "obj_4",
+   "value": 1,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 6,
+   "line": 4,
+   "name": "ship",
+   "object_id": "obj_9",
+   "previous_object_id": "obj_5",
+   "value": "Borea",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 6,
+   "line": 4,
+   "name": "dock",
+   "object_id": "obj_10",
+   "previous_object_id": "obj_6",
+   "value": "D2",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 7,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 7,
+   "line": 5,
+   "name": "label",
+   "object_id": "obj_11",
+   "previous_object_id": "obj_7",
+   "value": "2. Borea -> D2",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 8,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 6,
+   "name": "name",
+   "object_id": "obj_12",
+   "previous_object_id": null,
+   "value": "A",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 9,
+   "line": 6,
+   "name": "number",
+   "object_id": "obj_13",
+   "previous_object_id": null,
+   "value": 7,
+   "type_name": "int",
+   "kind": "binding"
+  }
+ ]
+}

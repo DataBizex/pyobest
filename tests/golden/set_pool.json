@@ -1,0 +1,77 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "ids",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    "S1",
+    "S2",
+    "S1"
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "name": "unique",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": {
+    "t": "set",
+    "v": [
+     "S1",
+     "S2"
+    ]
+   },
+   "type_name": "set",
+   "kind": "binding"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "reason": "container_changed",
+   "object_id": "obj_2",
+   "kind": "fallback"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "both",
+   "object_id": "obj_3",
+   "previous_object_id": null,
+   "value": {
+    "t": "set",
+    "v": [
+     "S2"
+    ]
+   },
+   "type_name": "set",
+   "kind": "binding"
+  }
+ ]
+}

@@ -27,6 +27,36 @@ Layers, from top to bottom. A layer may only import layers below it.
 8. Animator turns events into a list of stage actions; the stage plays them with
    `QPropertyAnimation`. Any animation failure hides the stage and leaves the text panel.
 
+## Stages (scenes)
+
+Every stage is an explanation of the recorded run; the Variables panel stays the source
+of truth. A level picks its stage with `scene` in its JSON:
+
+| Scene | Widget | Driven by | Draws |
+|-------|--------|-----------|-------|
+| `conveyor_belt` | `ui/stage/belt.py` | planner actions from events (`engine/animator/planner.py`) | one list (`stage_var`, default `crates`) as animated crates |
+| `memory_vault` | `ui/stage/vault.py` | each step's snapshot | name tags with arrows to value boxes; `scene_style` `letters` (one cell per letter with its index) or `lights` (True/False as ON/OFF lights with words) |
+| `cargo_grid` | `ui/stage/grid.py` | `ReplayController.step_shown` | lists of lists as grids with row and column numbers; tuples and lists of tuples as sealed boxes |
+| `locker_wall` | `ui/stage/lockers.py` | `ReplayController.step_shown` | dicts as walls of lockers labeled by key; sets (and plain lists, for comparison) as token pools |
+
+**Snapshot scenes (grid, lockers).** `ReplayController.step_shown(prev, snapshot,
+events)` hands a scene the previous and current recorded snapshot and the versioned
+events of the step (schema "1"). The scene keeps no model of its own: it draws the
+current snapshot, uses the step's `binding`, `mutation` and `fallback` events (with an
+object id) to know which objects changed, and compares only those objects between the two
+recorded snapshots to mark changed cells or keys (lime border and a "◆"; "◆ new" for a
+new key) and list removed keys. A brand-new object is not marked cell by cell. Objects
+are grouped by object id, so two names sharing one container are drawn once and labeled
+"a = b (shared)". Values a scene can not draw are listed as text under "Other values";
+very large containers are cut (8 x 10 cells, 24 lockers) with a pointer to the Variables
+tab. If drawing raises, the scene emits `failed`, stops drawing for that run, and the
+workspace shows the "animation is off" note while the Variables panel goes on.
+
+**Shared behavior.** Reduced motion hides every stage and shows the text note; the replay
+controls (step, back, skip, jump to end) work the same for every scene because every
+scene follows the replay controller. Boss levels show Glitch's health over any stage
+(`boss` in the level JSON).
+
 ## Isolated execution for learning exercises
 
 Learner code runs in isolated execution meant for learning exercises. It is built to

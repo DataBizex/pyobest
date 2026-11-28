@@ -21,6 +21,9 @@ class ReplayController(QObject):
     snapshot_changed = Signal(object)  # snapshot dict
     explanation = Signal(list)  # lines for the current step
     playing_changed = Signal(bool)
+    # For snapshot scenes (grid, lockers): previous snapshot (or None), the snapshot now
+    # shown, and the versioned events recorded for this step.
+    step_shown = Signal(object, object, list)
 
     def __init__(self, stage: BeltStage | None, stage_var: str, parent: QObject | None = None):
         super().__init__(parent)
@@ -99,6 +102,7 @@ class ReplayController(QObject):
         events = self.by_step.get(int(snap["step"]), [])
         self._emit_position()
         self.snapshot_changed.emit(snap)
+        self.step_shown.emit(prev, snap, events)
         self.explanation.emit(describe_step(events))
         animated = False
         if self.stage is not None and self.stage_enabled:
@@ -157,6 +161,8 @@ class ReplayController(QObject):
         self._emit_position()
         self.snapshot_changed.emit(snap)
         events = self.by_step.get(int(snap.get("step", 0)), []) if self.index else []
+        prev = self.snapshots[self.index - 1] if self.index > 0 else None
+        self.step_shown.emit(prev, snap, events)
         self.explanation.emit(describe_step(events))
 
     def _tick(self) -> None:

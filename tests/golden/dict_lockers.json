@@ -1,0 +1,79 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "samples",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      "S1",
+      "Lab B"
+     ]
+    ]
+   },
+   "type_name": "dict",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "reason": "container_changed",
+   "object_id": "obj_1",
+   "kind": "fallback"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "reason": "container_changed",
+   "object_id": "obj_1",
+   "kind": "fallback"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "reason": "container_changed",
+   "object_id": "obj_1",
+   "kind": "fallback"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "name": "lab",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": "none",
+   "type_name": "str",
+   "kind": "binding"
+  }
+ ]
+}
