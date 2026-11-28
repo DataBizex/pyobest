@@ -186,3 +186,11 @@ def test_memory_vault_shows_tags_and_shared_box(qtbot, window):
     assert set(vault.tags) == {"coins", "bonus"}
     assert vault.boxes[vault.tags["bonus"]] == "8"
     assert vault.boxes[vault.tags["coins"]] == "0"
+
+
+def test_learn_screen_scrolls_instead_of_growing_the_window(qtbot, window):
+    window.resize(1360, 860)
+    window.navigate("learn")
+    qtbot.wait(50)
+    assert window.height() <= 900
+    assert window.learn.scroll.widget().sizeHint().height() > window.learn.scroll.height()

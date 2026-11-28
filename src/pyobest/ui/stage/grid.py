@@ -36,7 +36,26 @@ def _is_scalar(value: Encoded) -> bool:
     return not isinstance(value, list) and tag_of(value) not in ("tuple", "set", "dict")
 
 
+# Containers named after a color are drawn in that color; the text always stays.
+NAMED_COLORS = {
+    "red": "#F87171",
+    "blue": "#60A5FA",
+    "green": "#4ADE80",
+    "gold": "#FACC15",
+    "yellow": "#FDE047",
+    "orange": "#FB923C",
+    "purple": "#C084FC",
+    "pink": "#F472B6",
+    "white": "#F5F3FF",
+    "silver": "#CBD5E1",
+    "black": "#94A3B8",
+}
+
+
 def _cell_color(text: str) -> str:
+    named = NAMED_COLORS.get(text.strip("'\"").lower())
+    if named:
+        return named
     return theme.CRATE_COLORS[sum(map(ord, text)) % len(theme.CRATE_COLORS)]
 
 

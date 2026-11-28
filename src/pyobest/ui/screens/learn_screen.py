@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QGridLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QGridLayout, QScrollArea, QVBoxLayout, QWidget
 
 from pyobest.content.loader import all_levels
 from pyobest.core import theme
@@ -44,9 +44,16 @@ class LearnScreen(QWidget):
                 "Muted",
             )
         )
-        grid = QGridLayout()
-        outer.addLayout(grid)
-        outer.addStretch(1)
+        # The cards scroll, so 15 or more levels never stretch the window.
+        cards = QWidget()
+        grid = QGridLayout(cards)
+        grid.setContentsMargins(0, 0, 8, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(cards)
+        outer.addWidget(scroll, 1)
+        self.scroll = scroll
         self.level_buttons: dict[str, object] = {}
         self.completed: set[str] = set()
         available = {lv.number: lv for lv in all_levels()}

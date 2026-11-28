@@ -134,3 +134,22 @@ def test_empty_scene_before_a_run(qtbot, cls):
     scene.reset("Loading the starting values…")
     assert scene.empty_text == "Loading the starting values…"
     assert not scene.disabled
+
+
+def test_grid_cells_named_after_a_color_use_that_color():
+    from pyobest.ui.stage.grid import NAMED_COLORS, _cell_color
+
+    assert _cell_color("'red'") == NAMED_COLORS["red"]
+    assert _cell_color("'blue'") == NAMED_COLORS["blue"]
+    assert _cell_color("'box'") not in (NAMED_COLORS["red"], NAMED_COLORS["blue"])
+
+
+def test_scene_caption_has_its_own_line(qtbot):
+    ws = loaded(qtbot, "cargo_grid", "dock = ('A', 7)\ndock = (dock[0], 8)\n")
+    ws.replay.jump_to_end()
+    items = [i for i in ws.grid.scene().items() if hasattr(i, "text")]
+    caption = [i for i in items if i.text().startswith("Line 2")]
+    title = [i for i in items if i.text() == "Cargo grid"]
+    assert caption and title
+    assert caption[0].pos().x() == title[0].pos().x()  # under the title, not beside it
+    assert ws.grid.scene().sceneRect().contains(caption[0].sceneBoundingRect().topLeft())

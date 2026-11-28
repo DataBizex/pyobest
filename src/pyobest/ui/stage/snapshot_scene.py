@@ -118,9 +118,9 @@ class SnapshotScene(QGraphicsView):
             self.width_used = 400.0
             self._begin()
             self.caption = (describe_step(events) or [""])[0] if events else ""
-            self._text(self.TITLE, 0, -36, ui_font(10), theme.MUTED)
+            self._text(self.TITLE, 0, -60, ui_font(10), theme.MUTED)
             if self.caption:
-                self._text(short(self.caption, 70), 140, -36, ui_font(10), theme.CYAN)
+                self._text(short(self.caption, 64), 0, -38, ui_font(10), theme.CYAN)
             if snapshot is None or not snapshot.get("bindings"):
                 self._text(
                     self.empty_text
@@ -136,7 +136,7 @@ class SnapshotScene(QGraphicsView):
             else:
                 self.draw(prev, snapshot, events)
             self._draw_others()
-            self.scene_.setSceneRect(QRectF(-20, -50, self.width_used + 40, self.y + 70))
+            self.scene_.setSceneRect(QRectF(-20, -70, self.width_used + 40, self.y + 90))
             self._fit()
         except Exception as exc:  # noqa: BLE001 - never break the lesson over a drawing
             self.disabled = True
