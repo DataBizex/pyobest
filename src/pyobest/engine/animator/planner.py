@@ -212,6 +212,10 @@ def describe_step(events: list[dict[str, Any]]) -> list[str]:
         elif kind == "fallback":
             if ev.get("reason") == "trace_limit":
                 lines.append("The replay stops here: the program ran too many steps to show.")
+            elif ev.get("reason") == "call_depth":
+                lines.append(
+                    "The replay stops here: the function called itself too many times to show."
+                )
             else:
                 lines.append(f"Line {line}: something changed that the stage can not draw.")
     return lines

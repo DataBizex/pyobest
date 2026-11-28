@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from pyobest.engine.events import SCHEMA_VERSION
+
 DEFAULT_TIME_LIMIT_S = 3.0
 DEFAULT_MAX_OUTPUT = 10_000
 DEFAULT_MEMORY_LIMIT_MB = 256
@@ -69,7 +71,7 @@ class RunResult:
     events: list[dict[str, Any]] = field(default_factory=list)
     # one snapshot per traced step: {"step", "line", "bindings", "objects"}
     snapshots: list[dict[str, Any]] = field(default_factory=list)
-    schema_version: str = "1"
+    schema_version: str = SCHEMA_VERSION
     timed_out: bool = False
     memory_exceeded: bool = False
     output_truncated: bool = False

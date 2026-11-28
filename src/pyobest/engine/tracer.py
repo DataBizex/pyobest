@@ -24,6 +24,16 @@ LEARNER_FILENAME = "<learner>"
 
 _SKIP_TYPES = (types.ModuleType, types.FunctionType, types.BuiltinFunctionType, type)
 
+# Snapshots keep at most this many function frames: the first 2 and the last 6, so deep
+# recursion stays small. ``hidden_frames`` counts the ones left out.
+MAX_SNAPSHOT_FRAMES = 8
+FRAMES_KEPT_AT_START = 2
+
+
+def is_function_frame(frame: types.FrameType) -> bool:
+    """A named learner function (not the module, a lambda or a comprehension)."""
+    return frame.f_code.co_filename == LEARNER_FILENAME and not frame.f_code.co_name.startswith("<")
+
 
 def line_methods(source: str) -> dict[int, list[tuple[str, str]]]:
     """Map line number -> [(receiver_name, operation)] for list operations on that line.
@@ -134,6 +144,13 @@ class Tracer:
         self._types: dict[str, str] = {}
         self._baseline_done = False
         self._pending_output: list[str] = []
+        # Function frames in call order: (frame, frame_id).
+        self._stack: list[tuple[types.FrameType, str]] = []
+        self._frame_count = 0
+        self._raising: set[int] = set()  # id(frame) of frames an exception is leaving
+        self._exception_snapshot = False
+        # frame_id -> {name: object_id} as last recorded (for ``local`` events).
+        self._locals: dict[str, dict[str, str]] = {}
 
     # ----- ids -----------------------------------------------------------------
     def object_id(self, obj: Any) -> str:
@@ -171,15 +188,166 @@ class Tracer:
         return self._snapshot_dict(0, 0)
 
     def _snapshot_dict(self, step: int, line: int) -> dict[str, Any]:
-        return {
+        frames = self._frame_records(line)
+        used = set(self._bindings.values())
+        for record in frames:
+            used |= set(record["locals"].values())
+        snapshot: dict[str, Any] = {
             "step": step,
             "line": line,
             "bindings": dict(self._bindings),
             "objects": {
                 oid: {"type": self._types[oid], "value": self._values[oid]}
-                for oid in sorted(set(self._bindings.values()), key=_id_order)
+                for oid in sorted(used, key=_id_order)
             },
         }
+        if self._stack:
+            snapshot["frames"] = frames
+            hidden = len(self._stack) - len(frames)
+            if hidden:
+                snapshot["hidden_frames"] = hidden
+        return snapshot
+
+    # ----- function frames ---------------------------------------------------------
+    def _frame_locals(self, frame: types.FrameType) -> dict[str, str]:
+        names: dict[str, str] = {}
+        for name, value in list(frame.f_locals.items()):
+            if name.startswith("_") or isinstance(value, _SKIP_TYPES):
+                continue
+            oid = self.object_id(value)
+            if oid not in self._values:
+                self._values[oid] = encode(value)
+                self._types[oid] = safe_type_name(value)
+            names[name] = oid
+        return names
+
+    def _frame_records(self, line: int) -> list[dict[str, Any]]:
+        """The frames to show, trimmed for deep recursion (see MAX_SNAPSHOT_FRAMES).
+
+        The innermost frame is on the step's line; the others wait on their call line.
+        """
+        top = len(self._stack)
+        stack = list(enumerate(self._stack, start=1))
+        if len(stack) > MAX_SNAPSHOT_FRAMES:
+            tail = MAX_SNAPSHOT_FRAMES - FRAMES_KEPT_AT_START
+            stack = stack[:FRAMES_KEPT_AT_START] + stack[-tail:]
+        return [
+            {
+                "frame_id": fid,
+                "function": frame.f_code.co_name,
+                "depth": depth,
+                "line": line if depth == top else frame.f_lineno,
+                "locals": dict(self._locals.get(fid, {})),
+            }
+            for depth, (frame, fid) in stack
+        ]
+
+    def _update_locals(self, step: int, line: int) -> set[str]:
+        """Refresh every frame's locals, emit ``local`` events, return their object ids."""
+        oids: set[str] = set()
+        for frame, fid in self._stack:
+            current = self._frame_locals(frame)
+            before = self._locals.get(fid, {})
+            for name, oid in current.items():
+                if before.get(name) != oid and fid in self._locals:
+                    self.events.append(
+                        ev.to_dict(
+                            ev.LocalEvent(
+                                step,
+                                line,
+                                fid,
+                                frame.f_code.co_name,
+                                name,
+                                oid,
+                                before.get(name),
+                                self._values[oid],
+                                self._types[oid],
+                            )
+                        )
+                    )
+            self._locals[fid] = current
+            oids |= set(current.values())
+        return oids
+
+    def _begin_step(self, line: int) -> bool:
+        if self.step >= self.max_steps:
+            self.stopped = True
+            self.events.append(ev.to_dict(ev.FallbackEvent(self.step, line, "trace_limit")))
+            sys.settrace(None)
+            return False
+        self.step += 1
+        self.current_line = line
+        return True
+
+    def _enter(self, frame: types.FrameType) -> None:
+        if self.current_line is not None:
+            self.record_step(self.current_line)
+            self.current_line = None
+        self._frame_count += 1
+        fid = f"frame_{self._frame_count}"
+        self._stack.append((frame, fid))
+        code = frame.f_code
+        count = code.co_argcount + code.co_kwonlyargcount
+        args = []
+        for name in code.co_varnames[:count]:
+            if name in frame.f_locals:
+                value = frame.f_locals[name]
+                oid = self.object_id(value)
+                if oid not in self._values:
+                    self._values[oid] = encode(value)
+                    self._types[oid] = safe_type_name(value)
+                args.append([name, oid, self._values[oid]])
+        self._locals[fid] = {name: oid for name, oid, _value in args}
+        caller = frame.f_back
+        caller_line = caller.f_lineno if caller is not None else 0
+        self.events.append(
+            ev.to_dict(
+                ev.CallEvent(
+                    self.step + 1,
+                    frame.f_lineno,
+                    code.co_name,
+                    fid,
+                    len(self._stack),
+                    args,
+                    caller_line,
+                )
+            )
+        )
+
+    def _leave(self, frame: types.FrameType, value: Any) -> None:
+        raising = id(frame) in self._raising
+        if not raising and self.current_line is not None:
+            self.record_step(self.current_line)  # the last line, with the frame still shown
+            self.current_line = None
+        _frame, fid = self._stack.pop()
+        self._raising.discard(id(frame))
+        depth = len(self._stack) + 1
+        self._locals.pop(fid, None)
+        if raising:
+            return  # an exception is leaving this frame: no value comes back
+        caller = frame.f_back
+        learner_caller = caller is not None and caller.f_code.co_filename == LEARNER_FILENAME
+        caller_line = caller.f_lineno if learner_caller and caller is not None else 0
+        oid = self.object_id(value)
+        if oid not in self._values:
+            self._values[oid] = encode(value)
+            self._types[oid] = safe_type_name(value)
+        self.events.append(
+            ev.to_dict(
+                ev.ReturnEvent(
+                    self.step + 1,
+                    caller_line,
+                    frame.f_code.co_name,
+                    fid,
+                    depth,
+                    oid,
+                    self._values[oid],
+                    self._types[oid],
+                )
+            )
+        )
+        if caller_line:
+            self._begin_step(caller_line)  # back in the caller, where the value arrives
 
     def record_step(self, line: int) -> None:
         """Finish step ``self.step`` (the execution of ``line``)."""
@@ -190,8 +358,10 @@ class Tracer:
         for name in self._visible_names():
             new_bindings[name] = self.object_id(self.namespace[name])
 
-        # Mutations: every object we have seen before (even if no longer bound).
-        tracked = set(old_bindings.values()) | set(new_bindings.values())
+        # Mutations: every object we have seen before (even if no longer bound), including
+        # the ones only a function frame can see.
+        local_oids = self._update_locals(step, line)
+        tracked = set(old_bindings.values()) | set(new_bindings.values()) | local_oids
         for _obj_key, (obj, oid) in list(self._ids.items()):
             if oid not in tracked or oid not in self._values:
                 continue
@@ -237,7 +407,10 @@ class Tracer:
         after: Any,
         old_bindings: dict[str, str],
     ) -> None:
-        names = sorted(n for n, o in old_bindings.items() if o == oid)
+        seen = {n for n, o in old_bindings.items() if o == oid}
+        for frame_locals in self._locals.values():
+            seen |= {n for n, o in frame_locals.items() if o == oid}
+        names = sorted(seen)
         if type(obj) is not list or not isinstance(before, list):
             self.events.append(ev.to_dict(ev.FallbackEvent(step, line, "container_changed", oid)))
             return
@@ -289,29 +462,55 @@ class Tracer:
             return
         if self.current_line is not None:
             self.record_step(self.current_line)
-        if self.step >= self.max_steps:
-            self.stopped = True
-            self.events.append(ev.to_dict(ev.FallbackEvent(self.step, line, "trace_limit")))
-            sys.settrace(None)
-            return
-        self.step += 1
-        self.current_line = line
+        self._begin_step(line)
 
     def global_trace(
         self, frame: types.FrameType, event: str, arg: Any
     ) -> Callable[..., Any] | None:
         if self.stopped or frame.f_code.co_filename != LEARNER_FILENAME:
             return None
+        if event == "call" and is_function_frame(frame):
+            try:
+                self._enter(frame)
+            except RecursionError:
+                # The learner's code is about to run out of depth; stop the replay here so
+                # Python reports the error on the learner's own line, not inside the tracer.
+                self._stop_too_deep(frame.f_lineno)
+                return None
         return self.local_trace
+
+    def _stop_too_deep(self, line: int) -> None:
+        self.stopped = True
+        sys.settrace(None)
+        self.events.append(ev.to_dict(ev.FallbackEvent(self.step, line, "call_depth")))
 
     def local_trace(
         self, frame: types.FrameType, event: str, arg: Any
     ) -> Callable[..., Any] | None:
         if self.stopped:
             return None
-        if event == "line":
-            self._on_line(frame.f_lineno)
+        try:
+            self._local_event(frame, event, arg)
+        except RecursionError:
+            self._stop_too_deep(frame.f_lineno)
+            return None
         return self.local_trace
+
+    def _local_event(self, frame: types.FrameType, event: str, arg: Any) -> None:
+        if event == "line":
+            if self._raising:
+                self._raising.discard(id(frame))  # an exception was handled here
+            self._exception_snapshot = False
+            self._on_line(frame.f_lineno)
+        elif event == "exception" and self._stack:
+            self._raising.add(id(frame))
+            if not self._exception_snapshot and self.current_line is not None:
+                # Keep the frames as they are when the error happens (the exception path).
+                self.record_step(self.current_line)
+                self.current_line = None
+                self._exception_snapshot = True
+        elif event == "return" and self._stack and self._stack[-1][0] is frame:
+            self._leave(frame, arg)
 
     def install(self) -> None:
         sys.settrace(self.global_trace)

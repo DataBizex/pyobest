@@ -1,0 +1,169 @@
+{
+ "schema_version": "2",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 10,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 5,
+   "function": "quad",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "args": [
+    [
+     "x",
+     "obj_1",
+     3
+    ]
+   ],
+   "caller_line": 10,
+   "kind": "call"
+  },
+  {
+   "step": 4,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 1,
+   "function": "double",
+   "frame_id": "frame_2",
+   "depth": 2,
+   "args": [
+    [
+     "x",
+     "obj_1",
+     3
+    ]
+   ],
+   "caller_line": 6,
+   "kind": "call"
+  },
+  {
+   "step": 5,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 6,
+   "function": "double",
+   "frame_id": "frame_2",
+   "depth": 2,
+   "object_id": "obj_2",
+   "value": 6,
+   "type_name": "int",
+   "kind": "return"
+  },
+  {
+   "step": 6,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 6,
+   "frame_id": "frame_1",
+   "function": "quad",
+   "name": "y",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": 6,
+   "type_name": "int",
+   "kind": "local"
+  },
+  {
+   "step": 7,
+   "line": 7,
+   "kind": "step"
+  },
+  {
+   "step": 8,
+   "line": 1,
+   "function": "double",
+   "frame_id": "frame_3",
+   "depth": 2,
+   "args": [
+    [
+     "x",
+     "obj_2",
+     6
+    ]
+   ],
+   "caller_line": 7,
+   "kind": "call"
+  },
+  {
+   "step": 8,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 9,
+   "line": 7,
+   "function": "double",
+   "frame_id": "frame_3",
+   "depth": 2,
+   "object_id": "obj_3",
+   "value": 12,
+   "type_name": "int",
+   "kind": "return"
+  },
+  {
+   "step": 9,
+   "line": 7,
+   "kind": "step"
+  },
+  {
+   "step": 10,
+   "line": 10,
+   "function": "quad",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "object_id": "obj_3",
+   "value": 12,
+   "type_name": "int",
+   "kind": "return"
+  },
+  {
+   "step": 10,
+   "line": 10,
+   "kind": "step"
+  },
+  {
+   "step": 10,
+   "line": 10,
+   "name": "result",
+   "object_id": "obj_3",
+   "previous_object_id": null,
+   "value": 12,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 11,
+   "line": 11,
+   "kind": "step"
+  },
+  {
+   "step": 11,
+   "line": 11,
+   "text": "12\n",
+   "kind": "output"
+  }
+ ]
+}

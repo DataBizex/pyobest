@@ -1,0 +1,99 @@
+{
+ "schema_version": "2",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "energy",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": 10,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 9,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "function": "boost",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "args": [],
+   "caller_line": 9,
+   "kind": "call"
+  },
+  {
+   "step": 4,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 5,
+   "frame_id": "frame_1",
+   "function": "boost",
+   "name": "energy",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": 99,
+   "type_name": "int",
+   "kind": "local"
+  },
+  {
+   "step": 5,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 9,
+   "function": "boost",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "object_id": "obj_2",
+   "value": 99,
+   "type_name": "int",
+   "kind": "return"
+  },
+  {
+   "step": 6,
+   "line": 9,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 9,
+   "name": "new",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": 99,
+   "type_name": "int",
+   "kind": "binding"
+  },
+  {
+   "step": 7,
+   "line": 10,
+   "kind": "step"
+  },
+  {
+   "step": 7,
+   "line": 10,
+   "text": "10 99\n",
+   "kind": "output"
+  }
+ ]
+}

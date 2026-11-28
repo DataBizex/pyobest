@@ -1,5 +1,5 @@
 {
- "schema_version": "1",
+ "schema_version": "2",
  "events": [
   {
    "step": 1,
@@ -32,6 +32,26 @@
   },
   {
    "step": 4,
+   "line": 1,
+   "function": "drop",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "args": [
+    [
+     "items",
+     "obj_1",
+     [
+      "A",
+      "B",
+      "C"
+     ]
+    ]
+   ],
+   "caller_line": 6,
+   "kind": "call"
+  },
+  {
+   "step": 4,
    "line": 2,
    "kind": "step"
   },
@@ -40,7 +60,8 @@
    "line": 2,
    "object_id": "obj_1",
    "names": [
-    "crates"
+    "crates",
+    "items"
    ],
    "operation": "pop",
    "before": [
@@ -53,7 +74,7 @@
     "B"
    ],
    "return_value": "C",
-   "confidence": "inferred",
+   "confidence": "exact",
    "changes": [
     [
      "delete",
@@ -64,6 +85,22 @@
     ]
    ],
    "kind": "mutation"
+  },
+  {
+   "step": 5,
+   "line": 6,
+   "function": "drop",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "object_id": "obj_2",
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "return"
+  },
+  {
+   "step": 5,
+   "line": 6,
+   "kind": "step"
   }
  ]
 }

@@ -1,8 +1,9 @@
 """Versioned event format produced by the tracer.
 
-Schema version "1". Every event is a plain dict with a ``kind`` key and the
-``step`` and ``line`` it belongs to. Step numbers start at 1; step ``n`` is the
-n-th executed learner line.
+Schema version "2". Every event is a plain dict with a ``kind`` key and the
+``step`` and ``line`` it belongs to. Step numbers start at 1; a step is one executed
+learner line; after a function returns, the caller's line gets a new step, where the
+return value arrives.
 
 Kinds:
 - ``step``      {step, line}
@@ -14,6 +15,18 @@ Kinds:
 - ``output``    {step, line, text}
 - ``exception`` {step, line, type, message}
 - ``fallback``  {step, line, reason, object_id}
+               reasons: ``trace_limit`` (too many steps), ``call_depth`` (calls nested
+               too deep to trace), ``container_changed`` (a non-list container changed)
+- ``call``      {step, line, function, frame_id, depth, args, caller_line}
+               ``args`` is a list of [name, object_id, value] for the parameters
+- ``return``    {step, line, function, frame_id, depth, object_id, value, type_name}
+               ``line`` is the caller's line the value goes back to
+- ``local``     {step, line, frame_id, function, name, object_id, previous_object_id,
+                 value, type_name}  (a name inside a function now points somewhere new)
+
+Schema "2" added ``call``, ``return`` and ``local`` and the ``frames`` of snapshots:
+[{frame_id, function, depth, line, locals: {name: object_id}}], at most 8 frames
+(the first 2 and the last 6) with ``hidden_frames`` counting the rest.
 """
 
 from __future__ import annotations
@@ -21,7 +34,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 
 LIST_METHODS = (
     "append",
@@ -98,7 +111,56 @@ class FallbackEvent:
     kind: str = "fallback"
 
 
-Event = StepEvent | BindingEvent | MutationEvent | OutputEvent | ExceptionEvent | FallbackEvent
+@dataclass
+class CallEvent:
+    step: int
+    line: int
+    function: str
+    frame_id: str
+    depth: int
+    args: list[list[Any]]
+    caller_line: int
+    kind: str = "call"
+
+
+@dataclass
+class ReturnEvent:
+    step: int
+    line: int
+    function: str
+    frame_id: str
+    depth: int
+    object_id: str
+    value: Any
+    type_name: str
+    kind: str = "return"
+
+
+@dataclass
+class LocalEvent:
+    step: int
+    line: int
+    frame_id: str
+    function: str
+    name: str
+    object_id: str | None
+    previous_object_id: str | None
+    value: Any
+    type_name: str
+    kind: str = "local"
+
+
+Event = (
+    StepEvent
+    | BindingEvent
+    | MutationEvent
+    | OutputEvent
+    | ExceptionEvent
+    | FallbackEvent
+    | CallEvent
+    | ReturnEvent
+    | LocalEvent
+)
 
 
 def to_dict(event: Event) -> dict[str, Any]:
@@ -114,5 +176,14 @@ def events_by_step(events: list[dict[str, Any]]) -> dict[int, list[dict[str, Any
 
 def changed_steps(events: list[dict[str, Any]]) -> list[int]:
     """Steps that contain something worth showing (used by "skip to changes")."""
-    interesting = {"binding", "mutation", "output", "exception", "fallback"}
+    interesting = {
+        "binding",
+        "mutation",
+        "output",
+        "exception",
+        "fallback",
+        "call",
+        "return",
+        "local",
+    }
     return sorted({int(e["step"]) for e in events if e["kind"] in interesting})

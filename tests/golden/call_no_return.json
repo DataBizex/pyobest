@@ -1,0 +1,68 @@
+{
+ "schema_version": "2",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 1,
+   "function": "show",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "args": [
+    [
+     "x",
+     "obj_1",
+     5
+    ]
+   ],
+   "caller_line": 5,
+   "kind": "call"
+  },
+  {
+   "step": 3,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 2,
+   "text": "5\n",
+   "kind": "output"
+  },
+  {
+   "step": 4,
+   "line": 5,
+   "function": "show",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "object_id": "obj_2",
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "return"
+  },
+  {
+   "step": 4,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 5,
+   "name": "result",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "binding"
+  }
+ ]
+}

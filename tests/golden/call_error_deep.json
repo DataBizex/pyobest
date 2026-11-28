@@ -1,0 +1,113 @@
+{
+ "schema_version": "2",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 9,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 9,
+   "name": "fleet",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": {
+    "t": "dict",
+    "v": [
+     [
+      "Bolt",
+      80
+     ]
+    ]
+   },
+   "type_name": "dict",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 10,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "function": "report",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "args": [
+    [
+     "robots",
+     "obj_1",
+     {
+      "t": "dict",
+      "v": [
+       [
+        "Bolt",
+        80
+       ]
+      ]
+     }
+    ]
+   ],
+   "caller_line": 10,
+   "kind": "call"
+  },
+  {
+   "step": 5,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 1,
+   "function": "read",
+   "frame_id": "frame_2",
+   "depth": 2,
+   "args": [
+    [
+     "robots",
+     "obj_1",
+     {
+      "t": "dict",
+      "v": [
+       [
+        "Bolt",
+        80
+       ]
+      ]
+     }
+    ],
+    [
+     "name",
+     "obj_2",
+     "Zip"
+    ]
+   ],
+   "caller_line": 6,
+   "kind": "call"
+  },
+  {
+   "step": 6,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 2,
+   "type": "KeyError",
+   "message": "'Zip'",
+   "kind": "exception"
+  }
+ ]
+}

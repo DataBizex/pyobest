@@ -1,0 +1,115 @@
+{
+ "schema_version": "2",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 5,
+   "name": "levels",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": [
+    40,
+    75
+   ],
+   "type_name": "list",
+   "kind": "binding"
+  },
+  {
+   "step": 3,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 1,
+   "function": "charge",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "args": [
+    [
+     "batteries",
+     "obj_1",
+     [
+      40,
+      75
+     ]
+    ]
+   ],
+   "caller_line": 6,
+   "kind": "call"
+  },
+  {
+   "step": 4,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 2,
+   "object_id": "obj_1",
+   "names": [
+    "batteries",
+    "levels"
+   ],
+   "operation": "append",
+   "before": [
+    40,
+    75
+   ],
+   "after": [
+    40,
+    75,
+    100
+   ],
+   "return_value": null,
+   "confidence": "exact",
+   "changes": [
+    [
+     "insert",
+     2,
+     2,
+     2,
+     3
+    ]
+   ],
+   "kind": "mutation"
+  },
+  {
+   "step": 5,
+   "line": 6,
+   "function": "charge",
+   "frame_id": "frame_1",
+   "depth": 1,
+   "object_id": "obj_2",
+   "value": null,
+   "type_name": "NoneType",
+   "kind": "return"
+  },
+  {
+   "step": 5,
+   "line": 6,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 7,
+   "kind": "step"
+  },
+  {
+   "step": 6,
+   "line": 7,
+   "text": "[40, 75, 100]\n",
+   "kind": "output"
+  }
+ ]
+}
