@@ -86,6 +86,8 @@ class MainWindow(QMainWindow):
             btn.setObjectName("NavButton")
             btn.setCheckable(True)
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            # Reachable with Tab, but a mouse click does not leave a focus ring behind.
+            btn.setFocusPolicy(Qt.FocusPolicy.TabFocus)
             btn.clicked.connect(lambda _=False, k=key: self.navigate(k))
             self.nav_group.addButton(btn)
             self.nav_buttons[key] = btn
@@ -94,6 +96,7 @@ class MainWindow(QMainWindow):
         self.help_btn = QPushButton("⌨  Shortcuts (F1)")
         self.help_btn.setObjectName("NavButton")
         self.help_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.help_btn.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.help_btn.clicked.connect(self.show_shortcuts)
         nl.addWidget(self.help_btn)
         row.addWidget(nav)
@@ -224,6 +227,23 @@ class MainWindow(QMainWindow):
         if key == "progress":
             self.progress_page.refresh()
         self.pages.setCurrentWidget(self._pages[key])
+        self.focus_page(self._pages[key])
+
+    @staticmethod
+    def focus_page(page: QWidget) -> None:
+        """Move keyboard focus to the first control of the page that was opened."""
+        start = page.focusWidget()
+        if start is not None and start.isVisible() and page.isAncestorOf(start):
+            start.setFocus(Qt.FocusReason.OtherFocusReason)
+            return
+        for child in page.findChildren(QWidget):
+            if (
+                child.isVisibleTo(page)
+                and child.isEnabled()
+                and child.focusPolicy() & Qt.FocusPolicy.TabFocus
+            ):
+                child.setFocus(Qt.FocusReason.OtherFocusReason)
+                return
 
     def open_level(self, level_id: str) -> LevelScreen:
         self.close_level()

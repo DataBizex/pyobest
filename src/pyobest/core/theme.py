@@ -102,7 +102,8 @@ def stylesheet(ui_size: int = UI_FONT_SIZE) -> str:
     QScrollBar:vertical {{ background: {PANEL}; width: 10px; }}
     QScrollBar::handle:vertical {{ background: {RAISED}; border-radius: 5px; }}
     QToolTip {{ background: {RAISED}; color: {TEXT}; border: 1px solid {PURPLE}; }}
-    QCheckBox {{ spacing: 8px; padding: 3px; border: 2px solid transparent; border-radius: 6px; }}
+    QCheckBox {{ background: transparent; spacing: 8px; padding: 3px;
+        border: 2px solid transparent; border-radius: 6px; }}
 
     /* Keyboard focus: a cyan ring on everything that can take focus. */
     QPushButton:focus, QPushButton#Primary:focus, QPushButton#NavButton:focus,

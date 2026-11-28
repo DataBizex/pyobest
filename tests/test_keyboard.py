@@ -181,3 +181,12 @@ def test_status_is_never_shown_by_color_alone(qtbot, screen):
     texts = [w.text() for w in rows if isinstance(w, QLabel)]
     assert any(t.startswith("✔ Passed") for t in texts)
     assert any(t.startswith("✖ Not passed yet") for t in texts)
+
+
+def test_opening_a_page_moves_focus_into_it(window):
+    for key in ("home", "learn", "progress", "settings"):
+        window.navigate(key)
+        focused = QApplication.focusWidget()
+        assert focused is not None
+        assert window.pages.currentWidget().isAncestorOf(focused), (key, focused)
+    assert not any(b.hasFocus() for b in window.nav_buttons.values())
