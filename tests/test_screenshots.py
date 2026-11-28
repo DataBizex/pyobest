@@ -87,6 +87,21 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
     screen.shutdown()
     w.close_level()
 
+    screen = w.open_level("L04")
+    run_solution(qtbot, screen, 1)  # Glitch's silent shout, fixed
+    taken.append(snap(qtbot, w, out_dir, "07_level4_after_run"))
+
+    screen = w.open_level("L05")
+    run_solution(qtbot, screen, 2)  # grade the crate with if / elif / else
+    screen.workspace.tabs.setCurrentWidget(screen.workspace.output)
+    taken.append(snap(qtbot, w, out_dir, "08_level5_after_run"))
+
+    screen = w.open_level("L06")
+    run_solution(qtbot, screen, 1)  # the loop adds 1 to 10
+    taken.append(snap(qtbot, w, out_dir, "09_level6_after_run"))
+    screen.shutdown()
+    w.close_level()
+
     store.record_level("L01", True, False, 100)
     store.record_level("L02", True, False, 100)
     store.record_level("L09", False, False, 40)
@@ -96,11 +111,14 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
     w.navigate("settings")
     taken.append(snap(qtbot, w, out_dir, "06_settings"))
 
-    assert [p.name for p in taken] == [
+    assert sorted(p.name for p in taken) == [
         "01_home.png",
         "02_level1.png",
         "03_level2_after_run.png",
         "04_level9_after_run.png",
         "05_progress.png",
         "06_settings.png",
+        "07_level4_after_run.png",
+        "08_level5_after_run.png",
+        "09_level6_after_run.png",
     ]
