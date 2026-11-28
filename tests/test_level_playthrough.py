@@ -132,7 +132,7 @@ def test_levels_chain_in_curriculum_order_with_next_level(qtbot, window):
 
     # Every first-release level has content: no "coming soon" cards are left.
     available = sorted(lv.number for lv in all_levels())
-    assert sorted(PLANNED) == list(range(1, 17))
+    assert sorted(PLANNED) == list(range(1, 18))
     assert set(available) <= set(PLANNED)
     assert available == list(range(1, len(available) + 1))  # no gaps from Level 1 on
     assert {lv.id for lv in all_levels()} == set(window.learn.level_buttons)

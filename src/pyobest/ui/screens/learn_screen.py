@@ -28,6 +28,7 @@ PLANNED = {
     14: "Locker Scan",
     15: "BOSS: Memory Beast",
     16: "First Machine",
+    17: "Machine Settings",
 }
 
 

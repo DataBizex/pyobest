@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 16)
+## Mistake patterns and new error types (Levels 1 to 17)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -206,6 +206,7 @@ certificate.
 | 14 | Adding or removing keys while looping over a dict (changing values is fine) | RuntimeError |
 | 15 | Indexing a set | – |
 | 16 | A function that prints instead of returning (it gives back None); a function name used without ( ) | – |
+| 17 | A call with a missing or extra argument; a default placed before a parameter without one | – (TypeError, met in Level 5, with an argument-count message) |
 
 ---
 
@@ -267,7 +268,7 @@ times. Example:
 | `TUPLE.UNPACK` | Unpacking | L12 | L14 | – |
 | `ITER.ENUMERATE` | enumerate() | L12 | – | `NUMBER_FROM_ZERO` |
 | `ITER.ZIP` | zip() | L12 | – | `ZIP_ORDER_SWAPPED` |
-| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15 | `KEY_CASE`, `POSITION_FOR_KEY` |
+| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17 | `KEY_CASE`, `POSITION_FOR_KEY` |
 | `DICT.ADD_UPDATE_DEL` | Add, update and del | L13 | L14 | `UPDATE_ADDS_NEW_KEY` |
 | `DICT.GET` | .get() | L14 | L15 | `GET_DEFAULT_ONE` |
 | `DICT.VIEWS` | keys(), values(), items() | L14 | L15 | – |
@@ -282,6 +283,10 @@ times. Example:
 | `FUNC.RETURN` | return versus print | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.NONE` | None from a function | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.FRAMES` | Call frames | L16 | – | – |
+| `FUNC.PARAMS` | Several parameters | L17 | – | `ARGUMENT_COUNT` |
+| `FUNC.DEFAULTS` | Default values | L17 | – | `ARGUMENT_COUNT`, `DEFAULT_BEFORE_REQUIRED` |
+| `FUNC.KEYWORDS` | Keyword arguments | L17 | – | `POSITION_FILLS_WRONG_PARAMETER` |
+| `FUNC.MULTI_RETURN` | Returning several values | L17 | – | – |
 
-56 concepts in Levels 1 to 16. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+60 concepts in Levels 1 to 17. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

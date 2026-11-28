@@ -1,0 +1,300 @@
+{
+  "id": "L17",
+  "number": 17,
+  "title": "Machine Settings",
+  "objective": "Give functions several parameters, default values and keyword arguments, and give back several values at once.",
+  "concepts": [
+    "several parameters",
+    "default values",
+    "keyword arguments",
+    "returning several values"
+  ],
+  "scene": "machine_forge",
+  "review": "Dicts",
+  "mastery_text": "Mastery: make functions flexible with parameters",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "A good machine has settings. Some you must choose every time, some have a sensible default."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "I took the defaults off. Now every call needs every setting, or it jams."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Then I'll put the defaults back where they belong."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Settings with defaults, calls with names: your machines are flexible now."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Flexible, maybe. But who knows which name they use inside? Wait until you see my private rooms."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "Several parameters",
+      "text": "A function can take several values. They fill its parameters in order: the first value goes to the first parameter, and so on.",
+      "code": "def make_label(name, number):\n    return name + \"-\" + str(number)\n\nprint(make_label(\"Bolt\", 7))   # Bolt-7"
+    },
+    {
+      "title": "Default values",
+      "text": "A parameter can have a default: color=\"silver\". If the call leaves it out, the default is used. Parameters with a default come after the ones without.",
+      "code": "def make_robot(name, color=\"silver\"):\n    return name + \" is \" + color\n\nprint(make_robot(\"Bolt\"))          # Bolt is silver\nprint(make_robot(\"Zip\", \"red\"))   # Zip is red"
+    },
+    {
+      "title": "Keyword arguments",
+      "text": "A call can name the parameter it fills: color=\"blue\". Named values can come in any order, and the call says what each value means.",
+      "code": "def make_robot(name, color=\"silver\"):\n    return name + \" is \" + color\n\nprint(make_robot(color=\"blue\", name=\"Ada\"))   # Ada is blue"
+    },
+    {
+      "title": "Giving back several values",
+      "text": "return can give back several values, separated by commas. They arrive as a tuple, which you can unpack into names, like in Level 12.",
+      "code": "def split_code(code):\n    return code[:2], code[2:]\n\nprefix, number = split_code(\"RB42\")\nprint(prefix, number)   # RB 42"
+    },
+    {
+      "title": "Review: dicts",
+      "text": "A function can build a dictionary and give it back. The caller can then read and change its keys.",
+      "code": "def make_robot(name, color=\"silver\"):\n    return {\"name\": name, \"color\": color}\n\nbolt = make_robot(\"Bolt\")\nbolt[\"battery\"] = 100\nprint(bolt[\"color\"], bolt[\"battery\"])   # silver 100"
+    }
+  ],
+  "predict": {
+    "code": "def make_robot(name, color=\"silver\"):\n    return name + \" is \" + color\n\nprint(make_robot(\"Zip\", color=\"red\"))",
+    "question": "What does this program print?",
+    "options": [
+      "Zip is silver",
+      "Zip is red",
+      "red is Zip",
+      "An error"
+    ],
+    "answer": 1,
+    "explanation": "The call gives color=\"red\" by name, so the default \"silver\" is not used. name is \"Zip\"."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "A sensible default",
+      "instructions": "Fill the blank so a robot is \"silver\" unless the call says otherwise. bolt should end as {'name': 'Bolt', 'color': 'silver'} and zip_bot as {'name': 'Zip', 'color': 'red'}.",
+      "starter": "def make_robot(name, color=___):\n    return {\"name\": name, \"color\": color}\n\nbolt = make_robot(\"Bolt\")\nzip_bot = make_robot(\"Zip\", \"red\")\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "bolt",
+          "value": {
+            "name": "Bolt",
+            "color": "silver"
+          }
+        },
+        {
+          "type": "var_equals",
+          "name": "zip_bot",
+          "value": {
+            "name": "Zip",
+            "color": "red"
+          }
+        }
+      ],
+      "hints": {
+        "clue": "Which color should a robot get when nobody chooses one?",
+        "pointer": "Line 1: the blank is the default value of color. It is text, so it needs quotes.",
+        "partial": "def make_robot(name, color=\"s_____\"):\n    return {\"name\": name, \"color\": color}\n\nbolt = make_robot(\"Bolt\")\nzip_bot = make_robot(\"Zip\", \"red\")\n",
+        "solution": "def make_robot(name, color=\"silver\"):\n    return {\"name\": name, \"color\": color}\n\nbolt = make_robot(\"Bolt\")\nzip_bot = make_robot(\"Zip\", \"red\")\n"
+      },
+      "solutions": [
+        "def make_robot(name, color=\"silver\"):\n    return {\"name\": name, \"color\": color}\n\nbolt = make_robot(\"Bolt\")\nzip_bot = make_robot(\"Zip\", \"red\")\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def make_robot(name, color=___):\n    return {\"name\": name, \"color\": color}\n\nbolt = make_robot(\"Bolt\")\nzip_bot = make_robot(\"Zip\", \"red\")\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "def make_robot(name, color=silver):\n    return {\"name\": name, \"color\": color}\n\nbolt = make_robot(\"Bolt\")\nzip_bot = make_robot(\"Zip\", \"red\")\n",
+          "expected_feedback": "Python does not know the name 'silver'.",
+          "note": "text without quotes"
+        },
+        {
+          "code": "def make_robot(name, color=\"red\"):\n    return {\"name\": name, \"color\": color}\n\nbolt = make_robot(\"Bolt\")\nzip_bot = make_robot(\"Zip\", \"red\")\n",
+          "expected_feedback": "'bolt' should be {'name': 'Bolt', 'color': 'silver'}, but it is {'name': 'Bolt', 'color': 'red'}.",
+          "note": "the wrong default"
+        }
+      ],
+      "success_text": "Robots come out silver unless you ask!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch removed a default",
+      "instructions": "New robots should start with a battery of 100 unless the call says otherwise, so scout ends as {'name': 'Scout', 'color': 'green', 'battery': 100}. Glitch removed the default, and now the call jams. Fix it.",
+      "starter": "def make_robot(name, color, battery):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nscout = make_robot(\"Scout\", \"green\")\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "scout",
+          "value": {
+            "name": "Scout",
+            "color": "green",
+            "battery": 100
+          }
+        },
+        {
+          "type": "call_returns",
+          "name": "make_robot",
+          "args": [
+            "Ada",
+            "blue"
+          ],
+          "value": {
+            "name": "Ada",
+            "color": "blue",
+            "battery": 100
+          }
+        },
+        {
+          "type": "call_returns",
+          "name": "make_robot",
+          "args": [
+            "Rex",
+            "red",
+            40
+          ],
+          "value": {
+            "name": "Rex",
+            "color": "red",
+            "battery": 40
+          }
+        }
+      ],
+      "hints": {
+        "clue": "The call gives two values. How many does the def line ask for?",
+        "pointer": "Line 4 gives a name and a color, but line 1 asks for name, color and battery. Give battery a default of 100 in the def line.",
+        "partial": "def make_robot(name, color, battery=___):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nscout = make_robot(\"Scout\", \"green\")\n",
+        "solution": "def make_robot(name, color, battery=100):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nscout = make_robot(\"Scout\", \"green\")\n"
+      },
+      "solutions": [
+        "def make_robot(name, color, battery=100):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nscout = make_robot(\"Scout\", \"green\")\n",
+        "def make_robot(name, color, battery=100):\n    robot = {\"name\": name, \"color\": color}\n    robot[\"battery\"] = battery\n    return robot\n\nscout = make_robot(\"Scout\", \"green\")\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def make_robot(name, color, battery):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nscout = make_robot(\"Scout\", \"green\")\n",
+          "expected_feedback": "make_robot() was called without a value for battery.",
+          "note": "the planted bug: missing required argument"
+        },
+        {
+          "code": "def make_robot(name, color=100, battery):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nscout = make_robot(\"Scout\", \"green\")\n",
+          "expected_feedback": "Python could not read line 1.",
+          "note": "a default before a parameter without one"
+        },
+        {
+          "code": "def make_robot(name, color, battery):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nscout = make_robot(\"Scout\", \"green\", 100, \"fast\")\n",
+          "expected_feedback": "make_robot() got 4 values, but it takes 3.",
+          "note": "one value too many in the call"
+        }
+      ],
+      "success_text": "The factory line runs again!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "The robot factory",
+      "instructions": "Write make_robot(name, color=\"silver\", battery=100) that gives back a dictionary with the keys \"name\", \"color\" and \"battery\". Then build three robots: ada with only a name (\"Ada\"), rex named \"Rex\" with battery=40 given by name, and nova made with keyword arguments only: color=\"gold\", name=\"Nova\".",
+      "starter": "# write make_robot(), then build ada, rex and nova\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "make_robot",
+          "args": [
+            "Kit"
+          ],
+          "value": {
+            "name": "Kit",
+            "color": "silver",
+            "battery": 100
+          }
+        },
+        {
+          "type": "call_returns",
+          "name": "make_robot",
+          "args": [
+            "Kit"
+          ],
+          "kwargs": {
+            "battery": 5,
+            "color": "red"
+          },
+          "value": {
+            "name": "Kit",
+            "color": "red",
+            "battery": 5
+          }
+        },
+        {
+          "type": "var_equals",
+          "name": "ada",
+          "value": {
+            "name": "Ada",
+            "color": "silver",
+            "battery": 100
+          }
+        },
+        {
+          "type": "var_equals",
+          "name": "rex",
+          "value": {
+            "name": "Rex",
+            "color": "silver",
+            "battery": 40
+          }
+        },
+        {
+          "type": "var_equals",
+          "name": "nova",
+          "value": {
+            "name": "Nova",
+            "color": "gold",
+            "battery": 100
+          }
+        }
+      ],
+      "hints": {
+        "clue": "One def line with two defaults does most of the work. The three calls only say what is different.",
+        "pointer": "Write def make_robot(name, color=\"silver\", battery=100): and return a dictionary with the three keys. Then ada = make_robot(\"Ada\"), rex = make_robot(\"Rex\", battery=40), and the same idea for nova with color= and name=.",
+        "partial": "def make_robot(name, color=\"silver\", battery=100):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nada = make_robot(\"Ada\")\nrex = make_robot(\"Rex\", battery=40)\nnova = ___\n",
+        "solution": "def make_robot(name, color=\"silver\", battery=100):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nada = make_robot(\"Ada\")\nrex = make_robot(\"Rex\", battery=40)\nnova = make_robot(color=\"gold\", name=\"Nova\")\n"
+      },
+      "solutions": [
+        "def make_robot(name, color=\"silver\", battery=100):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nada = make_robot(\"Ada\")\nrex = make_robot(\"Rex\", battery=40)\nnova = make_robot(color=\"gold\", name=\"Nova\")\n",
+        "def make_robot(name, color=\"silver\", battery=100):\n    robot = {}\n    robot[\"name\"] = name\n    robot[\"color\"] = color\n    robot[\"battery\"] = battery\n    return robot\n\nada = make_robot(name=\"Ada\")\nrex = make_robot(battery=40, name=\"Rex\")\nnova = make_robot(color=\"gold\", name=\"Nova\")\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def make_robot(name, color, battery=100):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nada = make_robot(\"Ada\")\n",
+          "expected_feedback": "make_robot() was called without a value for color.",
+          "note": "no default for color"
+        },
+        {
+          "code": "def make_robot(name, color=\"silver\", battery=100):\n    return {\"name\": name, \"colour\": color, \"battery\": battery}\n\nada = make_robot(\"Ada\")\nrex = make_robot(\"Rex\", battery=40)\nnova = make_robot(color=\"gold\", name=\"Nova\")\n",
+          "expected_feedback": "make_robot('Kit') should give back {'name': 'Kit', 'color': 'silver', 'battery': 100}, but it gives back {'name': 'Kit', 'colour': 'silver', 'battery': 100}.",
+          "note": "a misspelled key"
+        },
+        {
+          "code": "def make_robot(name, color=\"silver\", battery=100):\n    return {\"name\": name, \"color\": color, \"battery\": battery}\n\nada = make_robot(\"Ada\")\nrex = make_robot(\"Rex\", 40)\nnova = make_robot(color=\"gold\", name=\"Nova\")\n",
+          "expected_feedback": "'rex' should be {'name': 'Rex', 'color': 'silver', 'battery': 40}, but it is {'name': 'Rex', 'color': 40, 'battery': 100}.",
+          "note": "40 fills color, the second parameter"
+        }
+      ],
+      "success_text": "Three robots, one factory!"
+    }
+  ],
+  "real_python_tip": "In real Python, defaults and keyword arguments are everywhere: print(\"a\", \"b\", sep=\"-\") and sorted(items, reverse=True) are calls with keyword arguments. One trap to know: never use a list or dictionary as a default value (def f(items=[]):), because that one list is shared by every call. Use None as the default and make a new list inside the function."
+}
