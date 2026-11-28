@@ -15,7 +15,7 @@ PLANNED = {
     1: "Hello, Pixel",
     2: "Memory Vault",
     3: "Number Forge",
-    4: "Text Tools",
+    4: "Text Lab",
     5: "Decision Gate",
     6: "Loop Line",
     7: "Stack the Belt",

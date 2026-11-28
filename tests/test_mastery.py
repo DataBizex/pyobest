@@ -168,7 +168,7 @@ def test_marks_and_mastery_update_on_every_screen(qtbot, tmp_path):
     w.navigate("progress")
     table = w.progress_page.table
     rows = {table.item(r, 0).text(): r for r in range(table.rowCount())}
-    r = rows["4. Text Tools"]
+    r = rows["4. Text Lab"]
     assert table.horizontalHeaderItem(2).text() == "Mastery"
     assert table.item(r, 1).text() == "✔ Completed"
     assert table.item(r, 2).text() == "★ Retained"

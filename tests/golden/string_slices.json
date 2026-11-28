@@ -1,0 +1,80 @@
+{
+ "schema_version": "1",
+ "events": [
+  {
+   "step": 1,
+   "line": 1,
+   "kind": "step"
+  },
+  {
+   "step": 1,
+   "line": 1,
+   "name": "code",
+   "object_id": "obj_1",
+   "previous_object_id": null,
+   "value": "  lab042 ",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "kind": "step"
+  },
+  {
+   "step": 2,
+   "line": 2,
+   "name": "clean",
+   "object_id": "obj_2",
+   "previous_object_id": null,
+   "value": "LAB042",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "kind": "step"
+  },
+  {
+   "step": 3,
+   "line": 3,
+   "name": "lab",
+   "object_id": "obj_3",
+   "previous_object_id": null,
+   "value": "LAB",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "kind": "step"
+  },
+  {
+   "step": 4,
+   "line": 4,
+   "name": "last",
+   "object_id": "obj_4",
+   "previous_object_id": null,
+   "value": "2",
+   "type_name": "str",
+   "kind": "binding"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "kind": "step"
+  },
+  {
+   "step": 5,
+   "line": 5,
+   "name": "report",
+   "object_id": "obj_5",
+   "previous_object_id": null,
+   "value": "LAB has 6 letters",
+   "type_name": "str",
+   "kind": "binding"
+  }
+ ]
+}
