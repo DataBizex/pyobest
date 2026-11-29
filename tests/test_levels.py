@@ -161,7 +161,11 @@ from pyobest.content.loader import load_concepts  # noqa: E402
 def _introduced_table() -> dict[str, int]:
     """Feature -> level that introduces it, from the concept inventory (99 = not taught)."""
     inventory = load_concepts()
-    table = {f: int(c.introduced[1:]) for c in inventory.concepts for f in c.features}
+    table = {
+        f: int(c.introduced[1:]) if c.introduced.startswith("L") else 99
+        for c in inventory.concepts
+        for f in c.features
+    }
     table.update({f: 99 for f in inventory.not_taught})
     return table
 

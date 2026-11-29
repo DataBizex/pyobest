@@ -1,0 +1,219 @@
+{
+  "id": "X1",
+  "number": 28,
+  "kind": "optional",
+  "after": 28,
+  "title": "Robot Families",
+  "objective": "An optional lesson on inheritance: a class can build on another class, reuse its methods, change some of them, and call the parent's version with super().",
+  "concepts": [
+    "inheritance",
+    "super().__init__()",
+    "overriding a method",
+    "isinstance()"
+  ],
+  "scene": "blueprint_hall",
+  "mastery_text": "Optional: build classes on other classes",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "An optional lesson, Pixel: robot families. A Drone is a Robot that can also fly. Do you write everything again? No: you inherit."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "My drone forgot its own name. Families are complicated."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Then the drone needs to ask its parent to set it up."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Inheritance, super() and overriding: you can build families of classes now. Back to the main path whenever you like."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "A class built on another",
+      "text": "class Drone(Robot): makes Drone a child class of Robot. A Drone has every method of Robot without writing them again.",
+      "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    pass\n\nprint(Drone(\"Dot\", 60).describe())   # Dot (60%)"
+    },
+    {
+      "title": "super().__init__()",
+      "text": "When the child class has its own __init__, it replaces the parent's. Call super().__init__(...) first, so the parent sets up its attributes, then add the child's own.",
+      "code": "class Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height"
+    },
+    {
+      "title": "Overriding a method",
+      "text": "A child class can define a method with the same name as the parent's. Python uses the child's version for child objects; super().describe() still reaches the parent's.",
+      "code": "class Drone(Robot):\n    def describe(self):\n        return super().describe() + \" (flying)\""
+    },
+    {
+      "title": "isinstance()",
+      "text": "isinstance(dot, Robot) is True for a Robot and for every child of Robot. isinstance(bolt, Drone) is False for a plain Robot.",
+      "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    pass\n\ndot = Drone(\"Dot\", 60)\nprint(isinstance(dot, Robot), isinstance(Robot(\"Bolt\", 80), Drone))   # True False"
+    }
+  ],
+  "predict": {
+    "code": "class Robot:\n    def sound(self):\n        return \"beep\"\n\nclass Drone(Robot):\n    def sound(self):\n        return \"whirr\"\n\nprint(Drone().sound(), Robot().sound())",
+    "question": "What does this program print?",
+    "options": [
+      "whirr beep",
+      "beep beep",
+      "whirr whirr",
+      "An error"
+    ],
+    "answer": 0,
+    "explanation": "Drone overrides sound(), so a Drone says whirr. A plain Robot still uses its own sound(): beep."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Name the parent",
+      "instructions": "Fill the blank so Drone inherits from Robot: label should end as 'Dot (60%)', using Robot's describe().",
+      "starter": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(___):\n    pass\n\ndot = Drone(\"Dot\", 60)\nlabel = dot.describe()\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "label",
+          "value": "Dot (60%)"
+        }
+      ],
+      "hints": {
+        "clue": "In class Child(___):, the brackets name the parent class.",
+        "pointer": "Drone should build on the class defined above it: Robot.",
+        "partial": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(R____):\n    pass\n\ndot = Drone(\"Dot\", 60)\nlabel = dot.describe()\n",
+        "solution": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    pass\n\ndot = Drone(\"Dot\", 60)\nlabel = dot.describe()\n"
+      },
+      "solutions": [
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    pass\n\ndot = Drone(\"Dot\", 60)\nlabel = dot.describe()\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(___):\n    pass\n\ndot = Drone(\"Dot\", 60)\nlabel = dot.describe()\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(robot):\n    pass\n\ndot = Drone(\"Dot\", 60)\nlabel = dot.describe()\n",
+          "expected_feedback": "Python does not know the name 'robot'.",
+          "note": "capital letters matter"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Drone):\n    pass\n\ndot = Drone(\"Dot\", 60)\nlabel = dot.describe()\n",
+          "expected_feedback": "Python does not know the name 'Drone'.",
+          "note": "a class can not be its own parent"
+        }
+      ],
+      "success_text": "Dot is part of the Robot family!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's forgetful drone",
+      "instructions": "label should be 'Dot (60%)' and dot.height 12. Glitch's Drone has its own __init__ and stops with an AttributeError: the drone never got a name. Fix it.",
+      "starter": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        self.height = height\n\ndot = Drone(\"Dot\", 60, 12)\nlabel = dot.describe()\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "label",
+          "value": "Dot (60%)"
+        },
+        {
+          "type": "var_equals",
+          "name": "dot.height",
+          "value": 12
+        }
+      ],
+      "hints": {
+        "clue": "Who sets self.name? Does that code still run for a Drone?",
+        "pointer": "Drone's __init__ replaces Robot's, so name and battery are never stored. Call super().__init__(name, battery) as its first line.",
+        "partial": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().___(name, battery)\n        self.height = height\n\ndot = Drone(\"Dot\", 60, 12)\nlabel = dot.describe()\n",
+        "solution": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height\n\ndot = Drone(\"Dot\", 60, 12)\nlabel = dot.describe()\n"
+      },
+      "solutions": [
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height\n\ndot = Drone(\"Dot\", 60, 12)\nlabel = dot.describe()\n",
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        self.name = name\n        self.battery = battery\n        self.height = height\n\ndot = Drone(\"Dot\", 60, 12)\nlabel = dot.describe()\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        self.height = height\n\ndot = Drone(\"Dot\", 60, 12)\nlabel = dot.describe()\n",
+          "expected_feedback": "A Drone has no attribute 'name'.",
+          "note": "the planted bug: the parent's __init__ never runs"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, height)\n        self.height = height\n\ndot = Drone(\"Dot\", 60, 12)\nlabel = dot.describe()\n",
+          "expected_feedback": "'label' should be 'Dot (60%)', but it is 'Dot (12%)'.",
+          "note": "passed the wrong values to the parent"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n\ndot = Drone(\"Dot\", 60, 12)\nlabel = dot.describe()\n",
+          "expected_feedback": "I could not find 'dot.height' at the end.",
+          "note": "the drone's own attribute is gone now"
+        }
+      ],
+      "success_text": "The drone knows its name!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "A mixed team",
+      "instructions": "Robot is ready. Write Drone(Robot) with __init__(self, name, battery, height) (use super().__init__) and a describe() that adds \" at <height> m\" to the parent's text. team is Robot(\"Bolt\", 80), Drone(\"Dot\", 60, 12) and Drone(\"Wisp\", 90, 30); labels holds their describe() texts, and drones counts the Drones with isinstance().",
+      "starter": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\n# class Drone(Robot), then team, labels and drones\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "labels",
+          "value": [
+            "Bolt (80%)",
+            "Dot (60%) at 12 m",
+            "Wisp (90%) at 30 m"
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "drones",
+          "value": 2
+        },
+        {
+          "type": "var_equals",
+          "name": "team[2].height",
+          "value": 30
+        }
+      ],
+      "hints": {
+        "clue": "Two new methods in Drone; everything else comes from Robot.",
+        "pointer": "In Drone.describe(), super().describe() gives Robot's text, such as 'Dot (60%)'; add f\" at {self.height} m\". Count with a loop and isinstance(robot, Drone).",
+        "partial": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height\n\n    def describe(self):\n        ___\n\nteam = [Robot(\"Bolt\", 80), Drone(\"Dot\", 60, 12), Drone(\"Wisp\", 90, 30)]\nlabels = [robot.describe() for robot in team]\ndrones = 0\nfor robot in team:\n    if isinstance(robot, Drone):\n        drones = drones + 1\n",
+        "solution": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height\n\n    def describe(self):\n        return super().describe() + f\" at {self.height} m\"\n\nteam = [Robot(\"Bolt\", 80), Drone(\"Dot\", 60, 12), Drone(\"Wisp\", 90, 30)]\nlabels = [robot.describe() for robot in team]\ndrones = 0\nfor robot in team:\n    if isinstance(robot, Drone):\n        drones = drones + 1\n"
+      },
+      "solutions": [
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height\n\n    def describe(self):\n        return super().describe() + f\" at {self.height} m\"\n\nteam = [Robot(\"Bolt\", 80), Drone(\"Dot\", 60, 12), Drone(\"Wisp\", 90, 30)]\nlabels = [robot.describe() for robot in team]\ndrones = 0\nfor robot in team:\n    if isinstance(robot, Drone):\n        drones = drones + 1\n",
+        "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%) at {self.height} m\"\n\nteam = [Robot(\"Bolt\", 80), Drone(\"Dot\", 60, 12), Drone(\"Wisp\", 90, 30)]\nlabels = [robot.describe() for robot in team]\ndrones = len([robot for robot in team if isinstance(robot, Drone)])\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height\n\nteam = [Robot(\"Bolt\", 80), Drone(\"Dot\", 60, 12), Drone(\"Wisp\", 90, 30)]\nlabels = [robot.describe() for robot in team]\ndrones = 0\nfor robot in team:\n    if isinstance(robot, Drone):\n        drones = drones + 1\n",
+          "expected_feedback": "'labels' should be",
+          "note": "describe() not overridden"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        super().__init__(name, battery)\n        self.height = height\n\n    def describe(self):\n        return super().describe() + f\" at {self.height} m\"\n\nteam = [Robot(\"Bolt\", 80), Drone(\"Dot\", 60, 12), Drone(\"Wisp\", 90, 30)]\nlabels = [robot.describe() for robot in team]\ndrones = 0\nfor robot in team:\n    if isinstance(robot, Robot):\n        drones = drones + 1\n",
+          "expected_feedback": "'drones' should be 2, but it is 3.",
+          "note": "every Drone is also a Robot"
+        },
+        {
+          "code": "class Robot:\n    def __init__(self, name, battery):\n        self.name = name\n        self.battery = battery\n\n    def describe(self):\n        return f\"{self.name} ({self.battery}%)\"\n\nclass Drone(Robot):\n    def __init__(self, name, battery, height):\n        self.height = height\n\n    def describe(self):\n        return super().describe() + f\" at {self.height} m\"\n\nteam = [Robot(\"Bolt\", 80), Drone(\"Dot\", 60, 12), Drone(\"Wisp\", 90, 30)]\nlabels = [robot.describe() for robot in team]\ndrones = 0\nfor robot in team:\n    if isinstance(robot, Drone):\n        drones = drones + 1\n",
+          "expected_feedback": "A Drone has no attribute 'name'.",
+          "note": "no super().__init__"
+        }
+      ],
+      "success_text": "A whole robot family!"
+    }
+  ],
+  "real_python_tip": "In real Python, inheritance is useful but easy to overuse: prefer a small family where the child really is a kind of the parent (a Drone is a Robot). When one object only uses another, keeping it as an attribute (composition, like the Fleet in Level 28) is often simpler. Always call super().__init__() when a child class has its own __init__."
+}

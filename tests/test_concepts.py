@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from feature_scan import features
-from pyobest.content.loader import all_levels, load_concepts
+from pyobest.content.loader import all_content, all_levels, extra_levels, load_concepts
 
 # A level's Review topic (docs/curriculum.md) and the concepts that reviewing it covers.
 REVIEW_TOPICS = {
@@ -23,8 +23,12 @@ REVIEW_TOPICS = {
 }
 
 
-def _number(level_id: str) -> int:
-    return int(level_id[1:])
+def _number(level_id: str) -> float:
+    """Core levels by number; an optional lesson sits just after the level it builds on."""
+    if level_id.startswith("L"):
+        return int(level_id[1:])
+    extra = next(lv for lv in extra_levels() if lv.id == level_id)
+    return extra.after + 0.5
 
 
 def _level_code(level) -> list[str]:
@@ -38,7 +42,7 @@ def test_inventory_is_consistent():
     inventory = load_concepts()
     concepts = {c.id: c for c in inventory.concepts}
     assert len(concepts) == len(inventory.concepts), "concept ids must be unique"
-    built = {lv.number for lv in all_levels()}
+    built = {lv.number for lv in all_levels()} | {_number(lv.id) for lv in extra_levels()}
     seen_features: dict[str, str] = {}
     for c in inventory.concepts:
         intro = _number(c.introduced)
@@ -74,7 +78,7 @@ def test_review_topics_are_recorded_as_reviews():
 
 
 def test_concepts_really_appear_where_they_are_introduced():
-    levels = {lv.id: lv for lv in all_levels()}
+    levels = {lv.id: lv for lv in all_content()}
     for c in load_concepts().concepts:
         if not c.features:
             continue

@@ -1,0 +1,219 @@
+{
+  "id": "X2",
+  "number": 28,
+  "kind": "optional",
+  "after": 28,
+  "title": "Robot Manners",
+  "objective": "An optional lesson on special methods: __repr__ for a clear description, __eq__ for comparing objects, __len__ for len(), and @property for a value that is worked out when it is read.",
+  "concepts": [
+    "__repr__",
+    "__eq__",
+    "__len__",
+    "@property"
+  ],
+  "scene": "blueprint_hall",
+  "mastery_text": "Optional: give classes good manners",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Another optional lesson: manners. Special methods let your objects work with ==, len() and printing like built-in values do."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "My samples are equal to... text? Manners are overrated."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Equal to another sample, I'd say."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Your objects describe themselves, compare sensibly and answer len(). Well-mannered robots."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "__repr__: a clear description",
+      "text": "__repr__ gives back the text Python shows for an object inside a list, in the debugger and with repr(). A good __repr__ looks like the code that would make the object.",
+      "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __repr__(self):\n        return f\"Sample({self.sample_id!r}, {self.value})\"\n\nprint([Sample(\"S1\", 12.5)])   # [Sample('S1', 12.5)]"
+    },
+    {
+      "title": "__eq__: when are two objects equal?",
+      "text": "Without __eq__, == is True only for the very same object. __eq__(self, other) decides what equal means, for example the same sample id.",
+      "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\nprint(Sample(\"S1\", 1) == Sample(\"S1\", 2))   # True"
+    },
+    {
+      "title": "__len__: answering len()",
+      "text": "len(fleet) calls fleet.__len__(), which should give back a whole number.",
+      "code": "class Fleet:\n    def __init__(self):\n        self.robots = [\"Bolt\", \"Zip\"]\n\n    def __len__(self):\n        return len(self.robots)\n\nprint(len(Fleet()))   # 2"
+    },
+    {
+      "title": "@property",
+      "text": "A method marked @property is read like an attribute, without brackets, and works its value out each time.",
+      "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    @property\n    def level(self):\n        return \"high\" if self.value > 10 else \"normal\"\n\nprint(Sample(\"S1\", 12.5).level)   # high"
+    }
+  ],
+  "predict": {
+    "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\nprint(Sample(\"S1\", 1.0) == Sample(\"S1\", 1.0))",
+    "question": "This class has no __eq__. What does this program print?",
+    "options": [
+      "False",
+      "True",
+      "An error",
+      "S1"
+    ],
+    "answer": 0,
+    "explanation": "Without __eq__, == checks whether both sides are the very same object. These are two separate objects, so the answer is False."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "How big is the fleet?",
+      "instructions": "Fill the blank so len(fleet) gives back the number of robots in it: size should end as 2.",
+      "starter": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def __len__(self):\n        return ___\n\nfleet = Fleet()\nfleet.robots.append(\"Bolt\")\nfleet.robots.append(\"Zip\")\nsize = len(fleet)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "size",
+          "value": 2
+        }
+      ],
+      "hints": {
+        "clue": "__len__ must give back a whole number: how many robots are in self.robots?",
+        "pointer": "Line 6: give back the length of the fleet's own list, len(self.robots).",
+        "partial": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def __len__(self):\n        return len(self.______)\n\nfleet = Fleet()\nfleet.robots.append(\"Bolt\")\nfleet.robots.append(\"Zip\")\nsize = len(fleet)\n",
+        "solution": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def __len__(self):\n        return len(self.robots)\n\nfleet = Fleet()\nfleet.robots.append(\"Bolt\")\nfleet.robots.append(\"Zip\")\nsize = len(fleet)\n"
+      },
+      "solutions": [
+        "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def __len__(self):\n        return len(self.robots)\n\nfleet = Fleet()\nfleet.robots.append(\"Bolt\")\nfleet.robots.append(\"Zip\")\nsize = len(fleet)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def __len__(self):\n        return ___\n\nfleet = Fleet()\nfleet.robots.append(\"Bolt\")\nfleet.robots.append(\"Zip\")\nsize = len(fleet)\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def __len__(self):\n        return self.robots\n\nfleet = Fleet()\nfleet.robots.append(\"Bolt\")\nfleet.robots.append(\"Zip\")\nsize = len(fleet)\n",
+          "expected_feedback": "TypeError",
+          "note": "__len__ must give back a number, not the list"
+        },
+        {
+          "code": "class Fleet:\n    def __init__(self):\n        self.robots = []\n\n    def __len__(self):\n        return len(self.robots) - 1\n\nfleet = Fleet()\nfleet.robots.append(\"Bolt\")\nfleet.robots.append(\"Zip\")\nsize = len(fleet)\n",
+          "expected_feedback": "'size' should be 2, but it is 1.",
+          "note": "counting from 0 is for positions, not for lengths"
+        }
+      ],
+      "success_text": "len() works on your fleet!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's rude comparison",
+      "instructions": "Two samples with the same id are the same sample, even when it was measured twice: same should be True. Glitch's __eq__ compares the wrong thing. Fix it.",
+      "starter": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return self.value == other.value\n\nfirst = Sample(\"S1\", 12.5)\nagain = Sample(\"S1\", 13.0)\nsame = first == again\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "same",
+          "value": true
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "class"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "What makes two samples the same sample: the value, or the id?",
+        "pointer": "Line 7 compares the measured values, but the two measurements differ. A sample is identified by its id: compare self.sample_id with other.sample_id.",
+        "partial": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return self.sample_id == other.___\n\nfirst = Sample(\"S1\", 12.5)\nagain = Sample(\"S1\", 13.0)\nsame = first == again\n",
+        "solution": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\nfirst = Sample(\"S1\", 12.5)\nagain = Sample(\"S1\", 13.0)\nsame = first == again\n"
+      },
+      "solutions": [
+        "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\nfirst = Sample(\"S1\", 12.5)\nagain = Sample(\"S1\", 13.0)\nsame = first == again\n",
+        "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return other.sample_id == self.sample_id\n\nfirst = Sample(\"S1\", 12.5)\nagain = Sample(\"S1\", 13.0)\nsame = first == again\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return self.value == other.value\n\nfirst = Sample(\"S1\", 12.5)\nagain = Sample(\"S1\", 13.0)\nsame = first == again\n",
+          "expected_feedback": "'same' should be True, but it is False.",
+          "note": "the planted bug: compares the measured values instead of the ids"
+        },
+        {
+          "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return self is other\n\nfirst = Sample(\"S1\", 12.5)\nagain = Sample(\"S1\", 13.0)\nsame = first == again\n",
+          "expected_feedback": "'same' should be True, but it is False.",
+          "note": "is means the very same object"
+        },
+        {
+          "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __eq__(self, other):\n        return self.sample_id == other.id\n\nfirst = Sample(\"S1\", 12.5)\nagain = Sample(\"S1\", 13.0)\nsame = first == again\n",
+          "expected_feedback": "A Sample has no attribute 'id'.",
+          "note": "the attribute is called sample_id"
+        }
+      ],
+      "success_text": "Equal samples are equal now!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "A well-mannered sample",
+      "instructions": "Give Sample three manners: __repr__ that gives back text like Sample('S1', 12.5), __eq__ that compares sample ids, and a property level that is \"high\" above 10 and \"normal\" otherwise. Then samples = [Sample(\"S1\", 12.5), Sample(\"S2\", 8.0)], shown = repr(samples), levels = the level of each sample, and duplicate = whether Sample(\"S1\", 99.0) is in samples.",
+      "starter": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    # __repr__, __eq__ and the level property\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "shown",
+          "value": "[Sample('S1', 12.5), Sample('S2', 8.0)]"
+        },
+        {
+          "type": "var_equals",
+          "name": "levels",
+          "value": [
+            "high",
+            "normal"
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "duplicate",
+          "value": true
+        }
+      ],
+      "hints": {
+        "clue": "Three special pieces: one for the text, one for ==, one read without brackets.",
+        "pointer": "__repr__ can use f\"Sample({self.sample_id!r}, {self.value})\" (!r adds the quotes). __eq__ compares sample ids; `in` uses it. Put @property on the line above def level(self):.",
+        "partial": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __repr__(self):\n        return f\"Sample({self.sample_id!r}, {self.value})\"\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\n    ___\n    def level(self):\n        if self.value > 10:\n            return \"high\"\n        return \"normal\"\n\nsamples = [Sample(\"S1\", 12.5), Sample(\"S2\", 8.0)]\nshown = repr(samples)\nlevels = [s.level for s in samples]\nduplicate = Sample(\"S1\", 99.0) in samples\n",
+        "solution": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __repr__(self):\n        return f\"Sample({self.sample_id!r}, {self.value})\"\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\n    @property\n    def level(self):\n        if self.value > 10:\n            return \"high\"\n        return \"normal\"\n\nsamples = [Sample(\"S1\", 12.5), Sample(\"S2\", 8.0)]\nshown = repr(samples)\nlevels = [s.level for s in samples]\nduplicate = Sample(\"S1\", 99.0) in samples\n"
+      },
+      "solutions": [
+        "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __repr__(self):\n        return f\"Sample({self.sample_id!r}, {self.value})\"\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\n    @property\n    def level(self):\n        if self.value > 10:\n            return \"high\"\n        return \"normal\"\n\nsamples = [Sample(\"S1\", 12.5), Sample(\"S2\", 8.0)]\nshown = repr(samples)\nlevels = [s.level for s in samples]\nduplicate = Sample(\"S1\", 99.0) in samples\n",
+        "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __repr__(self):\n        return \"Sample('\" + self.sample_id + \"', \" + str(self.value) + \")\"\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\n    @property\n    def level(self):\n        if self.value > 10:\n            return \"high\"\n        return \"normal\"\n\nsamples = [Sample(\"S1\", 12.5), Sample(\"S2\", 8.0)]\nshown = repr(samples)\nlevels = [s.level for s in samples]\nduplicate = Sample(\"S1\", 99.0) in samples\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __repr__(self):\n        return f\"Sample({self.sample_id!r}, {self.value})\"\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\n    def level(self):\n        if self.value > 10:\n            return \"high\"\n        return \"normal\"\n\nsamples = [Sample(\"S1\", 12.5), Sample(\"S2\", 8.0)]\nshown = repr(samples)\nlevels = [s.level for s in samples]\nduplicate = Sample(\"S1\", 99.0) in samples\n",
+          "expected_feedback": "'levels' should be ['high', 'normal']",
+          "note": "without @property, s.level is the method itself"
+        },
+        {
+          "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __repr__(self):\n        return f\"Sample({self.sample_id!r}, {self.value})\"\n\n    @property\n    def level(self):\n        if self.value > 10:\n            return \"high\"\n        return \"normal\"\n\nsamples = [Sample(\"S1\", 12.5), Sample(\"S2\", 8.0)]\nshown = repr(samples)\nlevels = [s.level for s in samples]\nduplicate = Sample(\"S1\", 99.0) in samples\n",
+          "expected_feedback": "'duplicate' should be True, but it is False.",
+          "note": "no __eq__: in finds only the very same object"
+        },
+        {
+          "code": "class Sample:\n    def __init__(self, sample_id, value):\n        self.sample_id = sample_id\n        self.value = value\n\n    def __repr__(self):\n        return f\"Sample({self.sample_id}, {self.value})\"\n\n    def __eq__(self, other):\n        return self.sample_id == other.sample_id\n\n    @property\n    def level(self):\n        if self.value > 10:\n            return \"high\"\n        return \"normal\"\n\nsamples = [Sample(\"S1\", 12.5), Sample(\"S2\", 8.0)]\nshown = repr(samples)\nlevels = [s.level for s in samples]\nduplicate = Sample(\"S1\", 99.0) in samples\n",
+          "expected_feedback": "'shown' should be \"[Sample('S1', 12.5), Sample('S2', 8.0)]\", but it is '[Sample(S1, 12.5), Sample(S2, 8.0)]'.",
+          "note": "no quotes around the id"
+        }
+      ],
+      "success_text": "Samples with perfect manners!"
+    }
+  ],
+  "real_python_tip": "In real Python, a good __repr__ makes debugging much easier, and the dataclasses module writes __init__, __repr__ and __eq__ for you: @dataclass class Sample: sample_id: str; value: float. Use @property for values that are always worked out from other attributes, so they can never go out of date."
+}

@@ -353,6 +353,11 @@ times. Example:
 | `TEST.READ_FAIL` | Reading a failed test | L29 | – | – |
 | `DESIGN.DECOMPOSE` | Breaking a problem down | L30 | – | – |
 | `DEBUG.MULTI` | Debugging several bugs | L30 | – | `MISSING_SELF`, `BOUNDARY_GT_VS_GE` |
+| `OPT.INHERIT` | Inheritance (optional) | X1 | – | – |
+| `OPT.SUPER` | super().__init__() (optional) | X1 | – | `MISSING_SUPER_INIT` |
+| `OPT.OVERRIDE` | Overriding and isinstance() (optional) | X1 | – | – |
+| `OPT.SPECIAL` | __repr__, __eq__ and __len__ (optional) | X2 | – | `EQ_COMPARES_THE_WRONG_THING` |
+| `OPT.PROPERTY` | @property (optional) | X2 | – | – |
 
-113 concepts in Levels 1 to 30. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+118 concepts in Levels 1 to 2. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->
