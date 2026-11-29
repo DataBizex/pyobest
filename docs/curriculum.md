@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 29)
+## Mistake patterns and new error types (Levels 1 to 30)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -219,6 +219,7 @@ certificate.
 | 27 | A method named without `( )`; a state change with no limit check | – |
 | 28 | A method called on the list instead of each object in it; a misspelled attribute | AttributeError |
 | 29 | A test that passes for the wrong reason because an edge case (the empty list) is missing; a test expecting the wrong value | AssertionError |
+| 30 | Several bugs from all zones at once: a missing `self`, `>` instead of `>=` at a limit, a function without `return` | – |
 
 ---
 
@@ -268,7 +269,7 @@ times. Example:
 | `LIST.POP` | pop() | L09 | L10 | `POP_BY_VALUE` |
 | `LIST.REMOVE` | remove() and clear() | L09 | – | `REMOVE_MISSING_VALUE` |
 | `LIST.REORDER` | sort() and reverse() | L09 | – | `SORT_RETURNS_NONE` |
-| `LOOP.FOR` | for loops | L10 | L11, L13, L14, L15, L18, L22 | `QUOTED_LIST_NAME` |
+| `LOOP.FOR` | for loops | L10 | L11, L13, L14, L15, L18, L22, L30 | `QUOTED_LIST_NAME` |
 | `LOOP.RANGE` | range() | L10 | L11, L12 | `RANGE_STOP_INCLUDED` |
 | `LOOP.WHILE` | while loops | L10 | – | `LOOP_NEVER_ENDS` |
 | `LOOP.BREAK_CONTINUE` | break and continue | L10 | – | `NO_BREAK_AT_FAULT` |
@@ -280,7 +281,7 @@ times. Example:
 | `TUPLE.UNPACK` | Unpacking | L12 | L14 | – |
 | `ITER.ENUMERATE` | enumerate() | L12 | – | `NUMBER_FROM_ZERO` |
 | `ITER.ZIP` | zip() | L12 | – | `ZIP_ORDER_SWAPPED` |
-| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17, L23, L26, L28 | `KEY_CASE`, `POSITION_FOR_KEY` |
+| `DICT.CREATE_READ` | Dictionaries | L13 | L14, L15, L17, L23, L26, L28, L30 | `KEY_CASE`, `POSITION_FOR_KEY` |
 | `DICT.ADD_UPDATE_DEL` | Add, update and del | L13 | L14 | `UPDATE_ADDS_NEW_KEY` |
 | `DICT.GET` | .get() | L14 | L15 | `GET_DEFAULT_ONE` |
 | `DICT.VIEWS` | keys(), values(), items() | L14 | L15 | – |
@@ -291,7 +292,7 @@ times. Example:
 | `SET.DEDUP` | De-duplication | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.SHARED_COPY` | Shared references and copies | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.CHOOSE` | Choosing a structure | L15 | – | – |
-| `FUNC.DEF` | Defining and calling a function | L16 | L20, L21, L24, L29 | `FUNCTION_WITHOUT_CALL` |
+| `FUNC.DEF` | Defining and calling a function | L16 | L20, L21, L24, L29, L30 | `FUNCTION_WITHOUT_CALL` |
 | `FUNC.RETURN` | return versus print | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.NONE` | None from a function | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.FRAMES` | Call frames | L16 | – | – |
@@ -336,7 +337,7 @@ times. Example:
 | `STR.JOIN` | join() | L25 | – | – |
 | `CLEAN.VALIDATE` | Validating values | L25 | – | – |
 | `DATA.RECORDS` | A list of dictionaries | L25 | – | – |
-| `OOP.CLASS` | Classes | L26 | – | `CLASS_NAME_CASE` |
+| `OOP.CLASS` | Classes | L26 | L30 | `CLASS_NAME_CASE` |
 | `OOP.INSTANCE` | Instances | L26 | – | `ALIAS_IS_NOT_COPY` |
 | `OOP.ATTRIBUTE` | Attributes | L26 | – | – |
 | `OOP.CLASS_ATTR` | Class attributes | L26 | – | – |
@@ -350,6 +351,8 @@ times. Example:
 | `TEST.FUNCTIONS` | Test functions | L29 | – | `TEST_PASSES_FOR_WRONG_REASON` |
 | `TEST.EDGE` | Edge cases | L29 | – | `MISSING_EDGE_CASE` |
 | `TEST.READ_FAIL` | Reading a failed test | L29 | – | – |
+| `DESIGN.DECOMPOSE` | Breaking a problem down | L30 | – | – |
+| `DEBUG.MULTI` | Debugging several bugs | L30 | – | `MISSING_SELF`, `BOUNDARY_GT_VS_GE` |
 
-111 concepts in Levels 1 to 29. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+113 concepts in Levels 1 to 30. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

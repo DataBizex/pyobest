@@ -1,0 +1,242 @@
+{
+  "id": "L30",
+  "number": 30,
+  "title": "FINAL BOSS: Glitch Prime",
+  "objective": "Design, test and debug a small complete program: break a problem into classes and functions, test it, and fix several bugs from every zone at once.",
+  "concepts": [
+    "breaking a problem into functions and classes",
+    "a small complete program with tests",
+    "debugging several bugs at once"
+  ],
+  "scene": "city_core",
+  "boss": true,
+  "review": "Everything",
+  "mastery_text": "Mastery: design, test and debug a small complete program",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Glitch",
+        "text": "So, Pixel. Here we are: the city core. I am Glitch Prime, and this time every bug I ever made comes back at once."
+      },
+      {
+        "speaker": "Byte",
+        "text": "You've met every one of them before. Take them one at a time: read, predict, test, fix."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Three stages, three hearts. Let's finish this."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Glitch",
+        "text": "Impossible... my missing selfs, my silent returns, my off-by-ones... all fixed. And tested."
+      },
+      {
+        "speaker": "Byte",
+        "text": "You did it, Pixel. You can read code, write it, test it and debug it. The city is safe, and you're ready for real Python."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Real Python. Let's go."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "Break the problem down",
+      "text": "A program that does several things is easier as small parts: a class for the data and its rules, a function for each report, a test for each promise. Build one part, test it, then the next.",
+      "code": ""
+    },
+    {
+      "title": "Many bugs, one at a time",
+      "text": "When several things are wrong, fix the first error Python reports, run again, and repeat. Each run tells you about the next problem. Changing everything at once makes it hard to know what helped.",
+      "code": ""
+    },
+    {
+      "title": "Tests guard your fixes",
+      "text": "After a fix, a test makes sure the bug stays fixed. Here your tests also run against a broken version of your code, so they have to be real tests.",
+      "code": ""
+    },
+    {
+      "title": "Review: everything",
+      "text": "Variables, lists, loops, dictionaries, functions, errors, files and classes all meet in the city core. Every scene you have seen shows a part of it.",
+      "code": "class Counter:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, word):\n        self.counts[word] = self.counts.get(word, 0) + 1\n\nc = Counter()\nfor w in [\"a\", \"b\", \"a\"]:\n    c.add(w)\nprint(c.counts)   # {'a': 2, 'b': 1}"
+    }
+  ],
+  "predict": {
+    "code": "class Box:\n    def __init__(self):\n        self.items = []\n\n    def put(self, item):\n        self.items.append(item)\n        return len(self.items)\n\nbox = Box()\nbox.put(\"a\")\nprint(box.put(\"b\"))",
+    "question": "What does this program print?",
+    "options": [
+      "2",
+      "1",
+      "['a', 'b']",
+      "None"
+    ],
+    "answer": 0,
+    "explanation": "put() appends and gives back the new length. After the second put the box holds two items, so it prints 2."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "Three-stage mission",
+      "instructions": "Fill the three blanks, one per stage: add() must add to an existing count, report() must loop over the inventory's names and counts, and the test must check its fact. text should end as 'gloves: 10\\ntubes: 4' and test_add_twice must pass.",
+      "starter": "# Stage 1: the inventory\nclass Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) ___ count\n\n# Stage 2: the report\ndef report(inventory):\n    lines = [f\"{name}: {count}\" for name, count in sorted(inventory.items.___())]\n    return \"\\n\".join(lines)\n\n# Stage 3: a test\ndef test_add_twice():\n    inv = Inventory()\n    inv.add(\"tubes\", 2)\n    inv.add(\"tubes\", 3)\n    ___ inv.items[\"tubes\"] == 5\n\ninv = Inventory()\ninv.add(\"tubes\", 4)\ninv.add(\"gloves\", 10)\ntext = report(inv)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "text",
+          "value": "gloves: 10\ntubes: 4"
+        },
+        {
+          "type": "tests_pass",
+          "count": 1
+        }
+      ],
+      "hints": {
+        "clue": "One blank is an operator, one a dictionary method, one a keyword from the Test Bench.",
+        "pointer": "Stage 1: adding to the old count needs +. Stage 2: a dictionary method that gives (name, count) pairs: items. Stage 3: the keyword that checks a fact: assert.",
+        "partial": "# Stage 1: the inventory\nclass Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n# Stage 2: the report\ndef report(inventory):\n    lines = [f\"{name}: {count}\" for name, count in sorted(inventory.items.___())]\n    return \"\\n\".join(lines)\n\n# Stage 3: a test\ndef test_add_twice():\n    inv = Inventory()\n    inv.add(\"tubes\", 2)\n    inv.add(\"tubes\", 3)\n    assert inv.items[\"tubes\"] == 5\n\ninv = Inventory()\ninv.add(\"tubes\", 4)\ninv.add(\"gloves\", 10)\ntext = report(inv)\n",
+        "solution": "# Stage 1: the inventory\nclass Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n# Stage 2: the report\ndef report(inventory):\n    lines = [f\"{name}: {count}\" for name, count in sorted(inventory.items.items())]\n    return \"\\n\".join(lines)\n\n# Stage 3: a test\ndef test_add_twice():\n    inv = Inventory()\n    inv.add(\"tubes\", 2)\n    inv.add(\"tubes\", 3)\n    assert inv.items[\"tubes\"] == 5\n\ninv = Inventory()\ninv.add(\"tubes\", 4)\ninv.add(\"gloves\", 10)\ntext = report(inv)\n"
+      },
+      "solutions": [
+        "# Stage 1: the inventory\nclass Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n# Stage 2: the report\ndef report(inventory):\n    lines = [f\"{name}: {count}\" for name, count in sorted(inventory.items.items())]\n    return \"\\n\".join(lines)\n\n# Stage 3: a test\ndef test_add_twice():\n    inv = Inventory()\n    inv.add(\"tubes\", 2)\n    inv.add(\"tubes\", 3)\n    assert inv.items[\"tubes\"] == 5\n\ninv = Inventory()\ninv.add(\"tubes\", 4)\ninv.add(\"gloves\", 10)\ntext = report(inv)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "# Stage 1: the inventory\nclass Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) ___ count\n\n# Stage 2: the report\ndef report(inventory):\n    lines = [f\"{name}: {count}\" for name, count in sorted(inventory.items.___())]\n    return \"\\n\".join(lines)\n\n# Stage 3: a test\ndef test_add_twice():\n    inv = Inventory()\n    inv.add(\"tubes\", 2)\n    inv.add(\"tubes\", 3)\n    ___ inv.items[\"tubes\"] == 5\n\ninv = Inventory()\ninv.add(\"tubes\", 4)\ninv.add(\"gloves\", 10)\ntext = report(inv)\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "# Stage 1: the inventory\nclass Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) * count\n\n# Stage 2: the report\ndef report(inventory):\n    lines = [f\"{name}: {count}\" for name, count in sorted(inventory.items.items())]\n    return \"\\n\".join(lines)\n\n# Stage 3: a test\ndef test_add_twice():\n    inv = Inventory()\n    inv.add(\"tubes\", 2)\n    inv.add(\"tubes\", 3)\n    assert inv.items[\"tubes\"] == 5\n\ninv = Inventory()\ninv.add(\"tubes\", 4)\ninv.add(\"gloves\", 10)\ntext = report(inv)\n",
+          "expected_feedback": "test_add_twice: assert inv.items[\"tubes\"] == 5 failed: the left side is 0, the right side is 5.",
+          "note": "multiplying a count that starts at 0"
+        },
+        {
+          "code": "# Stage 1: the inventory\nclass Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n# Stage 2: the report\ndef report(inventory):\n    lines = [f\"{name}: {count}\" for name, count in sorted(inventory.items.values())]\n    return \"\\n\".join(lines)\n\n# Stage 3: a test\ndef test_add_twice():\n    inv = Inventory()\n    inv.add(\"tubes\", 2)\n    inv.add(\"tubes\", 3)\n    assert inv.items[\"tubes\"] == 5\n\ninv = Inventory()\ninv.add(\"tubes\", 4)\ninv.add(\"gloves\", 10)\ntext = report(inv)\n",
+          "expected_feedback": "cannot unpack",
+          "note": "values() gives numbers, not pairs"
+        }
+      ],
+      "success_text": "First stage cleared! Glitch Prime staggers."
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch Prime's freezer",
+      "instructions": "The only multi-bug challenge: Glitch Prime hid three bugs from three zones. A Freezer(2) holds at most 2 samples. load() stores what fits, skips the rest, and gives back how many it stored: count should be 2 and freezer.samples ['S1', 'S2']. Fix one error at a time and run after each fix.",
+      "starter": "class Freezer:\n    def __init__(self, limit):\n        self.limit = limit\n        self.samples = []\n\n    def store(sample):\n        if len(self.samples) > self.limit:\n            raise ValueError(\"the freezer is full\")\n        self.samples.append(sample)\n\ndef load(freezer, names):\n    stored = 0\n    for name in names:\n        try:\n            freezer.store(name)\n            stored = stored + 1\n        except ValueError:\n            print(\"no room for\", name)\n    stored\n\nfreezer = Freezer(2)\ncount = load(freezer, [\"S1\", \"S2\", \"S3\"])\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "count",
+          "value": 2
+        },
+        {
+          "type": "var_equals",
+          "name": "freezer.samples",
+          "value": [
+            "S1",
+            "S2"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Run it, fix only what the first error says, and run again. There are three bugs.",
+        "pointer": "Bug 1, line 6: a method needs self first. Bug 2, line 7: with a limit of 2 the freezer is full when it already has 2 samples, so the test must be >=. Bug 3, line 19: load() never gives its count back.",
+        "partial": "class Freezer:\n    def __init__(self, limit):\n        self.limit = limit\n        self.samples = []\n\n    def store(self, sample):\n        if len(self.samples) >= self.limit:\n            raise ValueError(\"the freezer is full\")\n        self.samples.append(sample)\n\ndef load(freezer, names):\n    stored = 0\n    for name in names:\n        try:\n            freezer.store(name)\n            stored = stored + 1\n        except ValueError:\n            print(\"no room for\", name)\n    ___\n\nfreezer = Freezer(2)\ncount = load(freezer, [\"S1\", \"S2\", \"S3\"])\n",
+        "solution": "class Freezer:\n    def __init__(self, limit):\n        self.limit = limit\n        self.samples = []\n\n    def store(self, sample):\n        if len(self.samples) >= self.limit:\n            raise ValueError(\"the freezer is full\")\n        self.samples.append(sample)\n\ndef load(freezer, names):\n    stored = 0\n    for name in names:\n        try:\n            freezer.store(name)\n            stored = stored + 1\n        except ValueError:\n            print(\"no room for\", name)\n    return stored\n\nfreezer = Freezer(2)\ncount = load(freezer, [\"S1\", \"S2\", \"S3\"])\n"
+      },
+      "solutions": [
+        "class Freezer:\n    def __init__(self, limit):\n        self.limit = limit\n        self.samples = []\n\n    def store(self, sample):\n        if len(self.samples) >= self.limit:\n            raise ValueError(\"the freezer is full\")\n        self.samples.append(sample)\n\ndef load(freezer, names):\n    stored = 0\n    for name in names:\n        try:\n            freezer.store(name)\n            stored = stored + 1\n        except ValueError:\n            print(\"no room for\", name)\n    return stored\n\nfreezer = Freezer(2)\ncount = load(freezer, [\"S1\", \"S2\", \"S3\"])\n",
+        "class Freezer:\n    def __init__(self, limit):\n        self.limit = limit\n        self.samples = []\n\n    def store(self, sample):\n        if len(self.samples) == self.limit:\n            raise ValueError(\"the freezer is full\")\n        self.samples.append(sample)\n\ndef load(freezer, names):\n    stored = 0\n    for name in names:\n        try:\n            freezer.store(name)\n            stored = stored + 1\n        except ValueError:\n            print(\"no room for\", name)\n    return stored\n\nfreezer = Freezer(2)\ncount = load(freezer, [\"S1\", \"S2\", \"S3\"])\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Freezer:\n    def __init__(self, limit):\n        self.limit = limit\n        self.samples = []\n\n    def store(sample):\n        if len(self.samples) > self.limit:\n            raise ValueError(\"the freezer is full\")\n        self.samples.append(sample)\n\ndef load(freezer, names):\n    stored = 0\n    for name in names:\n        try:\n            freezer.store(name)\n            stored = stored + 1\n        except ValueError:\n            print(\"no room for\", name)\n    stored\n\nfreezer = Freezer(2)\ncount = load(freezer, [\"S1\", \"S2\", \"S3\"])\n",
+          "expected_feedback": "store() is a method of Freezer, but its def line has no self.",
+          "note": "the planted bugs: first the missing self"
+        },
+        {
+          "code": "class Freezer:\n    def __init__(self, limit):\n        self.limit = limit\n        self.samples = []\n\n    def store(self, sample):\n        if len(self.samples) > self.limit:\n            raise ValueError(\"the freezer is full\")\n        self.samples.append(sample)\n\ndef load(freezer, names):\n    stored = 0\n    for name in names:\n        try:\n            freezer.store(name)\n            stored = stored + 1\n        except ValueError:\n            print(\"no room for\", name)\n    stored\n\nfreezer = Freezer(2)\ncount = load(freezer, [\"S1\", \"S2\", \"S3\"])\n",
+          "expected_feedback": "'count' should be 2, but it is None.",
+          "note": "self fixed; load() still forgets to return"
+        },
+        {
+          "code": "class Freezer:\n    def __init__(self, limit):\n        self.limit = limit\n        self.samples = []\n\n    def store(self, sample):\n        if len(self.samples) > self.limit:\n            raise ValueError(\"the freezer is full\")\n        self.samples.append(sample)\n\ndef load(freezer, names):\n    stored = 0\n    for name in names:\n        try:\n            freezer.store(name)\n            stored = stored + 1\n        except ValueError:\n            print(\"no room for\", name)\n    return stored\n\nfreezer = Freezer(2)\ncount = load(freezer, [\"S1\", \"S2\", \"S3\"])\n",
+          "expected_feedback": "'count' should be 2, but it is 3.",
+          "note": "two fixed; the off-by-one limit remains"
+        }
+      ],
+      "success_text": "Three bugs, three fixes! Glitch Prime is down to one heart."
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "The city core system",
+      "instructions": "Build it in three sub-missions. 1: a class Inventory with add(name, count), remove(name, count) that raises ValueError when there are not enough, and total() that gives back the sum of all counts. 2: lab_report(inventory) gives back one line \"name: count\" per item in name order, and a last line \"total: N\", joined with \"\\n\". 3: at least two test_ functions, including one for removing too many. Then: inv = Inventory(), add 5 tubes and 12 gloves, remove 2 tubes, and report = lab_report(inv).",
+      "starter": "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    # add, remove, total\n\n# lab_report(inventory)\n\n# your test_ functions\n\n# inv and report\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "inv.total",
+          "value": 15
+        },
+        {
+          "type": "call_raises",
+          "name": "inv.remove",
+          "args": [
+            "tubes",
+            99
+          ],
+          "text": "ValueError"
+        },
+        {
+          "type": "var_equals",
+          "name": "report",
+          "value": "gloves: 12\ntubes: 3\ntotal: 15"
+        },
+        {
+          "type": "tests_pass",
+          "count": 2
+        },
+        {
+          "type": "tests_catch",
+          "patch": "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n    def remove(self, name, count):\n        self.items[name] = self.items[name] - count\n\n    def total(self):\n        return sum(self.items.values())\n",
+          "text": "remove() lets the count go below zero"
+        }
+      ],
+      "hints": {
+        "clue": "Write and test one sub-mission at a time: the class, then the report, then the tests.",
+        "pointer": "remove() checks self.items.get(name, 0) < count and raises ValueError before changing anything. lab_report() loops over sorted(inventory.items). A test for removing too many can catch ValueError in try/except and return True, or set a flag and assert it.",
+        "partial": "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n    def remove(self, name, count):\n        if self.items.get(name, 0) < count:\n            ___\n        self.items[name] = self.items[name] - count\n\n    def total(self):\n        return sum(self.items.values())\n\ndef lab_report(inventory):\n    lines = []\n    for name in sorted(inventory.items):\n        lines.append(f\"{name}: {inventory.items[name]}\")\n    lines.append(f\"total: {inventory.total()}\")\n    return \"\\n\".join(lines)\n\ndef test_add_and_remove():\n    inv = Inventory()\n    inv.add(\"tubes\", 5)\n    inv.remove(\"tubes\", 2)\n    assert inv.items[\"tubes\"] == 3\n\ndef test_remove_too_many():\n    inv = Inventory()\n    inv.add(\"tubes\", 1)\n    try:\n        inv.remove(\"tubes\", 5)\n    except ValueError:\n        return True\n    return False\n\ninv = Inventory()\ninv.add(\"tubes\", 5)\ninv.add(\"gloves\", 12)\ninv.remove(\"tubes\", 2)\nreport = lab_report(inv)\n",
+        "solution": "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n    def remove(self, name, count):\n        if self.items.get(name, 0) < count:\n            raise ValueError(f\"not enough {name}\")\n        self.items[name] = self.items[name] - count\n\n    def total(self):\n        return sum(self.items.values())\n\ndef lab_report(inventory):\n    lines = []\n    for name in sorted(inventory.items):\n        lines.append(f\"{name}: {inventory.items[name]}\")\n    lines.append(f\"total: {inventory.total()}\")\n    return \"\\n\".join(lines)\n\ndef test_add_and_remove():\n    inv = Inventory()\n    inv.add(\"tubes\", 5)\n    inv.remove(\"tubes\", 2)\n    assert inv.items[\"tubes\"] == 3\n\ndef test_remove_too_many():\n    inv = Inventory()\n    inv.add(\"tubes\", 1)\n    try:\n        inv.remove(\"tubes\", 5)\n    except ValueError:\n        return True\n    return False\n\ninv = Inventory()\ninv.add(\"tubes\", 5)\ninv.add(\"gloves\", 12)\ninv.remove(\"tubes\", 2)\nreport = lab_report(inv)\n"
+      },
+      "solutions": [
+        "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n    def remove(self, name, count):\n        if self.items.get(name, 0) < count:\n            raise ValueError(f\"not enough {name}\")\n        self.items[name] = self.items[name] - count\n\n    def total(self):\n        return sum(self.items.values())\n\ndef lab_report(inventory):\n    lines = []\n    for name in sorted(inventory.items):\n        lines.append(f\"{name}: {inventory.items[name]}\")\n    lines.append(f\"total: {inventory.total()}\")\n    return \"\\n\".join(lines)\n\ndef test_add_and_remove():\n    inv = Inventory()\n    inv.add(\"tubes\", 5)\n    inv.remove(\"tubes\", 2)\n    assert inv.items[\"tubes\"] == 3\n\ndef test_remove_too_many():\n    inv = Inventory()\n    inv.add(\"tubes\", 1)\n    try:\n        inv.remove(\"tubes\", 5)\n    except ValueError:\n        return True\n    return False\n\ninv = Inventory()\ninv.add(\"tubes\", 5)\ninv.add(\"gloves\", 12)\ninv.remove(\"tubes\", 2)\nreport = lab_report(inv)\n",
+        "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n    def remove(self, name, count):\n        if self.items.get(name, 0) < count:\n            raise ValueError(f\"not enough {name}\")\n        self.items[name] = self.items[name] - count\n\n    def total(self):\n        return sum(self.items.values())\n\ndef lab_report(inventory):\n    lines = [name + \": \" + str(count) for name, count in sorted(inventory.items.items())]\n    lines.append(f\"total: {inventory.total()}\")\n    return \"\\n\".join(lines)\n\ndef test_add_and_remove():\n    inv = Inventory()\n    inv.add(\"tubes\", 5)\n    inv.remove(\"tubes\", 2)\n    assert inv.items[\"tubes\"] == 3\n\ndef test_report():\n    inv = Inventory()\n    inv.add(\"b\", 1)\n    inv.add(\"a\", 2)\n    assert lab_report(inv) == \"a: 2\\nb: 1\\ntotal: 3\"\n\ndef test_remove_too_many():\n    inv = Inventory()\n    failed = False\n    try:\n        inv.remove(\"tubes\", 1)\n    except ValueError:\n        failed = True\n    assert failed\n\ninv = Inventory()\ninv.add(\"tubes\", 5)\ninv.add(\"gloves\", 12)\ninv.remove(\"tubes\", 2)\nreport = lab_report(inv)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n    def remove(self, name, count):\n        self.items[name] = self.items[name] - count\n\n    def total(self):\n        return sum(self.items.values())\n\ndef lab_report(inventory):\n    lines = []\n    for name in sorted(inventory.items):\n        lines.append(f\"{name}: {inventory.items[name]}\")\n    lines.append(f\"total: {inventory.total()}\")\n    return \"\\n\".join(lines)\n\ndef test_add_and_remove():\n    inv = Inventory()\n    inv.add(\"tubes\", 5)\n    inv.remove(\"tubes\", 2)\n    assert inv.items[\"tubes\"] == 3\n\ndef test_remove_too_many():\n    inv = Inventory()\n    inv.add(\"tubes\", 1)\n    try:\n        inv.remove(\"tubes\", 5)\n    except ValueError:\n        return True\n    return False\n\ninv = Inventory()\ninv.add(\"tubes\", 5)\ninv.add(\"gloves\", 12)\ninv.remove(\"tubes\", 2)\nreport = lab_report(inv)\n",
+          "expected_feedback": "inv.remove('tubes', 99) should raise ValueError, but it gives back None.",
+          "note": "remove() has no check"
+        },
+        {
+          "code": "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n    def remove(self, name, count):\n        if self.items.get(name, 0) < count:\n            raise ValueError(f\"not enough {name}\")\n        self.items[name] = self.items[name] - count\n\n    def total(self):\n        return sum(self.items.values())\n\ndef lab_report(inventory):\n    lines = []\n    for name in inventory.items:\n        lines.append(f\"{name}: {inventory.items[name]}\")\n    lines.append(f\"total: {inventory.total()}\")\n    return \"\\n\".join(lines)\n\ndef test_add_and_remove():\n    inv = Inventory()\n    inv.add(\"tubes\", 5)\n    inv.remove(\"tubes\", 2)\n    assert inv.items[\"tubes\"] == 3\n\ndef test_remove_too_many():\n    inv = Inventory()\n    inv.add(\"tubes\", 1)\n    try:\n        inv.remove(\"tubes\", 5)\n    except ValueError:\n        return True\n    return False\n\ninv = Inventory()\ninv.add(\"tubes\", 5)\ninv.add(\"gloves\", 12)\ninv.remove(\"tubes\", 2)\nreport = lab_report(inv)\n",
+          "expected_feedback": "'report' should be 'gloves: 12\\ntubes: 3\\ntotal: 15', but it is 'tubes: 3\\ngloves: 12\\ntotal: 15'.",
+          "note": "not in name order"
+        },
+        {
+          "code": "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, count):\n        self.items[name] = self.items.get(name, 0) + count\n\n    def remove(self, name, count):\n        if self.items.get(name, 0) < count:\n            raise ValueError(f\"not enough {name}\")\n        self.items[name] = self.items[name] - count\n\n    def total(self):\n        return sum(self.items.values())\n\ndef lab_report(inventory):\n    lines = []\n    for name in sorted(inventory.items):\n        lines.append(f\"{name}: {inventory.items[name]}\")\n    lines.append(f\"total: {inventory.total()}\")\n    return \"\\n\".join(lines)\n\ndef test_add_and_remove():\n    inv = Inventory()\n    inv.add(\"tubes\", 5)\n    inv.remove(\"tubes\", 2)\n    assert inv.items[\"tubes\"] == 3\n\ninv = Inventory()\ninv.add(\"tubes\", 5)\ninv.add(\"gloves\", 12)\ninv.remove(\"tubes\", 2)\nreport = lab_report(inv)\n",
+          "expected_feedback": "Write at least 2 test functions",
+          "note": "only one test"
+        }
+      ],
+      "success_text": "The city core is safe! Glitch Prime is defeated!"
+    }
+  ],
+  "real_python_tip": "In real Python, this is how projects grow: a few classes for the data and its rules, functions for the reports, and tests that run on every change. From here, the graduation mission takes you out of the game: install Python and an editor, run your exported project, change one feature, and read a real traceback on your own."
+}

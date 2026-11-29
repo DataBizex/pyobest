@@ -41,6 +41,7 @@ PLANNED = {
     27: "Robot Brains",
     28: "Robot Teams",
     29: "Test Bench",
+    30: "FINAL BOSS: Glitch Prime",
 }
 
 

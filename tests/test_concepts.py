@@ -19,6 +19,7 @@ REVIEW_TOPICS = {
     "Functions": ["FUNC.DEF"],
     "Comprehensions": ["COMP.LIST"],
     "if/else": ["FLOW.IF"],
+    "Everything": ["FUNC.DEF", "LOOP.FOR", "DICT.CREATE_READ", "OOP.CLASS"],
 }
 
 
