@@ -540,3 +540,95 @@ tools/build_windows.ps1 (fresh clone of c119d5f): BUILD SUCCEEDED; frozen --self
   them.
 - The Sensor Log Check mini project (after Zone 3) and Levels 22 to 30 are not built.
 - Level 1's Fix still has two bugs (DECISIONS 60); Python 3.11 instead of 3.12 (unchanged).
+
+## Update 2026-11-29: Levels 22 to 30, optional lessons, projects, completion
+
+Everything in the priority list is built: the 9 remaining core levels with the Test Bench,
+both optional lessons and all four practical projects, plus the completion screen.
+
+### What was built
+
+- **Zone 4 engine:** virtual lab files (`open()` is an in-memory store the challenge fills
+  and the run returns; learner code never touches the disk), csv and datetime allowed,
+  file and tool snapshots and `file` events (schema 3), `file_contains`, `file_equals`
+  and `call_raises` checks, and explanations for FileNotFoundError, ImportError and
+  float() of text.
+- **Zone 5 engine:** instances of learner classes encoded from their attribute dictionary
+  (no learner code runs while values are recorded), `attribute` events (schema 4),
+  method frames named `Robot.charge`, checks on paths (`fleet[0].battery`) and methods,
+  `super`, `property` and `repr`. Mistake patterns: forgetting self, calling a method on
+  the class, missing `__init__` values, a misspelled attribute, a method called on a list
+  of objects, a missing `super().__init__()`, and a method named without `( )`.
+- **Test Bench engine:** asserts keep the values of both sides when they fail; the
+  learner's `test_` (or `check_`) functions run after the program and against broken
+  versions of the code (`tests_pass`, `tests_catch`), so feedback names the failing
+  assert with its values, and tests that would not catch a bug do not count.
+- **Scenes:** the Lab console, Lab shelves (virtual files) and Lab toolbox reuse the
+  call-stack scene; the new Blueprint Hall object scene draws instances as boxes of
+  attributes with name tags, marks changed attributes and shows method calls as frames.
+  The Variables panel lists frame locals and lab files as the text fallback.
+- **Levels 22 to 30**, as specified: 22 Safety Net, 23 Lab Notebook, 24 Toolbox, 25 BOSS:
+  Messy Data, 26 Blueprints, 27 Robot Brains, 28 Robot Teams, 29 Test Bench, 30 FINAL
+  BOSS: Glitch Prime (the only multi-bug Fix). New error types in order: FileNotFoundError
+  (23), ImportError (24), AttributeError (28), AssertionError (29).
+- **Optional lessons** Robot Families (inheritance) and Robot Manners (special methods,
+  @property), labeled optional, outside the Next level chain, never blocking anything.
+- **Practical projects** Sensor Log Check, Lab Data Cleaner, Expense Tracker and Survey
+  Summarizer, three stages each that carry the learner's code forward, staged checks,
+  hints, learner-written checks or tests, and the Save as .py export. Each unlocks when
+  the level it builds on is completed.
+- **Completion screen** after Level 30: Python foundations plus selected intermediate
+  skills, what is still ahead, and the graduation mission outside the game.
+- **Integration:** progression to Level 30, Learn sections for optional lessons and
+  projects, mastery, completion marks and XP for every unit; the play-through plays
+  Levels 1 to 30 with the Next level button and ends on the completion screen; extras
+  are played end to end in their own tests. 37 new concepts for Levels 22 to 30 and 5
+  for the optional lessons in `concepts.json` (118 in total), the generated table and
+  the mistake-pattern table (Levels 1 to 30) in `docs/curriculum.md`; screenshots 21 to 32.
+
+### Problems found and fixed along the way
+
+- `datetime.strftime()` failed inside learner code (it imports `time` itself).
+- A checked method call could change the values the checks then read.
+- The exported scripts of file and test missions ran silently; they now show the files
+  and run the tests. The export tests wrote lab files into the working directory.
+- A class body was shown as a function call; an object changed inside a list was
+  reported as an inferred list operation.
+- A failing top-level assert with no global names left the stage empty; the shelf note
+  for long files pointed to the Output tab, which does not show files.
+- A staging script changed "(Levels 1 to 10)" in a curriculum rule; restored.
+
+### Test results
+
+```
+All 625 attempts and 421 tests pass.
+  tools/run_solutions.py: 625 attempts checked, 0 problems
+  (L01 19, L02 17, L03 20, L04 21, L05 19, L06 19, L07 20, L08 17, L09 18, L10 17,
+   L11 16, L12 17, L13 17, L14 17, L15 18, L16 17, L17 17, L18 18, L19 17, L20 17,
+   L21 18, L22 17, L23 17, L24 17, L25 17, L26 17, L27 18, L28 17, L29 18, L30 17,
+   X1 17, X2 17, P1 15, P2 15, P3 15, P4 15)
+pytest: 421 passed (including the Level 1 to 30 play-through and every extra)
+ruff check .: All checks passed!   ruff format --check: 149 files already formatted
+mypy (core and engine): Success: no issues found in 21 source files
+tools/build_windows.ps1 (fresh clone of 9a7ad4e): BUILD SUCCEEDED; frozen --self-test:
+  L01 to L30, X1, X2, P1 to P4: 625 attempts and 8 worker checks, 0 problems (77.1 s);
+  window smoke test passed
+```
+
+### What is left
+
+Nothing from this task's priority list. Outside it: the graduation mission is described
+on the completion screen but happens outside the game, and the Practice Lab is still a
+placeholder.
+
+### Known issues
+
+- `test_huge_output_is_cut_with_a_clear_notice` failed once during a full run on a busy
+  machine (a timing-sensitive responsiveness check) and passed in every rerun.
+- The full test suite now takes about ten minutes.
+- An open lab file shows as a `LabFile` object rather than Python's own file type name.
+- Projects check results and learner checks, not code style; a learner can pass a stage
+  with a different design than the hints suggest (intended: any correct solution).
+- The return-value animation does not follow the replay speed; Level 1's Fix still has
+  two bugs (DECISIONS 60); Python 3.11 instead of 3.12 (unchanged).
+
