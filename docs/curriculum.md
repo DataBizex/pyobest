@@ -186,7 +186,7 @@ certificate.
 
 ---
 
-## Mistake patterns and new error types (Levels 1 to 28)
+## Mistake patterns and new error types (Levels 1 to 29)
 
 | # | Main mistake pattern (Fix / wrong attempts) | New error type met |
 |---|---------------------------------------------|--------------------|
@@ -218,6 +218,7 @@ certificate.
 | 26 | A method without `self`; a class name with the wrong capital letters | – (TypeError, with its own explanation) |
 | 27 | A method named without `( )`; a state change with no limit check | – |
 | 28 | A method called on the list instead of each object in it; a misspelled attribute | AttributeError |
+| 29 | A test that passes for the wrong reason because an edge case (the empty list) is missing; a test expecting the wrong value | AssertionError |
 
 ---
 
@@ -290,7 +291,7 @@ times. Example:
 | `SET.DEDUP` | De-duplication | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.SHARED_COPY` | Shared references and copies | L15 | – | `ALIAS_IS_NOT_COPY` |
 | `COLL.CHOOSE` | Choosing a structure | L15 | – | – |
-| `FUNC.DEF` | Defining and calling a function | L16 | L20, L21, L24 | `FUNCTION_WITHOUT_CALL` |
+| `FUNC.DEF` | Defining and calling a function | L16 | L20, L21, L24, L29 | `FUNCTION_WITHOUT_CALL` |
 | `FUNC.RETURN` | return versus print | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.NONE` | None from a function | L16 | – | `PRINT_IS_RETURN` |
 | `FUNC.FRAMES` | Call frames | L16 | – | – |
@@ -345,6 +346,10 @@ times. Example:
 | `OOP.COLLECTIONS` | Objects in lists and dicts | L28 | – | `METHOD_ON_THE_LIST` |
 | `OOP.COMPOSITION` | One object using another | L28 | – | – |
 | `OOP.STR` | __str__ | L28 | – | – |
+| `TEST.ASSERT` | assert | L29 | – | – |
+| `TEST.FUNCTIONS` | Test functions | L29 | – | `TEST_PASSES_FOR_WRONG_REASON` |
+| `TEST.EDGE` | Edge cases | L29 | – | `MISSING_EDGE_CASE` |
+| `TEST.READ_FAIL` | Reading a failed test | L29 | – | – |
 
-107 concepts in Levels 1 to 28. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
+111 concepts in Levels 1 to 29. Definitions, prerequisites, the code features each concept unlocks and its mastery evidence are in `src/pyobest/content/concepts.json`.
 <!-- end of concept table -->

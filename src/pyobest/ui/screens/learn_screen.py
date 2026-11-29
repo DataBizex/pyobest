@@ -40,6 +40,7 @@ PLANNED = {
     26: "Blueprints",
     27: "Robot Brains",
     28: "Robot Teams",
+    29: "Test Bench",
 }
 
 

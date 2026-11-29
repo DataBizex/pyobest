@@ -1,0 +1,241 @@
+{
+  "id": "L29",
+  "number": 29,
+  "title": "Test Bench",
+  "objective": "Check code before trusting it: assert, small test functions, edge cases such as an empty list, and reading a failed test.",
+  "concepts": [
+    "assert",
+    "test functions",
+    "edge cases",
+    "reading a failed test"
+  ],
+  "scene": "console",
+  "review": "Functions",
+  "mastery_text": "Mastery: check code before trusting it",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Code that works once is lucky. Code with tests keeps working. Today you build a test bench, Pixel."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "My test passes every single time. Isn't that the point?"
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Only if it tests the cases that can break."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Your tests pass on good code and fail on broken code, including the empty list. Those are tests you can trust."
+      },
+      {
+        "speaker": "Glitch",
+        "text": "Enough. No more levels, no more lessons. Meet me in the city core: everything you know, against everything I am."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "assert: check a fact",
+      "text": "assert checks that something is true. If it is, nothing happens; if not, Python stops with AssertionError, and Pyobest shows both sides of the comparison.",
+      "code": "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5   # fine\n# assert total([2, 3]) == 6 would stop: the left side is 5, the right side is 6"
+    },
+    {
+      "title": "Test functions",
+      "text": "A test is a small function whose name starts with test_ and that asserts what a function should give back. Pyobest runs your test_ functions after your program, like the tool pytest does in real Python.",
+      "code": "def test_total_of_two():\n    assert total([2, 3]) == 5"
+    },
+    {
+      "title": "Edge cases",
+      "text": "Bugs hide at the edges: an empty list, a single item, zero, the biggest value. A good set of tests always includes the empty case.",
+      "code": "def test_total_empty():\n    assert total([]) == 0"
+    },
+    {
+      "title": "Reading a failed test",
+      "text": "A failed test tells you three things: which test, which assert, and the two values. Then decide: is the code wrong, or is the test expecting the wrong value?",
+      "code": ""
+    },
+    {
+      "title": "Review: functions",
+      "text": "Functions that give back values are easy to test; functions that only print are not. That is one more reason to use return.",
+      "code": "def double(x):\n    return x * 2\n\nassert double(4) == 8"
+    }
+  ],
+  "predict": {
+    "code": "def double(x):\n    return x * 2\n\nchecks = 0\nassert double(2) == 4\nchecks = checks + 1\nassert double(0) == 0\nchecks = checks + 1\nprint(checks)",
+    "question": "What does this program print?",
+    "options": [
+      "2",
+      "0",
+      "1",
+      "An AssertionError"
+    ],
+    "answer": 0,
+    "explanation": "Both asserts are true, so neither stops the program, and checks counts to 2."
+  },
+  "challenges": [
+    {
+      "id": "fill",
+      "kind": "fill",
+      "title": "The edge case",
+      "instructions": "Fill the blank with the edge case: the input for which total() should give back 0 because there is nothing to add. Every assert must pass, so checked ends as True.",
+      "starter": "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5\nassert total(___) == 0\nchecked = True\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "checked",
+          "value": true
+        },
+        {
+          "type": "required_syntax",
+          "syntax": [
+            "assert"
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "What is the sum of no readings at all?",
+        "pointer": "Line 8 needs the list with no items in it: [].",
+        "partial": "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5\nassert total([_]) == 0\nchecked = True\n",
+        "solution": "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5\nassert total([]) == 0\nchecked = True\n"
+      },
+      "solutions": [
+        "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5\nassert total([]) == 0\nchecked = True\n",
+        "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5\nassert total([0]) == 0\nchecked = True\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5\nassert total(___) == 0\nchecked = True\n",
+          "expected_feedback": "Fill in every ___ blank",
+          "note": "untouched template"
+        },
+        {
+          "code": "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5\nassert total([0, 1]) == 0\nchecked = True\n",
+          "expected_feedback": "It failed: the left side is 1, the right side is 0.",
+          "note": "not an empty list"
+        },
+        {
+          "code": "def total(readings):\n    result = 0\n    for r in readings:\n        result = result + r\n    return result\n\nassert total([2, 3]) == 5\nassert total(0) == 0\nchecked = True\n",
+          "expected_feedback": "This value can not be used in a loop",
+          "note": "a number is not a list of readings"
+        }
+      ],
+      "success_text": "Every assert passes, including the edge case!"
+    },
+    {
+      "id": "fix",
+      "kind": "fix",
+      "title": "Glitch's always-green test",
+      "instructions": "average() should give back 0 for an empty list. Glitch's test passes every time, but average([]) still crashes: the test misses the edge case. Add the missing case to test_average, then make average() pass it.",
+      "starter": "def average(readings):\n    return sum(readings) / len(readings)\n\ndef test_average():\n    assert average([2, 4]) == 3\n    assert average([5]) == 5\n",
+      "checks": [
+        {
+          "type": "tests_catch",
+          "patch": "def average(readings):\n    return sum(readings) / len(readings)\n",
+          "text": "average([]) crashes on an empty list"
+        },
+        {
+          "type": "tests_pass",
+          "count": 1
+        },
+        {
+          "type": "call_returns",
+          "name": "average",
+          "args": [
+            []
+          ],
+          "value": 0
+        }
+      ],
+      "hints": {
+        "clue": "Which input is no test trying?",
+        "pointer": "Add assert average([]) == 0 to test_average. It will fail, because sum([]) / len([]) divides by zero; then make average() return 0 when the list is empty.",
+        "partial": "def average(readings):\n    ___\n    return sum(readings) / len(readings)\n\ndef test_average():\n    assert average([2, 4]) == 3\n    assert average([5]) == 5\n    assert average([]) == 0\n",
+        "solution": "def average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_average():\n    assert average([2, 4]) == 3\n    assert average([5]) == 5\n    assert average([]) == 0\n"
+      },
+      "solutions": [
+        "def average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_average():\n    assert average([2, 4]) == 3\n    assert average([5]) == 5\n    assert average([]) == 0\n",
+        "def average(readings):\n    if not readings:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_average():\n    assert average([2, 4]) == 3\n    assert average([5]) == 5\n\ndef test_average_of_nothing():\n    assert average([]) == 0\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def average(readings):\n    return sum(readings) / len(readings)\n\ndef test_average():\n    assert average([2, 4]) == 3\n    assert average([5]) == 5\n",
+          "expected_feedback": "Your tests all pass even when average([]) crashes on an empty list. Add a test that would notice.",
+          "note": "the planted bug: the edge case is not tested"
+        },
+        {
+          "code": "def average(readings):\n    return sum(readings) / len(readings)\n\ndef test_average():\n    assert average([2, 4]) == 3\n    assert average([5]) == 5\n    assert average([]) == 0\n",
+          "expected_feedback": "test_average stopped with ZeroDivisionError: division by zero.",
+          "note": "the test is right, but average() is not fixed yet"
+        },
+        {
+          "code": "def average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_average():\n    assert average([2, 4]) == 3\n    assert average([5]) == 5\n    assert average([]) is None\n",
+          "expected_feedback": "test_average: assert average([]) is None failed: the left side is 0, the right side is None.",
+          "note": "the test expects the wrong value"
+        }
+      ],
+      "success_text": "Now the test means something!"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "title": "Three tests for the lab",
+      "instructions": "lab_average() is ready. Write at least three test functions for it (names starting with test_): two or more readings, one reading, and an empty list (which should give 0). Your tests must pass on lab_average(), and fail on broken versions of it.",
+      "starter": "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\n# your three test_ functions\n",
+      "checks": [
+        {
+          "type": "tests_pass",
+          "count": 3
+        },
+        {
+          "type": "tests_catch",
+          "patch": "def lab_average(readings):\n    return sum(readings) / len(readings)\n",
+          "text": "lab_average([]) divides by zero"
+        },
+        {
+          "type": "tests_catch",
+          "patch": "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings[:-1]) / len(readings)\n",
+          "text": "lab_average() forgets the last reading"
+        },
+        {
+          "type": "tests_catch",
+          "patch": "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings)\n",
+          "text": "lab_average() gives back the sum instead of the average"
+        }
+      ],
+      "hints": {
+        "clue": "Pick inputs where you know the answer by heart, and do not forget the empty list.",
+        "pointer": "Each test is def test_something(): with one assert, for example assert lab_average([2, 4]) == 3. Write one for two readings, one for a single reading and one for [] == 0.",
+        "partial": "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_two_readings():\n    assert lab_average([2, 4]) == 3\n\ndef test_one_reading():\n    assert lab_average([7]) == 7\n\ndef test_empty_list():\n    ___\n",
+        "solution": "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_two_readings():\n    assert lab_average([2, 4]) == 3\n\ndef test_one_reading():\n    assert lab_average([7]) == 7\n\ndef test_empty_list():\n    assert lab_average([]) == 0\n"
+      },
+      "solutions": [
+        "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_two_readings():\n    assert lab_average([2, 4]) == 3\n\ndef test_one_reading():\n    assert lab_average([7]) == 7\n\ndef test_empty_list():\n    assert lab_average([]) == 0\n",
+        "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_several():\n    assert lab_average([10, 20, 30]) == 20\n\ndef test_single():\n    assert lab_average([4]) == 4\n\ndef test_nothing():\n    assert lab_average([]) == 0\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_two_readings():\n    assert lab_average([2, 4]) == 3\n\ndef test_one_reading():\n    assert lab_average([7]) == 7\n",
+          "expected_feedback": "Write at least 3 test functions",
+          "note": "only two tests"
+        },
+        {
+          "code": "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_a():\n    assert lab_average([2, 4]) == 3\n\ndef test_b():\n    assert lab_average([7]) == 7\n\ndef test_c():\n    assert lab_average([5, 5]) == 5\n",
+          "expected_feedback": "Your tests all pass even when lab_average([]) divides by zero.",
+          "note": "no empty-list test"
+        },
+        {
+          "code": "def lab_average(readings):\n    if len(readings) == 0:\n        return 0\n    return sum(readings) / len(readings)\n\ndef test_two_readings():\n    assert lab_average([2, 4]) == 6\n\ndef test_one_reading():\n    assert lab_average([7]) == 7\n\ndef test_empty_list():\n    assert lab_average([]) == 0\n",
+          "expected_feedback": "test_two_readings: assert lab_average([2, 4]) == 6 failed: the left side is 3.0, the right side is 6.",
+          "note": "the test expects the wrong value"
+        }
+      ],
+      "success_text": "Tests you can trust!"
+    }
+  ],
+  "real_python_tip": "In real Python, tests live in files named test_something.py and the pytest tool finds and runs every test_ function, printing exactly which assert failed and with which values, just like here. Write a test for every bug you fix, so it can never come back, and run your tests before you share code."
+}
