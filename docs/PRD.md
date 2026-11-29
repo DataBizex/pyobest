@@ -24,15 +24,20 @@ full solution). Viewing the full solution still completes the level but marks it
 "solution viewed"; it never lowers mastery or removes a completion.
 
 ## First-release scope
-Levels 1 to 21 (see `curriculum.md`), all playable end to end:
+All 30 core levels (see `curriculum.md`), playable end to end:
 1 "Hello, Pixel", 2 "Memory Vault", 3 "Number Forge", 4 "Text Lab", 5 "BOSS: Type
 Glitch", 6 "Logic Gates", 7 "Stack the Belt", 8 "Cargo Train", 9 "Crate Smasher",
 10 "BOSS: Loop Overlord", 11 "Stack Master", 12 "Sealed Boxes", 13 "Locker Room",
 14 "Locker Scan", 15 "BOSS: Memory Beast", 16 "First Machine", 17 "Machine Settings",
-18 "Private Rooms", 19 "Quick Tools", 20 "BOSS: Forge Flood" and 21 "Read the Red". The result screen links to the next level.
+18 "Private Rooms", 19 "Quick Tools", 20 "BOSS: Forge Flood", 21 "Read the Red",
+22 "Safety Net", 23 "Lab Notebook", 24 "Toolbox", 25 "BOSS: Messy Data", 26 "Blueprints",
+27 "Robot Brains", 28 "Robot Teams", 29 "Test Bench" and 30 "FINAL BOSS: Glitch Prime".
+The result screen links to the next level; after Level 30 it leads to a short completion
+screen. The two optional lessons and the four practical projects are built too: optional
+lessons never block progression, and each project unlocks after the level it builds on.
 Each level shows a mastery state: Not yet, Developing, Demonstrated or Retained.
-Levels 22 to 30 and the practical projects are specified in `curriculum.md` and not
-built yet.
+The graduation mission happens outside the game and is described on the completion
+screen.
 
 ## Acceptance criteria
 1. `python -m pyobest` opens a window titled "Pyobest" in the theme colors.

@@ -355,3 +355,70 @@ Short log of choices made during development.
     The mistake-pattern table in curriculum.md now covers Levels 1 to 21.
 78. **The Sensor Log Check mini project** (after Zone 3) is not part of this task and is not
     built yet.
+
+## 2026-11-29 – Levels 22 to 30, optional lessons, projects
+
+79. **Virtual lab files.** Level 23 needs files, but learner code must never touch the
+    disk. `open()` in the worker is a dictionary of text files the challenge provides and
+    the run returns (`engine/sandbox/vfs.py`); a missing name raises a real
+    FileNotFoundError. The open file shows as a `LabFile` object. The exported script
+    first creates the lab files next to itself, so it runs as plain Python.
+80. **import before Level 24.** Level 23's spec uses the csv and json modules, but Level 24
+    teaches import. Level 23 introduces the plain `import name` form to use those two
+    tools; Level 24 teaches importing in full (`from ... import`, the standard library,
+    what pip is). In the inventory, `import` belongs to Level 23 and `from ... import` to 24.
+81. **Library-internal imports.** `datetime.strftime()` imports `time` by itself, through
+    the learner's restricted `__import__`. The runtime hook allows `time` and `_strptime`
+    for that; learner source still can only import the allowed modules (the safety scan
+    checks every import statement). csv and datetime joined the allowed modules.
+82. **Level 25's "wrong order of chained methods".** The obvious chain bug,
+    `raw.split(",").strip()`, raises AttributeError, which the curriculum introduces in
+    Level 28. The Fix uses `replace(" ", "-")` before `strip()` instead: a real ordering
+    bug with no error, so AttributeError stays new in Level 28.
+83. **self in Level 26.** Level 26's specified Fix is "missing self parameter", while
+    self is listed under Level 27. Level 26 introduces self in its simplest form (a
+    method that reads attributes); Level 27 adds `__init__` and methods that change state.
+84. **Objects are read, never asked.** Instances of learner classes are encoded from
+    their instance dictionary with `object.__getattribute__`, so recording a value never
+    runs a learner method, property or `__repr__` (a test checks this). Attribute changes
+    are `attribute` events (schema 4). A class body is not shown as a call; method frames
+    are named `Robot.charge`. Two harmless dunder methods per call site (`__init__`,
+    `__str__`, `__repr__`, `__eq__`, `__len__`) may be used as attributes so
+    `super().__init__()` works.
+85. **Checked calls run after the final values.** A `call_returns` check on a method
+    (`bolt.charge(1)`) changes the object, so checked calls now run only after the final
+    variables are recorded.
+86. **The Test Bench.** asserts are rewritten before compiling so a failing comparison
+    keeps both sides' values; the real AssertionError, message and traceback are
+    unchanged. The learner's `test_` functions run after the program, and again with
+    "broken versions" of the code (`tests_catch`): a test only counts when it fails on a
+    real bug, so a test that always passes, or one missing the empty-list case, is caught.
+87. **Level 29's single bug.** "A test that passes for the wrong reason" is a test with
+    the empty-list case missing; the learner adds the case and then fixes average().
+    Counted as one bug (the missing edge case), as the curriculum asks.
+88. **Level 30 is the only multi-bug Fix** (missing self, `>` instead of `>=` at a limit,
+    a missing return), as the curriculum says.
+89. **Optional lessons and projects live in content/extras/.** They have `kind` and
+    `after`, never join the Next level chain and appear in two labeled sections in Learn.
+    Optional lessons are always playable ("best after Level 28") and never block
+    anything. Projects unlock when the level they build on is completed, as the
+    curriculum's "Unlocks after" column says. Their ids are X1, X2 and P1 to P4.
+90. **Checks before assert.** Sensor Log Check (after Level 20), Lab Data Cleaner and
+    Expense Tracker (after Level 25) come before assert is taught, so their "tests" are
+    `check_` functions that give back True when the code works; the same runner checks
+    them against broken versions. Survey Summarizer (after Level 30) uses assert tests.
+91. **Project stages carry the learner's code.** Each project has three write stages; a
+    stage starts from the learner's own code of the stage before (`carry_code`), so a
+    project grows like a real program. Each stage still has two accepted solutions and
+    four hint steps.
+92. **Concepts of the optional lessons.** They are in the inventory as introduced by X1
+    and X2. The core path treats them as never taught, and an optional lesson may use
+    everything up to Level 28 plus its own features.
+93. **The completion screen** says what the 30 levels covered as "Python foundations"
+    and "Selected intermediate skills", and names what is still ahead (packages and
+    virtual environments, larger codebases, a debugger, decorators, generators, type
+    hints) and the graduation mission outside the game, instead of claiming mastery of
+    the language.
+94. **File checks ignore line endings.** csv.writer writes `\r\n`; a file check compares
+    text with `\r\n` and `\n` treated the same.
+

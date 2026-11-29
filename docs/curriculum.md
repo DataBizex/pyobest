@@ -177,6 +177,13 @@ normal Python project ("In Real Python" export).
 
 ---
 
+How they are built: projects are content files in `src/pyobest/content/extras/` with three
+stages each (every stage starts from the learner's own code of the stage before), staged
+checks, four hint steps and two accepted solutions per stage, and the "Save as .py"
+export. Projects that come before Level 29 (where assert is taught) use check_ functions
+that give back True instead of assert tests; Pyobest runs them against broken versions of
+the learner's code too.
+
 ## Graduation mission (after Level 30)
 
 An epilogue mission takes the learner out of the game: install Python and VS Code, open
