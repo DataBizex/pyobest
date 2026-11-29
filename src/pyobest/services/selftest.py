@@ -13,7 +13,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from pyobest.content.loader import all_levels
+from pyobest.content.loader import all_content
 from pyobest.content.models import Level
 from pyobest.engine.sandbox import RunRequest, run_code
 from pyobest.services.grading import grade
@@ -31,7 +31,7 @@ def check_levels(levels: Iterable[Level] | None = None) -> tuple[int, list[Probl
     with their expected feedback. Returns (attempts checked, problems)."""
     checked = 0
     problems: list[Problem] = []
-    for level in levels if levels is not None else all_levels():
+    for level in levels if levels is not None else all_content():
         for ch in level.challenges:
             for i, solution in enumerate(ch.solutions + [ch.hints.solution]):
                 checked += 1
@@ -123,7 +123,7 @@ def run_self_test(
     frozen = bool(getattr(sys, "frozen", False))
     say(f"Pyobest {__version__} self-test ({'frozen build' if frozen else 'source'})")
     wanted = {x.strip().upper() for x in only} if only else None
-    levels = [lv for lv in all_levels() if wanted is None or lv.id in wanted]
+    levels = [lv for lv in all_content() if wanted is None or lv.id in wanted]
     say(f"Levels: {', '.join(lv.id for lv in levels) or 'none'}")
     worker_checks, problems = check_worker()
     level_checks, level_problems = check_levels(levels)

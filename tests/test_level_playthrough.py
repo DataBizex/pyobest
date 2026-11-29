@@ -140,7 +140,8 @@ def test_levels_chain_in_curriculum_order_with_next_level(qtbot, window):
     assert sorted(PLANNED) == list(range(1, 31))
     assert set(available) <= set(PLANNED)
     assert available == list(range(1, len(available) + 1))  # no gaps from Level 1 on
-    assert {lv.id for lv in all_levels()} == set(window.learn.level_buttons)
+    core_buttons = {lid for lid in window.learn.level_buttons if lid.startswith("L")}
+    assert {lv.id for lv in all_levels()} == core_buttons
 
     window.learn.level_buttons["L01"].click()
     seen = []
@@ -150,8 +151,8 @@ def test_levels_chain_in_curriculum_order_with_next_level(qtbot, window):
         seen.append(screen.level.number)
         screen.show_result()
         next_btn = screen.result_page.next_btn
-        if not next_btn.isVisibleTo(screen.result_page):
-            break
+        if next_btn.text() == "What you can do now ▶":
+            break  # Level 30 leads to the completion screen, not to an optional lesson
         next_btn.click()
         assert window.level_screen is not screen
     assert seen == available

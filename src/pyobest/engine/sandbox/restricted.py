@@ -54,6 +54,7 @@ SAFE_BUILTIN_NAMES = [
     "zip",
     "object",
     "id",
+    "repr",
     "True",
     "False",
     "None",

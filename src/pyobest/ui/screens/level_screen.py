@@ -55,9 +55,7 @@ class LevelScreen(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
         self.header = Header()
-        self.header.set_level(
-            f"Level {level.number}: {level.title}", level.objective, level.mastery_text
-        )
+        self.header.set_level(level.display_title, level.objective, level.mastery_text)
         layout.addWidget(self.header)
         self.stack = QStackedWidget()
         layout.addWidget(self.stack, 1)
@@ -127,11 +125,21 @@ class LevelScreen(QWidget):
         n = self.session.challenge_index + 1
         total = len(self.level.challenges)
         state = self.session.current
+        starter = ch.starter
+        if ch.carry_code and self.session.challenge_index > 0:
+            # A project stage starts from the learner's own code of the previous stage.
+            before = self.level.challenges[self.session.challenge_index - 1]
+            starter = self.session.challenges[before.id].last_code or ch.starter
+        heading = (
+            f"Stage {n} of {total}"
+            if self.level.kind == "project"
+            else f"Challenge {n} of {total} • {KIND_NAMES[ch.kind]}"
+        )
         self.workspace.configure(
-            f"Challenge {n} of {total} • {KIND_NAMES[ch.kind]}",
+            heading,
             ch.title,
             ch.instructions,
-            state.last_code or ch.starter,
+            state.last_code or starter,
             starting=bool(ch.setup.strip()),
         )
         self.workspace.next_btn.setText(
@@ -186,6 +194,10 @@ class LevelScreen(QWidget):
 
     def set_next_level(self, title: str | None) -> None:
         self.result_page.set_next(title)
+
+    def set_finale(self) -> None:
+        """After the last core level, the result page leads to the completion screen."""
+        self.result_page.set_finale()
 
     @property
     def current_challenge(self) -> Challenge:

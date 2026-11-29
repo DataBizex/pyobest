@@ -159,8 +159,9 @@ def test_every_level_in_order_is_reachable_and_completable(qtbot, window, store)
         seen.append(screen.level.number)
         total = play_open_level(qtbot, window, total)
         next_btn = screen.result_page.next_btn
-        if not next_btn.isVisibleTo(screen.result_page):
-            break
+        assert next_btn.isVisibleTo(screen.result_page)
+        if next_btn.text() == "What you can do now ▶":
+            break  # the last core level leads to the completion screen
         assert next_btn.text().startswith("Next level:")
         next_btn.click()
         assert window.level_screen is not screen
@@ -169,7 +170,12 @@ def test_every_level_in_order_is_reachable_and_completable(qtbot, window, store)
     assert seen == list(range(1, count + 1))
     per_level = XP_PREDICT + 3 * XP_CHALLENGE
     assert total == store.total_xp() == count * per_level
-    window.level_screen.result_page.back_to_levels.emit()
+    next_btn.click()
+    assert window.learn_stack.currentWidget() is window.completion
+    assert window.completion.summary.text().startswith(
+        f"{count} of {count} core levels completed, {count * per_level} XP."
+    )
+    window.completion.back_to_levels.emit()
     window.navigate("progress")
     assert window.progress_page.summary.text().endswith(f"{count * per_level} XP in total")
     table = window.progress_page.table

@@ -35,7 +35,12 @@ version = { attr = "pyobest.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-pyobest = ["content/levels/*.json", "content/concepts.json", "audio/sounds/*.wav"]
+pyobest = [
+    "content/levels/*.json",
+    "content/extras/*.json",
+    "content/concepts.json",
+    "audio/sounds/*.wav",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

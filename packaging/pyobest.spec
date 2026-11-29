@@ -70,6 +70,7 @@ version_file.write_text(str(version_info), encoding="utf-8")
 # (next to the modules, as in the source tree).
 datas = [
     (str(SRC / "pyobest" / "content" / "levels" / "*.json"), "pyobest/content/levels"),
+    (str(SRC / "pyobest" / "content" / "extras" / "*.json"), "pyobest/content/extras"),
     (str(SRC / "pyobest" / "audio" / "sounds" / "*.wav"), "pyobest/audio/sounds"),
 ]
 

@@ -171,6 +171,8 @@ class Challenge(_Strict):
     wrong_attempts: list[WrongAttempt] = Field(default_factory=list)
     success_text: str = "Correct!"
     inputs: list[str] = Field(default_factory=list)
+    # Project stages: start from the learner's code of the previous stage.
+    carry_code: bool = False
     # Virtual lab files the challenge starts with: {name: text}.
     files: dict[str, str] = Field(default_factory=dict)
 
@@ -234,6 +236,19 @@ class Level(_Strict):
     boss: bool = False
     # The earlier concept this level reviews (docs/curriculum.md, Review column).
     review: str = ""
+    # "core" levels form the path from 1 to 30; "optional" lessons and "projects" sit
+    # beside it (content/extras/) and never block progression. ``after`` is the core
+    # level they build on (projects unlock when it is completed).
+    kind: Literal["core", "optional", "project"] = "core"
+    after: int = 0
+
+    @property
+    def display_title(self) -> str:
+        if self.kind == "optional":
+            return f"Optional lesson: {self.title}"
+        if self.kind == "project":
+            return f"Project: {self.title}"
+        return f"Level {self.number}: {self.title}"
 
     def challenge(self, kind_or_id: str) -> Challenge:
         for ch in self.challenges:

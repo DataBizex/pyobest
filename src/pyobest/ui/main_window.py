@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from pyobest.audio.service import AudioService
-from pyobest.content.loader import all_levels, load_level
+from pyobest.content.loader import all_content, all_levels, load_level
 from pyobest.content.models import Level
 from pyobest.data.progress import ProgressStore
 from pyobest.data.settings import (
@@ -28,6 +28,7 @@ from pyobest.data.settings import (
 )
 from pyobest.services.level_session import LevelSession
 from pyobest.services.playtest import PlaytestLog
+from pyobest.ui.screens.completion_screen import CompletionScreen
 from pyobest.ui.screens.learn_screen import LearnScreen
 from pyobest.ui.screens.level_screen import LevelScreen
 from pyobest.ui.screens.progress_screen import ProgressScreen
@@ -114,6 +115,9 @@ class MainWindow(QMainWindow):
         self.learn = LearnScreen()
         self.learn.open_level.connect(self.open_level)
         self.learn_stack.addWidget(self.learn)
+        self.completion = CompletionScreen()
+        self.completion.back_to_levels.connect(self.close_completion)
+        self.learn_stack.addWidget(self.completion)
         self.practice = _placeholder(
             "Practice Lab",
             "⏳ Coming soon: a free editor to try any Python you like, with the same replay stage.",
@@ -192,7 +196,7 @@ class MainWindow(QMainWindow):
 
     def refresh_marks(self) -> None:
         """Completion marks and mastery from the store: Learn cards and the open level."""
-        for level in all_levels():
+        for level in all_content():
             row = self.store.level_status(level.id)
             self.learn.set_progress(
                 level.id,
@@ -200,6 +204,12 @@ class MainWindow(QMainWindow):
                 bool(row and row["solution_viewed"]),
                 self.store.mastery(level.id),
             )
+        # Projects unlock when the core level they build on is completed.
+        core = {lv.number: lv.id for lv in all_levels()}
+        for level in all_content():
+            if level.kind == "project":
+                row = self.store.level_status(core.get(level.after, ""))
+                self.learn.set_unlocked(level.id, bool(row and row["completed"]))
         if self.level_screen is not None:
             self.level_screen.set_mastery(self.store.mastery(self.level_screen.level.id))
 
@@ -270,11 +280,27 @@ class MainWindow(QMainWindow):
         if following is not None:
             screen.set_next_level(following.title)
             screen.next_level.connect(lambda lid=following.id: self.open_level(lid))
+        elif screen.level.kind == "core" and all_levels()[-1].id == level_id:
+            screen.set_finale()
+            screen.next_level.connect(self.show_completion)
         self.level_screen = screen
         self.learn_stack.addWidget(screen)
         self.learn_stack.setCurrentWidget(screen)
         self.navigate("learn")
         return screen
+
+    def show_completion(self) -> CompletionScreen:
+        """The short summary after the last core level."""
+        self.close_level()
+        core = all_levels()
+        done = sum(1 for lv in core if (row := self.store.level_status(lv.id)) and row["completed"])
+        self.completion.set_stats(done, len(core), self.store.total_xp())
+        self.learn_stack.setCurrentWidget(self.completion)
+        self.navigate("learn")
+        return self.completion
+
+    def close_completion(self) -> None:
+        self.learn_stack.setCurrentWidget(self.learn)
 
     @staticmethod
     def next_level_after(level_id: str) -> Level | None:

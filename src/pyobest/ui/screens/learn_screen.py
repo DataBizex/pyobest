@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QGridLayout, QScrollArea, QVBoxLayout, QWidget
 
-from pyobest.content.loader import all_levels
+from pyobest.content.loader import all_levels, extra_levels
 from pyobest.core import theme
 from pyobest.data.progress import MASTERY_LABELS
 from pyobest.ui.widgets.common import button, label, panel
@@ -93,6 +93,55 @@ class LearnScreen(QWidget):
                 soon = label("⏳ Coming soon", "Muted")
                 cl.addWidget(soon)
             grid.addWidget(card, i // 3, i % 3)
+        row = (len(PLANNED) + 2) // 3
+        self.locks: dict[str, object] = {}
+        sections = (
+            (
+                "optional",
+                "Optional extra lessons",
+                "Extra practice beside the main path. They never block progression; "
+                "skip them, or come back any time.",
+            ),
+            (
+                "project",
+                "Practical projects",
+                "Bigger programs that combine several zones, in stages. Each project "
+                "unlocks when you complete the level it builds on.",
+            ),
+        )
+        for kind, heading, text in sections:
+            extras = [lv for lv in extra_levels() if lv.kind == kind]
+            if not extras:
+                continue
+            grid.addWidget(label(heading, "Heading"), row, 0, 1, 3)
+            grid.addWidget(label(text, "Muted"), row + 1, 0, 1, 3)
+            row += 2
+            for i, level in enumerate(extras):
+                card = panel()
+                cl = QVBoxLayout(card)
+                cl.setContentsMargins(16, 14, 16, 14)
+                tag = (
+                    f"Optional · best after Level {level.after}"
+                    if kind == "optional"
+                    else f"Project · after Level {level.after}"
+                )
+                cl.addWidget(label(tag, "Muted"))
+                cl.addWidget(label(level.title, "Heading"))
+                cl.addWidget(label(level.objective))
+                status = label("", wrap=False)
+                cl.addWidget(status)
+                btn = button("Play ▶", primary=True)
+                btn.clicked.connect(lambda _=False, lid=level.id: self.open_level.emit(lid))
+                cl.addWidget(btn)
+                if kind == "project":
+                    lock = label(f"🔒 Unlocks when Level {level.after} is completed", "Muted")
+                    cl.addWidget(lock)
+                    self.locks[level.id] = lock
+                    btn.setEnabled(False)
+                self.level_buttons[level.id] = btn
+                self._cards[level.id] = status
+                grid.addWidget(card, row + i // 3, i % 3)
+            row += (len(extras) + 2) // 3
 
     def set_progress(
         self, level_id: str, completed: bool, solution_viewed: bool, mastery: str
@@ -108,6 +157,15 @@ class LearnScreen(QWidget):
         status.setText("   ".join(parts))  # type: ignore[attr-defined]
         color = theme.SUCCESS if completed else theme.MUTED
         status.setStyleSheet(f"color: {color};")  # type: ignore[attr-defined]
+
+    def set_unlocked(self, level_id: str, unlocked: bool) -> None:
+        """A project's Play button and lock note (projects unlock after their level)."""
+        btn = self.level_buttons.get(level_id)
+        lock = self.locks.get(level_id)
+        if btn is not None:
+            btn.setEnabled(unlocked)  # type: ignore[attr-defined]
+        if lock is not None:
+            lock.setVisible(not unlocked)  # type: ignore[attr-defined]
 
     def status_text(self, level_id: str) -> str:
         status = self._cards.get(level_id)

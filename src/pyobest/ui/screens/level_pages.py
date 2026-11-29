@@ -243,6 +243,10 @@ class ResultPage(QWidget):
         if title is not None:
             self.next_btn.setText(f"Next level: {title} ▶")
 
+    def set_finale(self) -> None:
+        self.next_btn.setVisible(True)
+        self.next_btn.setText("What you can do now ▶")
+
     def show_session(self, session: LevelSession) -> None:
         while self.inner.count():
             item = self.inner.takeAt(0)
