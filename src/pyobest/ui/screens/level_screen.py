@@ -142,9 +142,8 @@ class LevelScreen(QWidget):
             state.last_code or starter,
             starting=bool(ch.setup.strip()),
         )
-        self.workspace.next_btn.setText(
-            "Next challenge ▶" if n < total else "See it in real Python ▶"
-        )
+        step = "Next stage ▶" if self.level.kind == "project" else "Next challenge ▶"
+        self.workspace.next_btn.setText(step if n < total else "See it in real Python ▶")
         self.workspace.next_btn.setEnabled(state.passed)
         self.workspace.hint_btn.setText(
             "? Ask Byte for a hint"
