@@ -1,0 +1,230 @@
+{
+  "id": "P1",
+  "number": 20,
+  "kind": "project",
+  "after": 20,
+  "title": "Sensor Log Check",
+  "objective": "A mini project after the Function Forge: read a short sensor log, remove faulty readings, summarize the rest with functions, and add two checks that prove your functions work.",
+  "concepts": [
+    "a small program in stages",
+    "functions working together",
+    "checks that prove code works"
+  ],
+  "scene": "machine_forge",
+  "mastery_text": "Project: check a sensor log",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Your first project, Pixel. A real sensor log, with real faults. Three stages: read it, summarize it, then prove it works."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Functions all the way. One job each."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "A working log checker with its own checks. Save it as a .py file: it runs outside Pyobest too."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "The log",
+      "text": "The sensor writes one reading per line. Some lines are faulty: ERR, an empty line, or a value outside -50 to 150 degrees (like -999, which the sensor writes when it fails).",
+      "code": "log = \"\"\"21.5\n22.0\nERR\n23.5\n\n-999\n22.5\n150.5\"\"\""
+    },
+    {
+      "title": "Three stages",
+      "text": "Stage 1: parse_log(text) gives back the good readings as floats. Stage 2: summarize(readings) gives back a dictionary with count, low, high and mean. Stage 3: two check functions that give back True when your functions work. Each stage starts from your code of the stage before.",
+      "code": ""
+    },
+    {
+      "title": "Checks you can run",
+      "text": "A check is a function that gives back True when the code works, for example: def check_parse(): return parse_log(\"1.5\") == [1.5]. Pyobest runs your check_ functions, and also runs them against broken versions of your code to see whether they notice. (In Level 29 you will write the same kind of checks with assert.)",
+      "code": ""
+    }
+  ],
+  "predict": {
+    "code": "line = \" 22.5 \"\nprint(float(line.strip()) + 1)",
+    "question": "What does this program print?",
+    "options": [
+      "23.5",
+      "22.51",
+      "An error",
+      " 22.5 1"
+    ],
+    "answer": 0,
+    "explanation": "strip() removes the spaces, float() turns \"22.5\" into a number, and adding 1 gives 23.5."
+  },
+  "challenges": [
+    {
+      "id": "stage1",
+      "kind": "write",
+      "title": "Read the log",
+      "instructions": "Write parse_log(text): split the text into lines, strip each line, skip empty lines and ERR, turn the rest into floats, and keep only values from -50 to 150. Then readings = parse_log(log) should be [21.5, 22.0, 23.5, 22.5].",
+      "starter": "# stage 1: parse_log(text)\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "parse_log",
+          "args": [
+            "1.5\nERR\n\n-999\n200"
+          ],
+          "value": [
+            1.5
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "readings",
+          "value": [
+            21.5,
+            22.0,
+            23.5,
+            22.5
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "Two kinds of faults: lines that are not numbers, and numbers that are impossible.",
+        "pointer": "Loop over text.split(\"\\n\"). continue past \"\" and \"ERR\", then float() the line and append it only if -50 <= value <= 150.",
+        "partial": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if ___:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n",
+        "solution": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n"
+      },
+      "solutions": [
+        "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n",
+        "def parse_log(text):\n    lines = [line.strip() for line in text.split(\"\\n\")]\n    values = [float(line) for line in lines if line not in (\"\", \"ERR\")]\n    return [v for v in values if v >= -50 and v <= 150]\n\nreadings = parse_log(log)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n",
+          "expected_feedback": "parse_log('1.5\\nERR\\n\\n-999\\n200') should give back [1.5], but it gives back [1.5, -999.0, 200.0].",
+          "note": "impossible values kept"
+        },
+        {
+          "code": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n",
+          "expected_feedback": "float() could not turn that text into a number.",
+          "note": "ERR and empty lines not skipped"
+        }
+      ],
+      "success_text": "Only good readings are left!",
+      "carry_code": false,
+      "setup": "log = \"\"\"21.5\n22.0\nERR\n23.5\n\n-999\n22.5\n150.5\"\"\""
+    },
+    {
+      "id": "stage2",
+      "kind": "write",
+      "title": "Summarize",
+      "instructions": "Add summarize(readings): it gives back a dictionary with \"count\" (how many), \"low\" (smallest), \"high\" (biggest) and \"mean\" (the average, rounded to 1 decimal). Then summary = summarize(readings).",
+      "starter": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\n# stage 2: summarize(readings)\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "summarize",
+          "args": [
+            [
+              1.0,
+              3.0
+            ]
+          ],
+          "value": {
+            "count": 2,
+            "low": 1.0,
+            "high": 3.0,
+            "mean": 2.0
+          }
+        },
+        {
+          "type": "var_equals",
+          "name": "summary",
+          "value": {
+            "count": 4,
+            "low": 21.5,
+            "high": 23.5,
+            "mean": 22.4
+          }
+        }
+      ],
+      "hints": {
+        "clue": "len(), min() and max() do three of the four jobs.",
+        "pointer": "Add up the readings in a loop (or with sum()), divide by len(readings) and round(..., 1). Give back a dictionary with the four keys.",
+        "partial": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": ___,\n    }\n\nsummary = summarize(readings)\n",
+        "solution": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n"
+      },
+      "solutions": [
+        "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n",
+        "def parse_log(text):\n    lines = [line.strip() for line in text.split(\"\\n\")]\n    values = [float(line) for line in lines if line not in (\"\", \"ERR\")]\n    return [v for v in values if v >= -50 and v <= 150]\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = sum(readings)\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": total / len(readings),\n    }\n\nsummary = summarize(readings)\n",
+          "expected_feedback": "'summary' should be {'count': 4, 'low': 21.5, 'high': 23.5, 'mean': 22.4}, but it is {'count': 4, 'low': 21.5, 'high': 23.5, 'mean': 22.375}.",
+          "note": "not rounded"
+        },
+        {
+          "code": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": max(readings),\n        \"high\": min(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n",
+          "expected_feedback": "summarize([1.0, 3.0]) should give back",
+          "note": "low and high swapped"
+        }
+      ],
+      "success_text": "The log is summarized!",
+      "carry_code": true,
+      "setup": "log = \"\"\"21.5\n22.0\nERR\n23.5\n\n-999\n22.5\n150.5\"\"\""
+    },
+    {
+      "id": "stage3",
+      "kind": "write",
+      "title": "Prove it works",
+      "instructions": "Add two checks: check_parse() gives back True when parse_log() skips ERR, empty lines and impossible values (try \"1.5\\nERR\\n\\n-999\\n200\", which should give [1.5]), and check_summary() gives back True when summarize([1.0, 3.0]) is right. Both must be True for your code, and each must notice when its function is broken.",
+      "starter": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n\n# stage 3: check_parse() and check_summary()\n",
+      "checks": [
+        {
+          "type": "tests_pass",
+          "name": "check_",
+          "count": 2
+        },
+        {
+          "type": "tests_catch",
+          "name": "check_",
+          "patch": "def parse_log(text):\n    return [float(x) for x in text.split(\"\\n\") if x.strip() not in (\"\", \"ERR\")]\n",
+          "text": "parse_log() keeps impossible values such as -999"
+        },
+        {
+          "type": "tests_catch",
+          "name": "check_",
+          "patch": "def summarize(readings):\n    return {\"count\": len(readings), \"low\": min(readings), \"high\": max(readings), \"mean\": sum(readings)}\n",
+          "text": "summarize() gives back the total as the mean"
+        }
+      ],
+      "hints": {
+        "clue": "A check compares a function's answer for a small input with the answer you worked out by hand.",
+        "pointer": "def check_parse(): return parse_log(\"1.5\\nERR\\n\\n-999\\n200\") == [1.5]. Do the same for summarize([1.0, 3.0]) with the full dictionary you expect.",
+        "partial": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n\ndef check_parse():\n    return parse_log(\"1.5\\nERR\\n\\n-999\\n200\") == [1.5]\n\ndef check_summary():\n    return ___\n",
+        "solution": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n\ndef check_parse():\n    return parse_log(\"1.5\\nERR\\n\\n-999\\n200\") == [1.5]\n\ndef check_summary():\n    return summarize([1.0, 3.0]) == {\"count\": 2, \"low\": 1.0, \"high\": 3.0, \"mean\": 2.0}\n"
+      },
+      "solutions": [
+        "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n\ndef check_parse():\n    return parse_log(\"1.5\\nERR\\n\\n-999\\n200\") == [1.5]\n\ndef check_summary():\n    return summarize([1.0, 3.0]) == {\"count\": 2, \"low\": 1.0, \"high\": 3.0, \"mean\": 2.0}\n",
+        "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n\ndef check_parse():\n    good = parse_log(\"10\\nERR\\n-999\")\n    return good == [10.0]\n\ndef check_summary():\n    result = summarize([2.0, 4.0, 6.0])\n    return result[\"mean\"] == 4.0 and result[\"low\"] == 2.0 and result[\"high\"] == 6.0\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n\ndef check_parse():\n    return parse_log(\"1.5\") == [1.5]\n\ndef check_summary():\n    return summarize([1.0, 3.0])[\"count\"] == 2\n",
+          "expected_feedback": "Your tests all pass even when parse_log() keeps impossible values such as -999.",
+          "note": "checks that try only the easy cases"
+        },
+        {
+          "code": "def parse_log(text):\n    readings = []\n    for line in text.split(\"\\n\"):\n        line = line.strip()\n        if line == \"\" or line == \"ERR\":\n            continue\n        value = float(line)\n        if -50 <= value <= 150:\n            readings.append(value)\n    return readings\n\nreadings = parse_log(log)\n\ndef summarize(readings):\n    total = 0\n    for r in readings:\n        total = total + r\n    return {\n        \"count\": len(readings),\n        \"low\": min(readings),\n        \"high\": max(readings),\n        \"mean\": round(total / len(readings), 1),\n    }\n\nsummary = summarize(readings)\n\ndef check_parse():\n    return parse_log(\"1.5\\nERR\\n\\n-999\\n200\") == [1.5]\n",
+          "expected_feedback": "Write at least 2 test functions (names that start with check_).",
+          "note": "only one check"
+        }
+      ],
+      "success_text": "Your project proves itself! Save it as a .py file and run it anywhere.",
+      "carry_code": true,
+      "setup": "log = \"\"\"21.5\n22.0\nERR\n23.5\n\n-999\n22.5\n150.5\"\"\""
+    }
+  ],
+  "real_python_tip": "In real Python, this little project already has the shape of real tools: small functions with one job each, and checks that prove they work. Once you know assert (Level 29), these checks become tests that pytest can run. Save the project with \"Save as .py\" and run it with python sensor_log.py."
+}

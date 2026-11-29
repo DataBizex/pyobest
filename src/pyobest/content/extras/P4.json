@@ -1,0 +1,210 @@
+{
+  "id": "P4",
+  "number": 30,
+  "kind": "project",
+  "after": 30,
+  "title": "Survey Summarizer",
+  "objective": "A project after the Robot Academy: a Survey class that counts answers, finds the most common ones and prints a summary table, with tests for its rules.",
+  "concepts": [
+    "a class with clear rules",
+    "ranking with a key",
+    "a summary table",
+    "tests with assert"
+  ],
+  "scene": "blueprint_hall",
+  "mastery_text": "Project: summarize a survey",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "The city asked its robots one question: which language should every new robot learn first? Let's count the answers, Pixel."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Python, I hope. Let's count properly first."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "A tested Survey class with a ranking and a table. That's a real, reusable piece of software."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "The answers",
+      "text": "People type answers in different ways: \" python\", \"Python\" and \"python \" are the same answer. The survey must count them together.",
+      "code": "answers = [\"Python\", \" python\", \"Rust\", \"JS\", \"python \", \"rust\", \"Go\"]"
+    },
+    {
+      "title": "Three stages",
+      "text": "Stage 1: a Survey class whose add() cleans and counts answers. Stage 2: most_common(n) and table(). Stage 3: tests with assert for the cleaning and the tie rule. Each stage starts from your code of the stage before.",
+      "code": ""
+    }
+  ],
+  "predict": {
+    "code": "counts = {\"rust\": 2, \"js\": 1, \"go\": 1}\nprint(sorted(counts.items(), key=lambda p: (-p[1], p[0]))[1])",
+    "question": "What does this program print?",
+    "options": [
+      "('go', 1)",
+      "('js', 1)",
+      "('rust', 2)",
+      "('go', 1), ('js', 1)"
+    ],
+    "answer": 0,
+    "explanation": "The key sorts by count, highest first, and ties by name: rust, go, js. Position 1 is ('go', 1)."
+  },
+  "challenges": [
+    {
+      "id": "stage1",
+      "kind": "write",
+      "title": "Count the answers",
+      "instructions": "Write a class Survey: __init__ starts self.counts as an empty dictionary, and add(answer) cleans the answer (strip, lower case) and adds 1 to its count. Make survey = Survey() and add every answer.",
+      "starter": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    # add(self, answer)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "survey.counts",
+          "value": {
+            "python": 3,
+            "rust": 2,
+            "js": 1,
+            "go": 1
+          }
+        }
+      ],
+      "hints": {
+        "clue": "Clean first, then count, so all spellings of an answer land on one key.",
+        "pointer": "In add(): key = answer.strip().lower(), then self.counts[key] = self.counts.get(key, 0) + 1.",
+        "partial": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = ___\n        self.counts[key] = self.counts.get(key, 0) + 1\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\n",
+        "solution": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\n"
+      },
+      "solutions": [
+        "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\n",
+        "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.lower().strip()\n        if key in self.counts:\n            self.counts[key] = self.counts[key] + 1\n        else:\n            self.counts[key] = 1\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\n",
+          "expected_feedback": "'survey.counts' should be {'python': 3, 'rust': 2, 'js': 1, 'go': 1}, but it is {'python': 1, ' python': 1, 'rust': 2, 'js': 1, 'python ': 1, 'go': 1}.",
+          "note": "spaces not stripped"
+        },
+        {
+          "code": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = 1\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\n",
+          "expected_feedback": "'survey.counts' should be",
+          "note": "every count stays 1"
+        }
+      ],
+      "success_text": "Every answer counted once, cleanly!",
+      "carry_code": false,
+      "setup": "answers = [\"Python\", \" python\", \"Rust\", \"JS\", \"python \", \"rust\", \"Go\"]"
+    },
+    {
+      "id": "stage2",
+      "kind": "write",
+      "title": "Rank and table",
+      "instructions": "Add most_common(self, n): the n most common (answer, count) pairs, highest count first, and ties in name order. Add table(self): one line \"answer: count\" per answer in that order. Then report = survey.table().",
+      "starter": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\n\n# stage 2: most_common(n) and table() inside the class, then report\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "survey.most_common",
+          "args": [
+            2
+          ],
+          "value": [
+            [
+              "python",
+              3
+            ],
+            [
+              "rust",
+              2
+            ]
+          ],
+          "value_type": "tuple_list"
+        },
+        {
+          "type": "var_equals",
+          "name": "report",
+          "value": "python: 3\nrust: 2\ngo: 1\njs: 1"
+        }
+      ],
+      "hints": {
+        "clue": "A tuple key sorts by two things: count (highest first), then name.",
+        "pointer": "sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0])) ranks them; slice [:n]. table() joins f\"{answer}: {count}\" lines with \"\\n\".",
+        "partial": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = ___\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n",
+        "solution": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n"
+      },
+      "solutions": [
+        "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n",
+        "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        by_name = sorted(self.counts.items())\n        ranked = sorted(by_name, key=lambda pair: pair[1], reverse=True)\n        return ranked[:n]\n\n    def table(self):\n        lines = []\n        for answer, count in self.most_common(len(self.counts)):\n            lines.append(answer + \": \" + str(count))\n        return \"\\n\".join(lines)\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: -pair[1])\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n",
+          "expected_feedback": "'report' should be 'python: 3\\nrust: 2\\ngo: 1\\njs: 1', but it is 'python: 3\\nrust: 2\\njs: 1\\ngo: 1'.",
+          "note": "ties not in name order"
+        },
+        {
+          "code": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n",
+          "expected_feedback": "survey.most_common(2) should give back [('python', 3), ('rust', 2)]",
+          "note": "least common first"
+        }
+      ],
+      "success_text": "Ranked and tabled!",
+      "carry_code": true,
+      "setup": "answers = [\"Python\", \" python\", \"Rust\", \"JS\", \"python \", \"rust\", \"Go\"]"
+    },
+    {
+      "id": "stage3",
+      "kind": "write",
+      "title": "Test the rules",
+      "instructions": "Add at least two test functions with assert: one that adding \" Python\" and \"python \" counts as the same answer, and one that most_common() breaks ties by name. They must pass on your Survey and fail on broken versions of it.",
+      "starter": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n\n# stage 3: test_ functions\n",
+      "checks": [
+        {
+          "type": "tests_pass",
+          "count": 2
+        },
+        {
+          "type": "tests_catch",
+          "patch": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        self.counts[answer] = self.counts.get(answer, 0) + 1\n\n    def most_common(self, n):\n        return sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))[:n]\n",
+          "text": "add() counts \" Python\" and \"python \" as different answers"
+        },
+        {
+          "type": "tests_catch",
+          "patch": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        return sorted(self.counts.items(), key=lambda pair: -pair[1])[:n]\n",
+          "text": "most_common() keeps ties in the order they were added"
+        }
+      ],
+      "hints": {
+        "clue": "Each test makes a fresh Survey, adds a few answers you chose, and asserts one rule.",
+        "pointer": "For the tie rule, add answers so that two have the same count and the later-added one comes first by name, for example b, a, c, c: most_common(2) must be [(\"c\", 2), (\"a\", 1)].",
+        "partial": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n\ndef test_add_cleans_answers():\n    s = Survey()\n    s.add(\" Python\")\n    s.add(\"python \")\n    assert s.counts == {\"python\": 2}\n\ndef test_most_common_breaks_ties_by_name():\n    s = Survey()\n    for answer in [\"b\", \"a\", \"c\", \"c\"]:\n        s.add(answer)\n    assert ___\n",
+        "solution": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n\ndef test_add_cleans_answers():\n    s = Survey()\n    s.add(\" Python\")\n    s.add(\"python \")\n    assert s.counts == {\"python\": 2}\n\ndef test_most_common_breaks_ties_by_name():\n    s = Survey()\n    for answer in [\"b\", \"a\", \"c\", \"c\"]:\n        s.add(answer)\n    assert s.most_common(2) == [(\"c\", 2), (\"a\", 1)]\n"
+      },
+      "solutions": [
+        "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n\ndef test_add_cleans_answers():\n    s = Survey()\n    s.add(\" Python\")\n    s.add(\"python \")\n    assert s.counts == {\"python\": 2}\n\ndef test_most_common_breaks_ties_by_name():\n    s = Survey()\n    for answer in [\"b\", \"a\", \"c\", \"c\"]:\n        s.add(answer)\n    assert s.most_common(2) == [(\"c\", 2), (\"a\", 1)]\n",
+        "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n\ndef test_cleaning():\n    s = Survey()\n    for answer in [\"GO\", \" go \"]:\n        s.add(answer)\n    assert s.counts[\"go\"] == 2\n\ndef test_ties():\n    s = Survey()\n    s.add(\"zig\")\n    s.add(\"ada\")\n    assert s.most_common(1) == [(\"ada\", 1)]\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n\ndef test_add():\n    s = Survey()\n    s.add(\"python\")\n    assert s.counts == {\"python\": 1}\n\ndef test_rank():\n    s = Survey()\n    s.add(\"a\")\n    s.add(\"a\")\n    s.add(\"b\")\n    assert s.most_common(1) == [(\"a\", 2)]\n",
+          "expected_feedback": "Your tests all pass even when add() counts",
+          "note": "tests without messy answers or ties"
+        },
+        {
+          "code": "class Survey:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, answer):\n        key = answer.strip().lower()\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def most_common(self, n):\n        ranked = sorted(self.counts.items(), key=lambda pair: (-pair[1], pair[0]))\n        return ranked[:n]\n\n    def table(self):\n        return \"\\n\".join(f\"{answer}: {count}\" for answer, count in self.most_common(len(self.counts)))\n\nsurvey = Survey()\nfor answer in answers:\n    survey.add(answer)\nreport = survey.table()\n\ndef test_add_cleans_answers():\n    s = Survey()\n    s.add(\" Python\")\n    s.add(\"python \")\n    assert s.counts == {\"Python\": 2}\n\ndef test_most_common_breaks_ties_by_name():\n    s = Survey()\n    for answer in [\"b\", \"a\", \"c\", \"c\"]:\n        s.add(answer)\n    assert s.most_common(2) == [(\"c\", 2), (\"a\", 1)]\n",
+          "expected_feedback": "test_add_cleans_answers: assert s.counts == {\"Python\": 2} failed",
+          "note": "the test expects the uncleaned key"
+        }
+      ],
+      "success_text": "A tested survey tool!",
+      "carry_code": true,
+      "setup": "answers = [\"Python\", \" python\", \"Rust\", \"JS\", \"python \", \"rust\", \"Go\"]"
+    }
+  ],
+  "real_python_tip": "In real Python, collections.Counter does the counting and Counter.most_common(n) the ranking, but writing them yourself once shows what they do. Put the class in its own file, the tests in test_survey.py, and run them with pytest; the exported script keeps both together so it runs on its own."
+}

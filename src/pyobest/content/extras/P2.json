@@ -1,0 +1,234 @@
+{
+  "id": "P2",
+  "number": 25,
+  "kind": "project",
+  "after": 25,
+  "title": "Lab Data Cleaner",
+  "objective": "A project after Glitch Labs: read a messy CSV of samples, fix the IDs and skip missing values, write a clean file and a short report, and add checks for your cleaning functions.",
+  "concepts": [
+    "cleaning a real-looking file",
+    "writing new files",
+    "functions with checks"
+  ],
+  "scene": "lab_shelves",
+  "mastery_text": "Project: clean a lab data file",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "A real cleaning job, Pixel: samples.csv is on the lab shelf, and it is a mess. Clean it, save it, report on it."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Strip, upper, skip what is missing. In that order."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "Clean data, a report, and checks that guard your cleaning rules. That's the job of a lab data engineer."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "The messy file",
+      "text": "samples.csv has a header line and one sample per line: an id, a lab letter and a value. Ids and labs have stray spaces and mixed case; some values are empty or n/a.",
+      "code": "id,lab,value\n s1 ,A,12.5\nS2,b,\ns3, a ,9.0"
+    },
+    {
+      "title": "Three stages",
+      "text": "Stage 1: clean_id() and parse_value(), then rows, a list of clean dictionaries, and skipped, the number of lines without a usable value. Stage 2: write clean.csv and report.txt. Stage 3: two check functions. Each stage starts from your code of the stage before.",
+      "code": ""
+    },
+    {
+      "title": "Checks",
+      "text": "check_clean_id() and check_parse_value() give back True when those functions follow the cleaning rules. Pyobest also runs them against broken versions of the functions, so they must really test the rules.",
+      "code": ""
+    }
+  ],
+  "predict": {
+    "code": "def parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nprint(parse_value(\"n/a\"))",
+    "question": "What does this program print?",
+    "options": [
+      "None",
+      "0.0",
+      "An error",
+      "n/a"
+    ],
+    "answer": 0,
+    "explanation": "float(\"n/a\") raises ValueError, the except block catches it and gives back None."
+  },
+  "challenges": [
+    {
+      "id": "stage1",
+      "kind": "write",
+      "title": "Clean the rows",
+      "instructions": "Write clean_id(text) (strip, then upper case) and parse_value(text) (a float, or None when the text is not a number). Read samples.csv with the csv module, skip the header, and build rows: one dictionary per line with \"id\", \"lab\" and \"value\", cleaned. Count the lines without a usable value in skipped.",
+      "starter": "import csv\n\n# stage 1: clean_id, parse_value, rows and skipped\n",
+      "checks": [
+        {
+          "type": "call_returns",
+          "name": "clean_id",
+          "args": [
+            "  s7 "
+          ],
+          "value": "S7"
+        },
+        {
+          "type": "var_equals",
+          "name": "rows",
+          "value": [
+            {
+              "id": "S1",
+              "lab": "A",
+              "value": 12.5
+            },
+            {
+              "id": "S3",
+              "lab": "A",
+              "value": 9.0
+            },
+            {
+              "id": "S5",
+              "lab": "B",
+              "value": 14.0
+            }
+          ]
+        },
+        {
+          "type": "var_equals",
+          "name": "skipped",
+          "value": 2
+        }
+      ],
+      "hints": {
+        "clue": "Clean every part, but check the value before you keep a row.",
+        "pointer": "parse_value() wraps float(text) in try/except ValueError and gives back None for bad text. In the loop, skip (and count) a row when parse_value() gives None; otherwise append a dictionary built with clean_id().",
+        "partial": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        ___\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n",
+        "solution": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n"
+      },
+      "solutions": [
+        "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n",
+        "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    text = text.strip()\n    if text.replace(\".\", \"\", 1).isdigit():\n        return float(text)\n    return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "import csv\n\ndef clean_id(text):\n    return text.upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n",
+          "expected_feedback": "clean_id('  s7 ') should give back 'S7', but it gives back '  S7 '.",
+          "note": "forgot strip()"
+        },
+        {
+          "code": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n",
+          "expected_feedback": "'skipped' should be 2, but it is 3.",
+          "note": "the header line counted as a bad sample"
+        }
+      ],
+      "success_text": "Clean rows, and the bad ones counted!",
+      "carry_code": false,
+      "files": {
+        "samples.csv": "id,lab,value\n s1 ,A,12.5\nS2,b,\ns3, a ,9.0\nS4,C,n/a\ns5,b,14.0\n"
+      }
+    },
+    {
+      "id": "stage2",
+      "kind": "write",
+      "title": "Write the clean file and the report",
+      "instructions": "Write clean.csv with the header id,lab,value and one line per clean row, like S1,A,12.5. Then write report.txt with three lines: rows: 3, skipped: 2 and mean: 11.8 (the mean value, rounded to 1 decimal).",
+      "starter": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\n# stage 2: clean.csv and report.txt\n",
+      "checks": [
+        {
+          "type": "file_equals",
+          "file": "clean.csv",
+          "value": "id,lab,value\nS1,A,12.5\nS3,A,9.0\nS5,B,14.0\n"
+        },
+        {
+          "type": "file_equals",
+          "file": "report.txt",
+          "value": "rows: 3\nskipped: 2\nmean: 11.8\n"
+        }
+      ],
+      "hints": {
+        "clue": "Two files, each opened with mode \"w\" in a with block.",
+        "pointer": "Write the header line first, then one f-string line per row with \\n at the end. For the report, work out the mean of row[\"value\"] and round(..., 1).",
+        "partial": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    ___\n",
+        "solution": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n"
+      },
+      "solutions": [
+        "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n",
+        "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\", newline=\"\") as f:\n    writer = csv.writer(f, lineterminator=\"\\n\")\n    writer.writerow([\"id\", \"lab\", \"value\"])\n    for row in rows:\n        writer.writerow([row[\"id\"], row[\"lab\"], row[\"value\"]])\n\ntotal = 0\nfor row in rows:\n    total = total + row[\"value\"]\nmean = round(total / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(\"rows: \" + str(len(rows)) + \"\\n\")\n    f.write(\"skipped: \" + str(skipped) + \"\\n\")\n    f.write(\"mean: \" + str(mean) + \"\\n\")\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n",
+          "expected_feedback": "'clean.csv' should hold",
+          "note": "no header line"
+        },
+        {
+          "code": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / 5, 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n",
+          "expected_feedback": "'report.txt' should hold 'rows: 3\\nskipped: 2\\nmean: 11.8\\n', but it holds 'rows: 3\\nskipped: 2\\nmean: 7.1\\n'.",
+          "note": "divided by every line, not by the clean rows"
+        }
+      ],
+      "success_text": "Clean file and report saved!",
+      "carry_code": true,
+      "files": {
+        "samples.csv": "id,lab,value\n s1 ,A,12.5\nS2,b,\ns3, a ,9.0\nS4,C,n/a\ns5,b,14.0\n"
+      }
+    },
+    {
+      "id": "stage3",
+      "kind": "write",
+      "title": "Guard the rules",
+      "instructions": "Add check_clean_id() and check_parse_value(): each gives back True when its function follows the cleaning rules (try \"  s7 \" for clean_id, and \"2.5\", \"n/a\" and \"\" for parse_value). They must be True for your code and notice broken versions.",
+      "starter": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n\n# stage 3: check_clean_id() and check_parse_value()\n",
+      "checks": [
+        {
+          "type": "tests_pass",
+          "name": "check_",
+          "count": 2
+        },
+        {
+          "type": "tests_catch",
+          "name": "check_",
+          "patch": "def clean_id(text):\n    return text.strip()\n",
+          "text": "clean_id() forgets upper()"
+        },
+        {
+          "type": "tests_catch",
+          "name": "check_",
+          "patch": "def parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return 0.0\n",
+          "text": "parse_value() turns bad text into 0.0"
+        }
+      ],
+      "hints": {
+        "clue": "Test the cases that broke the original file: spaces, lower case, n/a and empty values.",
+        "pointer": "return clean_id(\"  s7 \") == \"S7\", and for parse_value check a good value and that \"n/a\" and \"\" give None (with is None).",
+        "partial": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n\ndef check_clean_id():\n    return ___\n\ndef check_parse_value():\n    return parse_value(\"2.5\") == 2.5 and parse_value(\"n/a\") is None and parse_value(\"\") is None\n",
+        "solution": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n\ndef check_clean_id():\n    return clean_id(\"  s7 \") == \"S7\"\n\ndef check_parse_value():\n    return parse_value(\"2.5\") == 2.5 and parse_value(\"n/a\") is None and parse_value(\"\") is None\n"
+      },
+      "solutions": [
+        "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n\ndef check_clean_id():\n    return clean_id(\"  s7 \") == \"S7\"\n\ndef check_parse_value():\n    return parse_value(\"2.5\") == 2.5 and parse_value(\"n/a\") is None and parse_value(\"\") is None\n",
+        "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n\ndef check_clean_id():\n    good = clean_id(\" a1\") == \"A1\"\n    return good and clean_id(\"B2 \") == \"B2\"\n\ndef check_parse_value():\n    if parse_value(\"bad\") is not None:\n        return False\n    return parse_value(\"3\") == 3.0\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n\ndef check_clean_id():\n    return clean_id(\"S7\") == \"S7\"\n\ndef check_parse_value():\n    return parse_value(\"2.5\") == 2.5\n",
+          "expected_feedback": "Your tests all pass even when clean_id() forgets upper().",
+          "note": "checks that use only clean input"
+        },
+        {
+          "code": "import csv\n\ndef clean_id(text):\n    return text.strip().upper()\n\ndef parse_value(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nrows = []\nskipped = 0\nwith open(\"samples.csv\") as f:\n    reader = csv.reader(f)\n    next(reader)\n    for sample_id, lab, value in reader:\n        number = parse_value(value)\n        if number is None:\n            skipped = skipped + 1\n            continue\n        rows.append({\"id\": clean_id(sample_id), \"lab\": clean_id(lab), \"value\": number})\n\nwith open(\"clean.csv\", \"w\") as f:\n    f.write(\"id,lab,value\\n\")\n    for row in rows:\n        f.write(f\"{row['id']},{row['lab']},{row['value']}\\n\")\n\nmean = round(sum(row[\"value\"] for row in rows) / len(rows), 1)\nwith open(\"report.txt\", \"w\") as f:\n    f.write(f\"rows: {len(rows)}\\nskipped: {skipped}\\nmean: {mean}\\n\")\n\ndef check_clean_id():\n    return clean_id(\"  s7 \") == \"s7\"\n\ndef check_parse_value():\n    return parse_value(\"n/a\") is None\n",
+          "expected_feedback": "check_clean_id gave back False.",
+          "note": "a check expecting the wrong value"
+        }
+      ],
+      "success_text": "The cleaner is guarded by its checks!",
+      "carry_code": true,
+      "files": {
+        "samples.csv": "id,lab,value\n s1 ,A,12.5\nS2,b,\ns3, a ,9.0\nS4,C,n/a\ns5,b,14.0\n"
+      }
+    }
+  ],
+  "real_python_tip": "In real Python, the exported script first writes samples.csv next to itself, then cleans it exactly like here. For bigger files, csv.DictReader reads each row as a dictionary, and pandas cleans whole columns at once. Keep the cleaning rules in small functions with checks (or pytest tests), because real data always finds a new way to be messy."
+}

@@ -1,0 +1,298 @@
+{
+  "id": "P3",
+  "number": 25,
+  "kind": "project",
+  "after": 25,
+  "title": "Expense Tracker",
+  "objective": "A project after Glitch Labs: record expenses, total them by category and by month, save everything to JSON and load it back, with checks for your totals.",
+  "concepts": [
+    "records in a list of dictionaries",
+    "grouping and totals",
+    "saving and loading JSON",
+    "functions with checks"
+  ],
+  "scene": "lab_shelves",
+  "mastery_text": "Project: track expenses",
+  "story": {
+    "intro": [
+      {
+        "speaker": "Byte",
+        "text": "Even robots have expenses, Pixel: food for the lab mice, travel, books. Let's track them properly."
+      },
+      {
+        "speaker": "Pixel",
+        "text": "Record, total, save. And check the totals."
+      }
+    ],
+    "outro": [
+      {
+        "speaker": "Byte",
+        "text": "A tracker that saves to JSON and checks its own sums. Export it and track your real expenses with it."
+      }
+    ]
+  },
+  "lesson_cards": [
+    {
+      "title": "The data",
+      "text": "entries is a list of (date, category, amount) tuples. Dates are text like \"2026-03-15\", so the month is the first 7 characters: date[:7] gives \"2026-03\".",
+      "code": "entries = [(\"2026-03-02\", \"food\", 12.5), (\"2026-03-15\", \"travel\", 30.0), (\"2026-03-20\", \"food\", 7.5), (\"2026-04-01\", \"books\", 20.0), (\"2026-04-09\", \"food\", 10.0)]"
+    },
+    {
+      "title": "Three stages",
+      "text": "Stage 1: add_expense() and a list of expense dictionaries. Stage 2: totals_by(expenses, key) for \"category\" and \"month\". Stage 3: save to expenses.json, load it back, and two check functions. Each stage starts from your code of the stage before.",
+      "code": ""
+    }
+  ],
+  "predict": {
+    "code": "date = \"2026-03-15\"\nprint(date[:7])",
+    "question": "What does this program print?",
+    "options": [
+      "2026-03",
+      "2026-03-",
+      "03",
+      "2026"
+    ],
+    "answer": 0,
+    "explanation": "date[:7] takes the characters at positions 0 to 6: 2026-03."
+  },
+  "challenges": [
+    {
+      "id": "stage1",
+      "kind": "write",
+      "title": "Record the expenses",
+      "instructions": "Write add_expense(expenses, date, category, amount), which appends a dictionary with the keys \"date\", \"category\" and \"amount\" to expenses. Then start expenses as [] and add every entry with a loop.",
+      "starter": "# stage 1: add_expense() and expenses\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "expenses",
+          "value": [
+            {
+              "date": "2026-03-02",
+              "category": "food",
+              "amount": 12.5
+            },
+            {
+              "date": "2026-03-15",
+              "category": "travel",
+              "amount": 30.0
+            },
+            {
+              "date": "2026-03-20",
+              "category": "food",
+              "amount": 7.5
+            },
+            {
+              "date": "2026-04-01",
+              "category": "books",
+              "amount": 20.0
+            },
+            {
+              "date": "2026-04-09",
+              "category": "food",
+              "amount": 10.0
+            }
+          ]
+        }
+      ],
+      "hints": {
+        "clue": "One dictionary per entry, appended in order.",
+        "pointer": "add_expense() only appends {\"date\": date, \"category\": category, \"amount\": amount}. Unpack each entry in the loop: for date, category, amount in entries:.",
+        "partial": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    ___\n",
+        "solution": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n"
+      },
+      "solutions": [
+        "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n",
+        "def add_expense(expenses, date, category, amount):\n    record = {}\n    record[\"date\"] = date\n    record[\"category\"] = category\n    record[\"amount\"] = amount\n    expenses.append(record)\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n",
+          "expected_feedback": "'expenses' should be",
+          "note": "the category is missing"
+        },
+        {
+          "code": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nadd_expense(expenses, \"2026-03-02\", \"food\", 12.5)\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n",
+          "expected_feedback": "'expenses' should be",
+          "note": "the first expense added twice"
+        }
+      ],
+      "success_text": "Every expense is recorded!",
+      "carry_code": false,
+      "setup": "entries = [(\"2026-03-02\", \"food\", 12.5), (\"2026-03-15\", \"travel\", 30.0), (\"2026-03-20\", \"food\", 7.5), (\"2026-04-01\", \"books\", 20.0), (\"2026-04-09\", \"food\", 10.0)]"
+    },
+    {
+      "id": "stage2",
+      "kind": "write",
+      "title": "Totals by category and month",
+      "instructions": "Write totals_by(expenses, key): for key \"category\" it gives back a dictionary from category to total amount, and for key \"month\" from month (\"2026-03\") to total amount. Then by_category = totals_by(expenses, \"category\") and by_month = totals_by(expenses, \"month\").",
+      "starter": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\n# stage 2: totals_by(expenses, key)\n",
+      "checks": [
+        {
+          "type": "var_equals",
+          "name": "by_category",
+          "value": {
+            "food": 30.0,
+            "travel": 30.0,
+            "books": 20.0
+          }
+        },
+        {
+          "type": "var_equals",
+          "name": "by_month",
+          "value": {
+            "2026-03": 50.0,
+            "2026-04": 30.0
+          }
+        }
+      ],
+      "hints": {
+        "clue": "The same counting pattern as Level 14, with amounts instead of 1.",
+        "pointer": "For each expense pick the group: e[\"date\"][:7] for months, e[key] otherwise. Then totals[group] = totals.get(group, 0) + e[\"amount\"].",
+        "partial": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        ___\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n",
+        "solution": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n"
+      },
+      "solutions": [
+        "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n",
+        "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        if key == \"month\":\n            group = e[\"date\"][0:7]\n        else:\n            group = e[\"category\"]\n        if group not in totals:\n            totals[group] = 0\n        totals[group] = totals[group] + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:4] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n",
+          "expected_feedback": "'by_month' should be {'2026-03': 50.0, '2026-04': 30.0}, but it is {'2026': 80.0}.",
+          "note": "grouped by year"
+        },
+        {
+          "code": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n",
+          "expected_feedback": "'by_category' should be {'food': 30.0, 'travel': 30.0, 'books': 20.0}, but it is {'food': 10.0, 'travel': 30.0, 'books': 20.0}.",
+          "note": "replaced instead of added"
+        }
+      ],
+      "success_text": "Totals by category and month!",
+      "carry_code": true,
+      "setup": "entries = [(\"2026-03-02\", \"food\", 12.5), (\"2026-03-15\", \"travel\", 30.0), (\"2026-03-20\", \"food\", 7.5), (\"2026-04-01\", \"books\", 20.0), (\"2026-04-09\", \"food\", 10.0)]"
+    },
+    {
+      "id": "stage3",
+      "kind": "write",
+      "title": "Save, load and check",
+      "instructions": "Save {\"expenses\": expenses, \"by_category\": by_category} to expenses.json with the json module, load it back into loaded, and add two checks: check_by_category() and check_by_month() give back True when totals_by() groups a small sample correctly (for months, use dates from two different years).",
+      "starter": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n\n# stage 3: expenses.json, loaded, and two checks\n",
+      "checks": [
+        {
+          "type": "file_equals",
+          "file": "expenses.json",
+          "value": {
+            "expenses": [
+              {
+                "date": "2026-03-02",
+                "category": "food",
+                "amount": 12.5
+              },
+              {
+                "date": "2026-03-15",
+                "category": "travel",
+                "amount": 30.0
+              },
+              {
+                "date": "2026-03-20",
+                "category": "food",
+                "amount": 7.5
+              },
+              {
+                "date": "2026-04-01",
+                "category": "books",
+                "amount": 20.0
+              },
+              {
+                "date": "2026-04-09",
+                "category": "food",
+                "amount": 10.0
+              }
+            ],
+            "by_category": {
+              "food": 30.0,
+              "travel": 30.0,
+              "books": 20.0
+            }
+          }
+        },
+        {
+          "type": "var_equals",
+          "name": "loaded",
+          "value": {
+            "expenses": [
+              {
+                "date": "2026-03-02",
+                "category": "food",
+                "amount": 12.5
+              },
+              {
+                "date": "2026-03-15",
+                "category": "travel",
+                "amount": 30.0
+              },
+              {
+                "date": "2026-03-20",
+                "category": "food",
+                "amount": 7.5
+              },
+              {
+                "date": "2026-04-01",
+                "category": "books",
+                "amount": 20.0
+              },
+              {
+                "date": "2026-04-09",
+                "category": "food",
+                "amount": 10.0
+              }
+            ],
+            "by_category": {
+              "food": 30.0,
+              "travel": 30.0,
+              "books": 20.0
+            }
+          }
+        },
+        {
+          "type": "tests_pass",
+          "name": "check_",
+          "count": 2
+        },
+        {
+          "type": "tests_catch",
+          "name": "check_",
+          "patch": "def totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][5:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n",
+          "text": "totals_by() groups months of different years together"
+        }
+      ],
+      "hints": {
+        "clue": "json.dump() to save, json.load() to read back; then two small checks.",
+        "pointer": "import json; in with open(\"expenses.json\", \"w\") as f: call json.dump(data, f), then open it again to read with json.load(f). In check_by_month(), use one date from 2025 and one from 2026 in the same month, so a check that only looks at the month notices.",
+        "partial": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n\nimport json\n\nwith open(\"expenses.json\", \"w\") as f:\n    ___\nwith open(\"expenses.json\") as f:\n    loaded = json.load(f)\n\ndef check_by_category():\n    sample = [{\"date\": \"2026-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-02-05\", \"category\": \"a\", \"amount\": 2.0}]\n    return totals_by(sample, \"category\") == {\"a\": 3.0}\n\ndef check_by_month():\n    sample = [{\"date\": \"2025-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-01-07\", \"category\": \"b\", \"amount\": 2.0}]\n    return totals_by(sample, \"month\") == {\"2025-01\": 1.0, \"2026-01\": 2.0}\n",
+        "solution": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n\nimport json\n\nwith open(\"expenses.json\", \"w\") as f:\n    json.dump({\"expenses\": expenses, \"by_category\": by_category}, f)\nwith open(\"expenses.json\") as f:\n    loaded = json.load(f)\n\ndef check_by_category():\n    sample = [{\"date\": \"2026-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-02-05\", \"category\": \"a\", \"amount\": 2.0}]\n    return totals_by(sample, \"category\") == {\"a\": 3.0}\n\ndef check_by_month():\n    sample = [{\"date\": \"2025-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-01-07\", \"category\": \"b\", \"amount\": 2.0}]\n    return totals_by(sample, \"month\") == {\"2025-01\": 1.0, \"2026-01\": 2.0}\n"
+      },
+      "solutions": [
+        "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n\nimport json\n\nwith open(\"expenses.json\", \"w\") as f:\n    json.dump({\"expenses\": expenses, \"by_category\": by_category}, f)\nwith open(\"expenses.json\") as f:\n    loaded = json.load(f)\n\ndef check_by_category():\n    sample = [{\"date\": \"2026-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-02-05\", \"category\": \"a\", \"amount\": 2.0}]\n    return totals_by(sample, \"category\") == {\"a\": 3.0}\n\ndef check_by_month():\n    sample = [{\"date\": \"2025-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-01-07\", \"category\": \"b\", \"amount\": 2.0}]\n    return totals_by(sample, \"month\") == {\"2025-01\": 1.0, \"2026-01\": 2.0}\n",
+        "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n\nimport json\n\nwith open(\"expenses.json\", \"w\") as f:\n    data = {\"expenses\": expenses, \"by_category\": by_category}\n    f.write(json.dumps(data))\nwith open(\"expenses.json\") as f:\n    loaded = json.load(f)\n\ndef check_by_category():\n    sample = [{\"date\": \"2026-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-02-05\", \"category\": \"a\", \"amount\": 2.0}]\n    return totals_by(sample, \"category\") == {\"a\": 3.0}\n\ndef check_by_month():\n    sample = [{\"date\": \"2025-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-01-07\", \"category\": \"b\", \"amount\": 2.0}]\n    return totals_by(sample, \"month\") == {\"2025-01\": 1.0, \"2026-01\": 2.0}\n"
+      ],
+      "wrong_attempts": [
+        {
+          "code": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n\nimport json\n\nwith open(\"expenses.json\", \"w\") as f:\n    json.dump({\"expenses\": expenses, \"by_category\": by_category}, f)\nwith open(\"expenses.json\") as f:\n    loaded = json.load(f)\n\ndef check_by_category():\n    sample = [{\"date\": \"2026-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-02-05\", \"category\": \"a\", \"amount\": 2.0}]\n    return totals_by(sample, \"category\") == {\"a\": 3.0}\n\ndef check_by_month():\n    sample = [{\"date\": \"2025-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-01-07\", \"category\": \"b\", \"amount\": 2.0}]\n    return sum(totals_by(sample, \"month\").values()) == 3.0\n",
+          "expected_feedback": "Your tests all pass even when totals_by() groups months of different years together.",
+          "note": "a month check that only compares the grand total"
+        },
+        {
+          "code": "def add_expense(expenses, date, category, amount):\n    expenses.append({\"date\": date, \"category\": category, \"amount\": amount})\n\nexpenses = []\nfor date, category, amount in entries:\n    add_expense(expenses, date, category, amount)\n\ndef totals_by(expenses, key):\n    totals = {}\n    for e in expenses:\n        group = e[\"date\"][:7] if key == \"month\" else e[key]\n        totals[group] = totals.get(group, 0) + e[\"amount\"]\n    return totals\n\nby_category = totals_by(expenses, \"category\")\nby_month = totals_by(expenses, \"month\")\n\nimport json\n\nwith open(\"expenses.json\", \"w\") as f:\n    json.dump({\"expenses\": expenses, \"by_category\": by_category}, f)\nwith open(\"expenses.json\") as f:\n    loaded = f.read()\n\ndef check_by_category():\n    sample = [{\"date\": \"2026-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-02-05\", \"category\": \"a\", \"amount\": 2.0}]\n    return totals_by(sample, \"category\") == {\"a\": 3.0}\n\ndef check_by_month():\n    sample = [{\"date\": \"2025-01-05\", \"category\": \"a\", \"amount\": 1.0}, {\"date\": \"2026-01-07\", \"category\": \"b\", \"amount\": 2.0}]\n    return totals_by(sample, \"month\") == {\"2025-01\": 1.0, \"2026-01\": 2.0}\n",
+          "expected_feedback": "'loaded' should be",
+          "note": "read the text instead of loading the JSON"
+        }
+      ],
+      "success_text": "Saved, loaded and checked!",
+      "carry_code": true,
+      "setup": "entries = [(\"2026-03-02\", \"food\", 12.5), (\"2026-03-15\", \"travel\", 30.0), (\"2026-03-20\", \"food\", 7.5), (\"2026-04-01\", \"books\", 20.0), (\"2026-04-09\", \"food\", 10.0)]"
+    }
+  ],
+  "real_python_tip": "In real Python, a tracker like this would keep expenses.json between runs: load it at the start (if the file exists), add new expenses, save at the end. The datetime module can parse the dates properly (datetime.strptime), and the csv module can export a spreadsheet for your bank or accountant."
+}
