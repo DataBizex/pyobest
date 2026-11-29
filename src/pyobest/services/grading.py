@@ -50,6 +50,7 @@ def request_for(challenge: Challenge, code: str) -> RunRequest:
         files=dict(challenge.files),
         run_tests=challenge.runs_tests(),
         test_patches=challenge.test_patches(),
+        test_prefix=challenge.test_prefix(),
     )
 
 

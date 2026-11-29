@@ -360,7 +360,7 @@ def _file_outcome(spec: dict[str, Any], result: RunResult, outcome: Any) -> Chec
     if name not in result.files:
         made = ", ".join(repr(n) for n in sorted(result.files)) or "none"
         return outcome(False, f"There is no file called {name!r} yet. Lab files now: {made}.")
-    text = result.files[name]
+    text = result.files[name].replace("\r\n", "\n")
     if spec["type"] == "file_contains":
         wanted = spec["text"]
         first = text.splitlines()[0] if text.strip() else "(empty)"
@@ -471,11 +471,12 @@ def _tests_pass(spec: dict[str, Any], result: RunResult, outcome: Any) -> CheckO
     run = next((r for r in result.test_runs if not r.get("patch")), None)
     tests = list(run["tests"]) if run else []
     wanted = int(spec.get("count") or 1)
+    prefix = spec.get("name") or "test_"
     if len(tests) < wanted:
         names = ", ".join(t["name"] for t in tests) or "none yet"
         return outcome(
             False,
-            f"Write at least {wanted} test functions (names that start with test_). "
+            f"Write at least {wanted} test functions (names that start with {prefix}). "
             f"Found: {names}.",
         )
     failed = [t for t in tests if not t["passed"]]

@@ -726,6 +726,18 @@ def _attribute(
             question=f"Is the value before the dot one {owners[0]}, or the whole {type_name}?",
         )
     cls = classes.get(type_name)
+    parents = [b.id for b in (cls.bases if cls is not None else []) if isinstance(b, ast.Name)]
+    for parent in parents:
+        if parent in classes and attr in _class_members(classes[parent])[0]:
+            return Explanation(
+                f"A {type_name} has no attribute '{attr}'.",
+                f"{parent}.__init__ sets self.{attr}, but {type_name} has its own __init__, "
+                f"which replaces the parent's, so that code never runs for a {type_name}.",
+                "",
+                possible_cause=f"Call super().__init__(...) at the start of "
+                f"{type_name}.__init__, so {parent} sets up its attributes first.",
+                question=f"Does {type_name}.__init__ let {parent} do its part?",
+            )
     if cls is not None:
         attrs, methods = _class_members(cls)
         close = difflib.get_close_matches(attr, attrs + methods, n=1, cutoff=0.6)

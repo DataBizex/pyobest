@@ -44,6 +44,17 @@ def make_script(level: Level, challenge: Challenge, code: str) -> str:
     ]
     if calls:
         lines += ["# Try your functions"] + [f"print({text!r}, {text})" for text in calls] + [""]
+    if challenge.runs_tests():
+        prefix = challenge.test_prefix()
+        tests = _defined_functions(code, prefix)
+        if tests:
+            lines.append("# Run your tests (an AssertionError stops at the first one that fails)")
+            for name in tests:
+                if prefix == "test_":
+                    lines += [f"{name}()", f"print({name + ' passed'!r})"]
+                else:
+                    lines.append(f"print({name!r}, {name}())")
+            lines.append("")
     checked_files = list(
         dict.fromkeys(c.file for c in challenge.checks if c.type.startswith("file_") and c.file)
     )
@@ -71,3 +82,17 @@ def _setup_names(setup: str) -> list[str]:
                 if isinstance(target, ast.Name) and target.id not in names:
                     names.append(target.id)
     return names
+
+
+def _defined_functions(code: str, prefix: str) -> list[str]:
+    import ast
+
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return []
+    return [
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name.startswith(prefix)
+    ]

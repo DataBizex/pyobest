@@ -119,3 +119,10 @@ def test_datetime_formatting_works_and_shows_readably():
 def test_learner_code_still_can_not_import_library_internals():
     result = run("import time\n")
     assert result.error is not None and result.error.kind == "safety"
+
+
+def test_file_checks_ignore_windows_line_endings():
+    code = "import csv\nwith open('o.csv', 'w') as f:\n    csv.writer(f).writerow(['a', 1])\n"
+    result = run(code)
+    check = {"type": "file_equals", "file": "o.csv", "value": "a,1\n"}
+    assert evaluate([check], code, result).passed

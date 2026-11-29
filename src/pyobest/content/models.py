@@ -185,6 +185,11 @@ class Challenge(_Strict):
     def runs_tests(self) -> bool:
         return any(c.type in ("tests_pass", "tests_catch") for c in self.checks)
 
+    def test_prefix(self) -> str:
+        """test_, or the prefix a tests_ check names (check_ in early projects)."""
+        names = [c.name for c in self.checks if c.type in ("tests_pass", "tests_catch") and c.name]
+        return names[0] if names else "test_"
+
     def test_patches(self) -> list[str]:
         return [c.patch for c in self.checks if c.type == "tests_catch" and c.patch]
 

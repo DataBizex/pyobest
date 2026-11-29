@@ -225,3 +225,31 @@ def test_super_init_is_allowed():
     result = run(code)
     assert result.ok, result.error
     assert result.final_variables["d"]["cls"] == "Drone"
+
+
+def test_tests_can_use_another_prefix():
+    code = "def double(x):\n    return x * 2\n\ndef check_double():\n    return double(2) == 4\n"
+    result = run(code, run_tests=True, test_prefix="check_")
+    assert [t["name"] for t in result.test_runs[0]["tests"]] == ["check_double"]
+    broken = run(
+        code,
+        run_tests=True,
+        test_prefix="check_",
+        test_patches=["def double(x):\n    return x + 3\n"],
+    )
+    assert broken.test_runs[0]["tests"][0]["passed"] is True
+    assert broken.test_runs[1]["tests"][0]["passed"] is False
+
+
+def test_missing_super_init_is_explained():
+    code = (
+        ROBOT + "class Drone(Robot):\n"
+        "    def __init__(self, name, battery, height):\n"
+        "        self.height = height\n"
+        "\n"
+        "d = Drone('Dot', 50, 3)\n"
+        "x = d.name\n"
+    )
+    exp = translate(run(code).error, code)
+    assert exp.title == "A Drone has no attribute 'name'."
+    assert "super().__init__" in exp.possible_cause

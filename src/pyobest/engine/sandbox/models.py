@@ -51,6 +51,8 @@ class RunRequest:
     # and again with each patch (code that replaces something with a broken version).
     run_tests: bool = False
     test_patches: list[str] = field(default_factory=list)
+    # The names of the learner's test functions start with this.
+    test_prefix: str = "test_"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -87,10 +87,10 @@ def _is_learner_function(value: Any) -> bool:
 
 
 def _run_test_functions(
-    namespace: dict[str, Any], recorder: AssertRecorder
+    namespace: dict[str, Any], recorder: AssertRecorder, prefix: str = "test_"
 ) -> list[dict[str, Any]]:
     tests = []
-    for name in learner_tests(namespace, _is_learner_function):
+    for name in learner_tests(namespace, _is_learner_function, prefix):
         recorder.last = None
         entry: dict[str, Any] = {"name": name, "passed": True, "detail": None}
         try:
@@ -117,12 +117,13 @@ def _run_tests(
     request: RunRequest, namespace: dict[str, Any], recorder: AssertRecorder
 ) -> list[dict[str, Any]]:
     """The learner's tests, on their own code and on each broken version (patch)."""
-    runs = [{"patch": "", "tests": _run_test_functions(namespace, recorder)}]
+    prefix = request.test_prefix
+    runs = [{"patch": "", "tests": _run_test_functions(namespace, recorder, prefix)}]
     for patch in request.test_patches:
         saved = dict(namespace)
         try:
             exec(compile(patch, "<broken version>", "exec"), namespace)  # noqa: S102
-            runs.append({"patch": patch, "tests": _run_test_functions(namespace, recorder)})
+            runs.append({"patch": patch, "tests": _run_test_functions(namespace, recorder, prefix)})
         finally:
             namespace.clear()
             namespace.update(saved)

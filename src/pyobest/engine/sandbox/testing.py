@@ -99,10 +99,12 @@ def rewrite_asserts(tree: ast.Module, source: str) -> ast.Module:
     return ast.fix_missing_locations(new)
 
 
-def learner_tests(namespace: dict[str, Any], is_learner: Callable[[Any], bool]) -> list[str]:
-    """The learner's test functions, in the order they were defined."""
+def learner_tests(
+    namespace: dict[str, Any], is_learner: Callable[[Any], bool], prefix: str = "test_"
+) -> list[str]:
+    """The learner's test functions (names starting with ``prefix``), in definition order."""
     return [
         name
         for name, value in list(namespace.items())
-        if name.startswith("test_") and is_learner(value)
+        if name.startswith(prefix) and is_learner(value)
     ]
