@@ -165,8 +165,67 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
     screen.shutdown()
     w.close_level()
 
+    # Zones 4 and 5: lab scenes, the object scene, the Test Bench and the finale.
+    for level_id, index, name in (
+        ("L22", 2, "21_level22_safety_net"),
+        ("L23", 2, "22_level23_lab_shelves"),
+        ("L24", 2, "23_level24_toolbox"),
+        ("L25", 2, "24_level25_boss_messy_data"),
+        ("L26", 2, "25_level26_blueprint_hall"),
+        ("L28", 2, "26_level28_robot_teams"),
+        ("L30", 2, "28_level30_final_boss"),
+    ):
+        screen = w.open_level(level_id)
+        for earlier in range(index + 1):
+            run_solution(qtbot, screen, earlier)
+        settle(qtbot, 600)
+        screen.workspace.replay.jump_to_end()
+        taken.append(snap(qtbot, w, out_dir, name))
+        screen.shutdown()
+        w.close_level()
+
+    # The Test Bench with a failing assertion in the Errors tab.
+    screen = w.open_level("L29")
+    screen.session.challenge_index = 0
+    screen.show_challenge()
+    qtbot.waitUntil(lambda: not screen.runner.busy, timeout=RUN_TIMEOUT)
+    screen.workspace.editor.set_code(screen.current_challenge.wrong_attempts[1].code)
+    screen.run_current()
+    qtbot.waitUntil(lambda: not screen.runner.busy, timeout=RUN_TIMEOUT)
+    settle(qtbot, 600)
+    screen.workspace.replay.jump_to_end()
+    screen.workspace.tabs.setCurrentIndex(TAB_ERRORS)
+    taken.append(snap(qtbot, w, out_dir, "27_level29_test_bench"))
+    screen.shutdown()
+    w.close_level()
+
+    # An optional lesson and a project (unlocked by completing its level).
+    screen = w.open_level("X1")
+    run_solution(qtbot, screen, 1)
+    settle(qtbot, 600)
+    screen.workspace.replay.jump_to_end()
+    taken.append(snap(qtbot, w, out_dir, "29_optional_robot_families"))
+    screen.shutdown()
+    w.close_level()
+    store.record_level("L20", True, False, 100)
+    w.refresh_marks()
+    screen = w.open_level("P1")
+    run_solution(qtbot, screen, 0)
+    run_solution(qtbot, screen, 1)
+    settle(qtbot, 600)
+    screen.workspace.replay.jump_to_end()
+    taken.append(snap(qtbot, w, out_dir, "30_project_sensor_log"))
+    screen.shutdown()
+    w.close_level()
+
+    w.show_completion()
+    taken.append(snap(qtbot, w, out_dir, "31_completion"))
+    w.close_completion()
+
     w.navigate("learn")
-    taken.append(snap(qtbot, w, out_dir, "21_learn"))
+    w.learn.scroll.verticalScrollBar().setValue(w.learn.scroll.verticalScrollBar().maximum())
+    taken.append(snap(qtbot, w, out_dir, "32_learn_extras"))
+    w.learn.scroll.verticalScrollBar().setValue(0)
 
     store.record_level("L01", True, False, 100)
     store.record_level("L02", True, False, 100)
@@ -198,5 +257,16 @@ def test_capture_main_screens(qtbot, tmp_path, out_dir):
         "18_level19_quick_tools.png",
         "19_level20_boss_forge.png",
         "20_level21_read_the_red.png",
-        "21_learn.png",
+        "21_level22_safety_net.png",
+        "22_level23_lab_shelves.png",
+        "23_level24_toolbox.png",
+        "24_level25_boss_messy_data.png",
+        "25_level26_blueprint_hall.png",
+        "26_level28_robot_teams.png",
+        "27_level29_test_bench.png",
+        "28_level30_final_boss.png",
+        "29_optional_robot_families.png",
+        "30_project_sensor_log.png",
+        "31_completion.png",
+        "32_learn_extras.png",
     ]
