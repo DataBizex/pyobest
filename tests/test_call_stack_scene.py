@@ -197,3 +197,18 @@ def test_error_in_the_main_program_marks_the_main_card(qtbot):
     ws = loaded_lab(qtbot, "x = 1\nf = open('missing.txt')\n", "console", ok=False)
     ws.replay.jump_to_end()
     assert ws.frames.error_frame == MAIN
+
+
+def test_variables_panel_lists_lab_files_in_full(qtbot):
+    text = "".join(f"line {i}\n" for i in range(8))
+    ws = loaded_lab(qtbot, "n = 1\n", "lab_shelves", {"long.txt": text})
+    ws.replay.jump_to_end()
+    rows = ws.variables.rows()
+    assert ("📄 long.txt", "lab file", repr(text), "") in rows
+    assert ws.frames.shelves["long.txt"][-1] == "… 4 more lines (see the Variables tab)"
+
+
+def test_an_error_with_no_names_still_marks_the_main_program(qtbot):
+    ws = loaded_lab(qtbot, "def f():\n    return 1\n\nassert f() == 2\n", "console", ok=False)
+    ws.replay.jump_to_end()
+    assert ws.frames.error_frame == MAIN

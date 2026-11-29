@@ -204,7 +204,7 @@ class CallStackStage(SnapshotScene):
             lines = text.splitlines()
             shown = [short(line, 52) for line in lines[:SHELF_LINES]]
             if len(lines) > SHELF_LINES:
-                shown.append(f"… {len(lines) - SHELF_LINES} more lines (see the Output tab)")
+                shown.append(f"… {len(lines) - SHELF_LINES} more lines (see the Variables tab)")
             if not lines:
                 shown = ["(empty file)"]
             changed = name in written

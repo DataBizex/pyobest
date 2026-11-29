@@ -164,7 +164,16 @@ class VariablesTable(QTableWidget):
             for local, oid in dict(frame.get("locals", {})).items():
                 bindings[f"{frame.get('function')}() › {local}"] = oid
         hidden = int((snapshot or {}).get("hidden_frames", 0))
-        self.setRowCount(len(bindings) + (1 if hidden else 0))
+        files = dict((snapshot or {}).get("files", {}))
+        self.setRowCount(len(bindings) + (1 if hidden else 0) + len(files))
+        # Virtual lab files: their whole text, so the text panel shows everything a scene does.
+        for i, (fname, text) in enumerate(sorted(files.items())):
+            cells = (f"📄 {fname}", "lab file", repr(text), "")
+            for col, cell in enumerate(cells):
+                item = QTableWidgetItem(cell)
+                if col == 2:
+                    item.setToolTip(text)
+                self.setItem(len(bindings) + (1 if hidden else 0) + i, col, item)
         if hidden:
             note = ("…", "", f"{hidden} more open calls not shown", "")
             for col, text in enumerate(note):

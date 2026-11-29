@@ -122,8 +122,12 @@ class SnapshotScene(QGraphicsView):
             self._text(self.TITLE, 0, -60, ui_font(10), theme.MUTED)
             if self.caption:
                 self._text(short(self.caption, 64), 0, -38, ui_font(10), theme.CYAN)
+            failed_here = any(e.get("kind") == "exception" for e in events)
             if snapshot is None or not (
-                snapshot.get("bindings") or snapshot.get("frames") or snapshot.get("files")
+                snapshot.get("bindings")
+                or snapshot.get("frames")
+                or snapshot.get("files")
+                or failed_here
             ):
                 self._text(
                     self.empty_text
