@@ -39,6 +39,7 @@ pyobest = [
     "content/levels/*.json",
     "content/extras/*.json",
     "content/concepts.json",
+    "content/start_check.json",
     "audio/sounds/*.wav",
 ]
 

@@ -71,6 +71,8 @@ version_file.write_text(str(version_info), encoding="utf-8")
 datas = [
     (str(SRC / "pyobest" / "content" / "levels" / "*.json"), "pyobest/content/levels"),
     (str(SRC / "pyobest" / "content" / "extras" / "*.json"), "pyobest/content/extras"),
+    (str(SRC / "pyobest" / "content" / "concepts.json"), "pyobest/content"),
+    (str(SRC / "pyobest" / "content" / "start_check.json"), "pyobest/content"),
     (str(SRC / "pyobest" / "audio" / "sounds" / "*.wav"), "pyobest/audio/sounds"),
 ]
 

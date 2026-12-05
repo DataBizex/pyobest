@@ -280,3 +280,24 @@ class ConceptInventory(_Strict):
     # Features no level in the curriculum so far teaches.
     not_taught: list[str] = Field(default_factory=list)
     concepts: list[Concept] = Field(min_length=1)
+
+
+class StartQuestion(_Strict):
+    """One question of the starting-point check (content/start_check.json)."""
+
+    # The level a learner may start at when this and every earlier question is right.
+    opens: int = Field(ge=2, le=30)
+    covers: str  # the levels the question stands for, in words
+    predict: Predict
+
+
+class StartCheck(_Strict):
+    about: str = ""
+    questions: list[StartQuestion] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _forward_only(self) -> StartCheck:
+        opens = [q.opens for q in self.questions]
+        if opens != sorted(set(opens)):
+            raise ValueError("start check questions must open later and later levels")
+        return self

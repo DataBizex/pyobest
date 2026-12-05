@@ -6,12 +6,13 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from pyobest.content.models import ConceptInventory, Level
+from pyobest.content.models import ConceptInventory, Level, StartCheck
 
 LEVELS_DIR = Path(__file__).parent / "levels"
 # Optional lessons and practical projects (they never join the core 1-to-30 path).
 EXTRAS_DIR = Path(__file__).parent / "extras"
 CONCEPTS_FILE = Path(__file__).parent / "concepts.json"
+START_CHECK_FILE = Path(__file__).parent / "start_check.json"
 
 
 def level_files() -> list[Path]:
@@ -51,3 +52,8 @@ def load_concepts() -> ConceptInventory:
     """The concept inventory: every concept, where it is introduced and reviewed."""
     data = json.loads(CONCEPTS_FILE.read_text(encoding="utf-8"))
     return ConceptInventory.model_validate(data)
+
+
+def load_start_check() -> StartCheck:
+    """The optional starting-point check for learners who know some Python already."""
+    return StartCheck.model_validate(json.loads(START_CHECK_FILE.read_text(encoding="utf-8")))

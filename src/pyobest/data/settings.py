@@ -23,6 +23,8 @@ TEXT_SIZE_LABELS = {
 REPLAY_SPEEDS = (0.5, 1.0, 1.5, 2.0, 3.0)
 
 ONBOARDING_KEY = "onboarding_done"
+# The level the optional starting-point check unlocked (1 when skipped).
+START_LEVEL_KEY = "start_level"
 PREFIX = "setting."
 
 
@@ -76,3 +78,16 @@ def onboarding_done(store: ProgressStore) -> bool:
 
 def mark_onboarding_done(store: ProgressStore) -> None:
     store.set_setting(ONBOARDING_KEY, True)
+
+
+def start_level(store: ProgressStore) -> int:
+    """Where the starting-point check put the learner (1 if it was skipped)."""
+    try:
+        return max(1, int(store.get_setting(START_LEVEL_KEY, 1)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def set_start_level(store: ProgressStore, number: int) -> None:
+    """Only ever moves forward: nothing that was opened is locked again."""
+    store.set_setting(START_LEVEL_KEY, max(start_level(store), int(number)))
