@@ -1,7 +1,9 @@
-"""Generate the short placeholder sound effects in src/pyobest/audio/sounds/.
+"""Generate the short sound effects in src/pyobest/audio/sounds/.
 
-Plain sine-tone blips made with the standard library, so there are no license
-questions. Replace them with real sound design later.
+Small synthesized tones made with the standard library only (a sine with a soft
+second harmonic and a short decay), so nothing is downloaded and there are no license
+questions. One effect per key event: run, success, almost, error, hint, level complete,
+rank up, review done and click. The audio service lists the same names (EFFECTS).
 """
 
 from __future__ import annotations
@@ -23,15 +25,21 @@ SOUNDS = {
     "hint": [(990, 0.07), (1180, 0.09)],
     "level_complete": [(523, 0.1), (659, 0.1), (784, 0.1), (1047, 0.25)],
     "click": [(1200, 0.03)],
+    "rank_up": [(523, 0.09), (659, 0.09), (784, 0.09), (1047, 0.12), (1319, 0.3)],
+    "review_done": [(784, 0.1), (1047, 0.22)],
 }
 
 
-def tone(freq: float, seconds: float, volume: float = 0.35) -> list[int]:
+def tone(freq: float, seconds: float, volume: float = 0.32) -> list[int]:
     n = int(RATE * seconds)
     out = []
     for i in range(n):
+        t = i / RATE
+        # Quick attack, gentle exponential decay and a short fade at the end (no clicks).
         env = min(1.0, i / (RATE * 0.005)) * min(1.0, (n - i) / (RATE * 0.02))
-        out.append(int(32767 * volume * env * math.sin(2 * math.pi * freq * i / RATE)))
+        env *= math.exp(-3.0 * t / max(seconds, 0.05))
+        wave_ = math.sin(2 * math.pi * freq * t) + 0.25 * math.sin(4 * math.pi * freq * t)
+        out.append(int(32767 * volume * env * wave_ / 1.25))
     return out
 
 

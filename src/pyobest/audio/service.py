@@ -15,7 +15,18 @@ from typing import Any
 SOUNDS_DIR = Path(__file__).parent / "sounds"
 EXTENSIONS = (".wav",)
 
-EFFECTS = ("run", "success", "almost", "error", "hint", "level_complete", "click")
+# One short effect per key event (made by tools/make_sounds.py).
+EFFECTS = (
+    "run",
+    "success",
+    "almost",
+    "error",
+    "hint",
+    "level_complete",
+    "rank_up",
+    "review_done",
+    "click",
+)
 
 
 @dataclass

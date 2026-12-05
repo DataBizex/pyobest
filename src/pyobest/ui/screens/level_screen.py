@@ -166,7 +166,8 @@ class LevelScreen(QWidget):
         self.session.phase = "result"
         self.result_page.show_session(self.session)
         self.stack.setCurrentWidget(self.result_page)
-        self.audio.play_effect("level_complete")
+        if self.session.completed:
+            self.audio.play_effect("level_complete")
         if self.session.completed:
             self._activity(
                 "level_complete",
