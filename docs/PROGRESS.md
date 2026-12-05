@@ -632,3 +632,88 @@ placeholder.
 - The return-value animation does not follow the replay speed; Level 1's Fix still has
   two bugs (DECISIONS 60); Python 3.11 instead of 3.12 (unchanged).
 
+
+## Update 2026-12-05: feature audit, spaced review, ranks, starting check, instant results
+
+### What was built
+
+- **Feature audit** (`docs/FEATURE_AUDIT.md`): every PRD and architecture item with its
+  status and files, written before any building and updated at the end. All rows are now
+  done; only the Practice Lab (never specified) is still a placeholder.
+- **Spaced review and Retained.** A concept joins a review schedule when its level is
+  demonstrated: due after 1 day, then 3, then 7, then settled. A miss steps it back and
+  brings it back after 12 hours. A level is Retained once every concept it introduces
+  passed a later review (a clean replay of the whole level once due also counts). Home has
+  a Review box; a session asks 5 to 8 predict, fill and fix items from due levels, with
+  labeled extra practice when too little is due. Reviews never cost XP or remove a
+  completion; partial hints are free. Each core level and optional lesson has a new
+  review-only Predict question (32 in all), checked against the real output. Stored in
+  `progress.db` (`concept_review`), with a time-travel test that moves the clock over
+  120 days.
+- **Ranks and Pixel.** Seven ranks, one per five completed core levels (New Bot to
+  Glitch Breaker), on Home and Progress. Pixel is drawn in code with a new part at every
+  rank. A short, skippable, non-modal celebration shows once per rank after the result
+  page; Pixel pops in unless reduced motion is on.
+- **Starting-point check.** Optional on the last welcome card: five predict questions,
+  one per block of five levels, stopping at the first miss. The start level opens the
+  earlier levels (marked "Opened by your starting check", never complete) and the
+  projects before it; Home's Continue starts there. It only ever moves forward.
+- **Instant results.** A setting and a per-run "⚡ Instant result" box next to Run: the
+  replay jumps to the end, the stage shows the final state and the replay still works.
+- **Sound pass.** Softer synthesized tones and two new effects (`rank_up`,
+  `review_done`); every effect the code plays has a file (tested); level complete only
+  plays for a completed level; volume and mute apply to all of them.
+- **Prediction before the replay.** The Predict page locks the guess in without showing
+  the answer, saves it (`predictions` table) and compares it with the run's result after
+  the Observe replay in a kind message. Every one of the 36 units asks first (tested).
+- **Packaging.** `concepts.json` was missing from the frozen build (the review needs it);
+  it ships now with `start_check.json`, and the frozen self-test also runs the 32 review
+  questions and the 5 starting-check questions through the worker.
+
+### Problems found and fixed along the way
+
+- The concept inventory was not in the PyInstaller data list.
+- Deferring the Predict XP in the header until after the replay broke the rule that the
+  header always matches the stored total (DECISIONS 20); the XP shows at once again.
+- With eight or more levels due, a review session was all predict questions (each level
+  started with its review question); each level's items are now rotated by its place in
+  the session, with a test.
+- Pixel's chest light had a tiny "{}" glyph that drew as a box; it is a drawn core now.
+  The review screen's reassurance note wrapped into a narrow column; it moved under the
+  heading. Both were found by rendering the screens, not by tests.
+- A stray, never-committed file (`tatus`, a saved `git log`) was staged in the working
+  tree at the start; it was unstaged and removed before the precheck.
+
+### Test results
+
+```
+All 625 attempts and 465 tests pass.
+  tools/run_solutions.py: 625 attempts checked, 0 problems (per level as in the update
+  of 2026-11-29; no solution or wrong attempt changed)
+pytest: 465 passed (421 before; new: test_review.py 19, test_ranks.py 7,
+  test_start_check.py 6, test_instant_sound_predict.py 12, plus additions to
+  test_levels, test_mastery and test_selftest)
+  The spaced-review time-travel test
+  (test_review.py::test_time_travel_from_demonstrated_to_retained_over_eleven_days) passes.
+ruff check .: All checks passed!   ruff format --check: all files formatted
+mypy (core and engine): Success: no issues found in 21 source files
+tools/build_windows.ps1 -SkipInstaller: BUILD SUCCEEDED; frozen --self-test:
+  625 attempts, 37 questions and 8 worker checks, 0 problems (93.3 s);
+  window smoke test passed (including "home shows the rank and Pixel")
+```
+
+### Known issues
+
+- The starting-point check is offered on the first run only; there is no way to take it
+  later from Settings.
+- Pixel's forms and the new screens were checked by tests and by rendering them offscreen
+  (layout only, the offscreen platform has no fonts), not yet on the real Windows window
+  or with learners. The sounds are simple synthesized tones, not designed sound.
+- The XP for a right prediction appears in the header before the replay, which hints that
+  the guess was right (kept on purpose, DECISIONS 107).
+- The screenshots in `docs/screenshots/` do not show the new Home, Review or starting
+  check yet (they need a run on the real Windows platform, `PYOBEST_SCREENSHOTS=1`).
+- The full test suite now takes about fifteen minutes; the timing-sensitive output test
+  noted on 2026-11-29 did not fail this time.
+- Unchanged: the PRD names event schema "1" while the code is at "4"; Practice Lab is a
+  placeholder; Python 3.11 instead of 3.12.

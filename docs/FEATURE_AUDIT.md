@@ -2,7 +2,8 @@
 
 Everything specified in `docs/PRD.md` and `docs/architecture.md`, compared with what the
 code actually does. Status is **done**, **partial** or **missing**. The audit was taken on
-2026-12-05 before this round of work; the right-hand notes say what was found.
+2026-12-05 before this round of work and updated at its end: rows that changed say
+"was partial" or "was missing" with what was built. The final summary is at the bottom.
 
 ## PRD
 
@@ -18,17 +19,17 @@ code actually does. Status is **done**, **partial** or **missing**. The audit wa
 | Status colors always paired with an icon or text | PRD acceptance 8 | done | `core/theme.py` (`STATUS`), `ui/widgets/common.py` | |
 | Text variable panel (name, type, value, object id) as the source of truth | PRD summary | done | `ui/widgets/common.py` (`VariablesTable`) | |
 | Easy English interface, sound effects only, hidden narration channel | PRD summary | done | `audio/service.py` | |
-| Characters Pixel, Byte, Glitch | PRD characters | partial | `ui/widgets/common.py` (`SpeakerLine`) | They speak in story lines with a colored initial badge; Pixel has no drawn form and does not change with progress (see Ranks). |
+| Characters Pixel, Byte, Glitch | PRD characters | done (was partial) | `ui/widgets/common.py` (`SpeakerLine`), `ui/widgets/pixel.py` | Story lines as before; Pixel is now drawn on Home, Progress and the rank-up dialog. |
 | Level loop: Learn cards → Predict → Observe → Fill → Fix → Write → In Real Python → result | PRD level loop | done | `ui/screens/level_screen.py`, `level_pages.py` | |
-| Predict before the replay, prediction compared with the real result | PRD level loop ("Predict (multiple choice) → Observe replay") | partial | `ui/screens/level_pages.py` (`PredictPage`) | Every level and extra asks first. The choice is compared with the stored answer right away, but it is not saved and the Observe replay never refers back to it. |
+| Predict before the replay, prediction compared with the real result | PRD level loop; PRD "Instant results and prediction" | done (was partial) | `ui/screens/level_pages.py`, `level_screen.py`, `data/progress.py` | All 36 units ask first (tested). The choice is locked in, saved in `predictions` and compared with the run's result after the replay in a kind message. |
 | Four free hint steps; full solution marks "solution viewed", never lowers mastery | PRD level loop | done | `services/level_session.py` | |
 | All 30 core levels, completion screen, optional lessons, projects that unlock after their level | PRD first-release scope | done | `content/levels`, `content/extras`, `ui/screens/completion_screen.py` | |
-| Mastery state per level: Not yet, Developing, Demonstrated, Retained | PRD first-release scope | partial | `data/progress.py` | Retained is any clean replay 24 h after the first; there is no review that brings a concept back after a delay, and nothing is tracked per concept. |
-| Spaced review that moves a concept from Demonstrated to Retained | this round's brief (Task 2) | missing | – | No review session, no schedule. |
-| Rank titles from progress, Pixel's evolving look, rank-up celebration | this round's brief (Task 3); the PRD has no rank section yet | missing | – | Ranks are not defined in the PRD; they need a spec first. |
-| Optional starting-point check for experienced learners | this round's brief (Task 4) | missing | `ui/screens/welcome_screen.py` | Core levels are never locked (by design), so the check has to set a starting point and unlock the projects before it. |
-| Instant-result mode (setting and per-run toggle) | this round's brief (Task 5) | missing | `ui/screens/workspace.py` | Only reduced motion jumps to the end, and it hides the stage. |
-| A sound for every key event (run, success, failure, hint, level complete, rank up, review done) | PRD summary; this round's brief (Task 6) | partial | `audio/service.py`, `tools/make_sounds.py` | run, success, almost, error, hint and level_complete exist; no rank-up or review sounds; level_complete also plays on a result page of an unfinished level. Volume and mute work. |
+| Mastery state per level: Not yet, Developing, Demonstrated, Retained | PRD first-release scope | done (was partial) | `data/progress.py`, `services/review.py` | Retained now comes from a later successful review of every concept the level introduces. |
+| Spaced review that moves a concept from Demonstrated to Retained | PRD "Spaced review" | done (was missing) | `data/review.py`, `services/review.py`, `ui/screens/review_screen.py` | 1, 3, 7 days; 5 to 8 items; misses return after 12 h; time-travel test. |
+| Rank titles from progress, Pixel's evolving look, rank-up celebration | PRD "Ranks and Pixel" | done (was missing) | `services/ranks.py`, `ui/widgets/pixel.py`, `ui/widgets/rank_up.py` | 7 ranks, one per five levels; shown on Home and Progress; celebrated once, skippable, reduced motion respected. |
+| Optional starting-point check for experienced learners | PRD "Starting point" | done (was missing) | `content/start_check.json`, `ui/screens/start_check.py` | Five questions; sets the start level, opens earlier levels and projects without completing them. |
+| Instant-result mode (setting and per-run toggle) | PRD "Instant results and prediction" | done (was missing) | `ui/screens/workspace.py`, `settings_screen.py` | Setting presets a per-run box; the stage shows the end state and the replay still works. |
+| A sound for every key event (run, success, failure, hint, level complete, rank up, review done) | PRD "Sound" | done (was partial) | `audio/service.py`, `tools/make_sounds.py` | rank_up and review_done added, all synthesized; every effect the code plays has a file (tested); level_complete only for a completed level. |
 | Graduation mission described on the completion screen | PRD first-release scope | done | `ui/screens/completion_screen.py` | |
 
 ## Architecture
@@ -60,7 +61,20 @@ code actually does. Status is **done**, **partial** or **missing**. The audit wa
 
 ## Plan for this round
 
-Tasks 2 to 7 of the brief match the missing and partial rows above: spaced review and
+Tasks 2 to 7 of the brief matched the missing and partial rows: spaced review and
 Retained (Task 2), ranks and Pixel (Task 3), the starting-point check (Task 4),
 instant results (Task 5), the sound pass (Task 6) and prediction before the replay
 (Task 7). None of them was already done.
+
+## Final status (end of this round)
+
+| Status | Rows |
+|--------|------|
+| done | every PRD and architecture row |
+| partial | none |
+| missing | Practice Lab (not specified; still a placeholder) |
+
+Found on the way: `concepts.json` was not packaged in the frozen build (the review needs
+it at run time); it now is, with `start_check.json`, and the frozen self-test runs the
+review and starting-check questions. The PRD still names event schema "1" while the code
+is at "4" (wording only, left as is).
