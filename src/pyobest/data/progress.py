@@ -1,6 +1,7 @@
 """SQLite progress storage in the platformdirs user data folder.
 
-Stores a profile nickname, level completion and every run attempt. The learner can
+Stores a profile nickname, level completion, every run attempt, every prediction and
+the spaced-review schedule of each concept (see ``data/review.py``). The learner can
 export everything to JSON and delete everything.
 """
 
@@ -10,7 +11,7 @@ import json
 import os
 import sqlite3
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +48,27 @@ CREATE TABLE IF NOT EXISTS attempts (
     hint_level INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS predictions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    level_id TEXT NOT NULL,
+    choice INTEGER NOT NULL,
+    correct INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS concept_review (
+    concept_id TEXT PRIMARY KEY,
+    level_id TEXT NOT NULL,
+    step INTEGER NOT NULL DEFAULT 0,
+    due_at TEXT,
+    demonstrated_at TEXT NOT NULL,
+    retained_at TEXT,
+    last_review_at TEXT,
+    lapses INTEGER NOT NULL DEFAULT 0
+);
 """
+
+# Tables that hold learning progress (cleared by Reset all progress).
+PROGRESS_TABLES = ("attempts", "level_progress", "predictions", "concept_review")
 
 
 # Mastery of a level, from weakest to strongest.
@@ -59,9 +80,7 @@ MASTERY_LABELS = {
     DEMONSTRATED: "● Demonstrated",
     RETAINED: "★ Retained",
 }
-# A clean completion counts as "retained" when it comes at least this long after the
-# first clean completion (so it is from a later session, not a replay straight away).
-RETAIN_AFTER = timedelta(hours=24)
+# Retained is earned in spaced review (data/review.py), never by an immediate replay.
 
 # Columns added after the first release; older progress.db files get them on open.
 _ADDED_COLUMNS = {"demonstrated_at": "TEXT", "retained_at": "TEXT"}
@@ -87,8 +106,13 @@ class ProgressStore:
         self._conn.executescript(SCHEMA)
         self._migrate()
         self._conn.commit()
-        # Replaceable in tests, to check mastery over days without waiting.
+        # Replaceable in tests, to check mastery and reviews over days without waiting.
         self.clock: Callable[[], datetime] = lambda: datetime.now(UTC)
+
+    @property
+    def conn(self) -> sqlite3.Connection:
+        """The open database, for the review schedule that shares this file."""
+        return self._conn
 
     def _migrate(self) -> None:
         have = {r["name"] for r in self._conn.execute("PRAGMA table_info(level_progress)")}
@@ -143,16 +167,12 @@ class ProgressStore:
         if row is not None and row["completed"]:
             # A later clean completion clears the "solution viewed" mark.
             viewed = bool(row["solution_viewed"]) and solution_viewed
-        now = self.clock()
-        stamp = now.isoformat(timespec="seconds")
+        stamp = self.clock().isoformat(timespec="seconds")
         demonstrated = row["demonstrated_at"] if row else None
         retained = row["retained_at"] if row else None
-        if completed and not solution_viewed:
-            # A clean completion (no solution viewed in this play-through).
-            if demonstrated is None:
-                demonstrated = stamp
-            elif retained is None and now - datetime.fromisoformat(demonstrated) >= RETAIN_AFTER:
-                retained = stamp
+        if completed and not solution_viewed and demonstrated is None:
+            # The first clean completion (no solution viewed in this play-through).
+            demonstrated = stamp
         self._conn.execute(
             "INSERT INTO level_progress (level_id, completed, solution_viewed, best_xp, "
             "completed_at, demonstrated_at, retained_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
@@ -171,6 +191,41 @@ class ProgressStore:
             ),
         )
         self._conn.commit()
+
+    def mark_retained(self, level_id: str) -> bool:
+        """Mark a demonstrated level as retained (every concept passed a spaced review).
+
+        Returns True when the level was not retained before.
+        """
+        row = self.level_status(level_id)
+        if row is None or not row["demonstrated_at"] or row["retained_at"]:
+            return False
+        stamp = self.clock().isoformat(timespec="seconds")
+        self._conn.execute(
+            "UPDATE level_progress SET retained_at = ? WHERE level_id = ?", (stamp, level_id)
+        )
+        self._conn.commit()
+        return True
+
+    def record_prediction(self, level_id: str, choice: int, correct: bool) -> None:
+        """Save the learner's Predict answer (made before the replay is shown)."""
+        self._conn.execute(
+            "INSERT INTO predictions (level_id, choice, correct, created_at) VALUES (?, ?, ?, ?)",
+            (level_id, choice, int(correct), self.clock().isoformat(timespec="seconds")),
+        )
+        self._conn.commit()
+
+    def predictions(self, level_id: str | None = None) -> list[dict[str, Any]]:
+        query = "SELECT * FROM predictions"
+        args: tuple[str, ...] = ()
+        if level_id is not None:
+            query += " WHERE level_id = ?"
+            args = (level_id,)
+        return [dict(r) for r in self._conn.execute(query + " ORDER BY id", args)]
+
+    def completed_ids(self) -> set[str]:
+        rows = self._conn.execute("SELECT level_id FROM level_progress WHERE completed = 1")
+        return {str(r["level_id"]) for r in rows}
 
     def mastery(self, level_id: str) -> str:
         """Not yet, Developing, Demonstrated or Retained (see MASTERY_STATES).
@@ -235,20 +290,23 @@ class ProgressStore:
         return {r["key"]: json.loads(r["value"]) for r in rows}
 
     def reset_progress(self) -> None:
-        """Forget level progress and runs. Keeps the nickname and the settings."""
-        for table in ("attempts", "level_progress"):
+        """Forget level progress, runs, predictions and reviews. Keeps nickname and settings."""
+        for table in PROGRESS_TABLES:
             self._conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed names
         self._conn.commit()
 
     # ----- export / delete ---------------------------------------------------------------
     def export_data(self) -> dict[str, Any]:
         attempts = self._conn.execute("SELECT * FROM attempts ORDER BY id").fetchall()
+        reviews = self._conn.execute("SELECT * FROM concept_review ORDER BY concept_id")
         return {
             "app": APP_NAME,
             "exported_at": _now(),
             "nickname": self.get_nickname(),
             "levels": self.all_levels(),
             "attempts": [dict(r) for r in attempts],
+            "predictions": self.predictions(),
+            "concept_reviews": [dict(r) for r in reviews],
             "settings": self.all_settings(),
         }
 
@@ -257,6 +315,6 @@ class ProgressStore:
         return target
 
     def delete_all(self) -> None:
-        for table in ("attempts", "level_progress", "profile", "settings"):
+        for table in (*PROGRESS_TABLES, "profile", "settings"):
             self._conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed names
         self._conn.commit()
