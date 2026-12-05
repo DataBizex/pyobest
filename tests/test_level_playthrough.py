@@ -39,13 +39,16 @@ def test_level_plays_end_to_end(qtbot, window, level_id):
     assert screen.phase == "predict"
     wrong = 0 if level.predict.answer else 1
     screen.predict.choose(wrong)
-    assert screen.predict.feedback.status == "warning"  # friendly, never a failure screen
+    assert screen.predict.feedback.status == "info"  # locked in, compared after the replay
     screen.predict.continue_btn.click()
 
     assert screen.phase == "observe"
     screen.run_current()
     wait_idle(qtbot, screen)
     assert screen.workspace.next_btn.isEnabled()
+    # Friendly, never a failure screen: the guess is compared with what the run showed.
+    assert screen.workspace.feedback.status == "warning"
+    assert f"You predicted {chr(65 + wrong)}" in screen.workspace.feedback.text()
     assert screen.workspace.replay.total > 1
     screen.workspace.replay.pause()
     screen.workspace.next_btn.click()

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pyobest.content.models import Level
+from pyobest.content.models import Level, Predict
 from pyobest.core import theme
 from pyobest.services.level_session import HINT_SOLUTION, LevelSession
 from pyobest.ui.editor.code_editor import CodeEditor
@@ -89,8 +89,28 @@ class LessonPage(QWidget):
             self.done.emit()
 
 
+def prediction_message(predict: Predict, choice: int) -> tuple[str, str]:
+    """Status and text comparing the learner's prediction with what the run showed.
+
+    Shown after the Observe replay; the answer was checked against the real output of
+    the code by the level tests, so it is what the run shows.
+    """
+    letter = chr(65 + choice)
+    answer = predict.options[predict.answer]
+    if choice == predict.answer:
+        return "success", (
+            f"You predicted {letter}: {answer}, and the run agrees. {predict.explanation}"
+        )
+    return "warning", (
+        f"You predicted {letter}: {predict.options[choice]}. The run shows "
+        f"{chr(65 + predict.answer)}: {answer}. {predict.explanation} "
+        "A guess that misses is useful: step back to the line where the run surprised you."
+    )
+
+
 class PredictPage(QWidget):
-    """Multiple choice: what will this code do? Wrong answers are fine."""
+    """Multiple choice: what will this code do? The answer is locked in before the
+    replay and compared with the run afterwards (see ``prediction_message``)."""
 
     done = Signal()
     answered = Signal(bool)  # correct?
@@ -139,15 +159,11 @@ class PredictPage(QWidget):
     def choose(self, index: int) -> None:
         predict = self.session.level.predict
         correct = self.session.answer_predict(index)
-        if correct:
-            self.feedback.show_status("success", f"Right! {predict.explanation}")
-        else:
-            answer = predict.options[predict.answer]
-            self.feedback.show_status(
-                "warning",
-                f"Not quite. The answer is {answer}. {predict.explanation} "
-                "Guessing wrong is part of learning: watch the replay to see why.",
-            )
+        self.feedback.show_status(
+            "info",
+            f"Locked in: {chr(65 + index)}. {predict.options[index]}. Now watch the replay "
+            "and see whether the run agrees.",
+        )
         for btn in self.option_buttons:
             btn.setEnabled(False)
         self.continue_btn.setEnabled(True)

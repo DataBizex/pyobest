@@ -20,7 +20,13 @@ from pyobest.services.level_session import (
     LevelSession,
 )
 from pyobest.services.run_service import RunService
-from pyobest.ui.screens.level_pages import LessonPage, PredictPage, RealPythonPage, ResultPage
+from pyobest.ui.screens.level_pages import (
+    LessonPage,
+    PredictPage,
+    RealPythonPage,
+    ResultPage,
+    prediction_message,
+)
 from pyobest.ui.screens.workspace import LOADING_START, Workspace
 from pyobest.ui.widgets.common import Header
 
@@ -38,6 +44,7 @@ class LevelScreen(QWidget):
     progress = Signal(object)  # LevelSession, after each change worth saving
     attempt = Signal(str, str, bool, int)  # level id, challenge id, passed, hint level
     activity = Signal(str, dict)  # event name, details (for the opt-in playtest log)
+    prediction = Signal(str, int, bool)  # level id, chosen option, correct
 
     def __init__(
         self, level: Level, audio: AudioService | None = None, parent: QWidget | None = None
@@ -210,6 +217,10 @@ class LevelScreen(QWidget):
 
     def _on_predict_answered(self, correct: bool) -> None:
         self._activity("predict", correct=correct)
+        choice = self.session.predict_answer
+        if choice is not None:
+            self.prediction.emit(self.level.id, choice, correct)
+        # XP shows at once, so the header always matches the saved total (DECISIONS 20).
         self._refresh_score()
         self.progress.emit(self.session)
 
@@ -251,12 +262,19 @@ class LevelScreen(QWidget):
             return
         if tag == "observe" and self.phase == "observe":
             self.workspace.show_result(result, self._error_text(result, self._run_code))
-            self.workspace.feedback.show_status(
-                "info",
+            more = (
                 "Step back and forth as often as you like."
                 if self.workspace.reduced_motion
-                else "Watch the stage. Step back and forth as often as you like.",
+                else "Watch the stage. Step back and forth as often as you like."
             )
+            choice = self.session.predict_answer
+            if choice is None:
+                self.workspace.feedback.show_status("info", more)
+            else:
+                status, text = prediction_message(self.level.predict, choice)
+                self.workspace.feedback.show_status(status, f"{text} {more}")
+                self.audio.play_effect("success" if status == "success" else "almost")
+            self._refresh_score()
             self.workspace.next_btn.setEnabled(True)
             self.workspace.after_run(result.error is not None)
             return

@@ -35,12 +35,16 @@ def test_l09_loads_and_flows_to_fill(qtbot, window):
         screen.lesson.next_btn.click()
     assert screen.phase == "predict"
     screen.predict.choose(screen.level.predict.answer)
-    assert screen.predict.feedback.status == "success"
+    # The prediction is locked in first and compared with the run after the replay.
+    assert screen.predict.feedback.status == "info"
+    assert "Locked in" in screen.predict.feedback.text()
     screen.predict.continue_btn.click()
     assert screen.phase == "observe"
     screen.run_current()
     wait_idle(qtbot, screen)
     assert screen.workspace.next_btn.isEnabled()
+    assert screen.workspace.feedback.status == "success"
+    assert "the run agrees" in screen.workspace.feedback.text()
     screen.workspace.next_btn.click()
     assert screen.phase == "challenge"
     assert screen.current_challenge.kind == "fill"
