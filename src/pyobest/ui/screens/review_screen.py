@@ -6,7 +6,7 @@ hints stay free. A wrong answer only brings the concept back sooner.
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
 from pyobest.audio.service import AudioService
@@ -109,13 +109,13 @@ class ReviewScreen(QWidget):
         left = QVBoxLayout()
         self.heading = label("Review", "Heading")
         self.where = label("", "Muted")
-        left.addWidget(self.heading)
-        left.addWidget(self.where)
-        hl.addLayout(left, 1)
         self.note = label(
             "No XP to lose, hints are free. A miss just brings it back sooner.", "Muted"
         )
-        hl.addWidget(self.note, 0, Qt.AlignmentFlag.AlignTop)
+        left.addWidget(self.heading)
+        left.addWidget(self.where)
+        left.addWidget(self.note)
+        hl.addLayout(left, 1)
         outer.addWidget(head)
         self.stack = QStackedWidget()
         outer.addWidget(self.stack, 1)
