@@ -36,6 +36,8 @@ class AppSettings:
     replay_speed: float = 1.0
     text_size: str = "medium"
     playtest_log: bool = False  # opt-in, off by default
+    # Skip the replay animation and show the final state and output at once.
+    instant_results: bool = False
 
     def normalized(self) -> AppSettings:
         return AppSettings(
@@ -45,6 +47,7 @@ class AppSettings:
             replay_speed=self.replay_speed if self.replay_speed in REPLAY_SPEEDS else 1.0,
             text_size=self.text_size if self.text_size in TEXT_SIZES else "medium",
             playtest_log=bool(self.playtest_log),
+            instant_results=bool(self.instant_results),
         )
 
     @property

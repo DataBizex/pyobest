@@ -92,6 +92,11 @@ class SettingsScreen(QWidget):
             "every step."
         )
         self.reduced_motion.setAccessibleName("Reduced motion")
+        self.instant_results = QCheckBox(
+            "Instant results: skip the replay animation and show the final values and "
+            "output at once. You can still step through the replay afterwards."
+        )
+        self.instant_results.setAccessibleName("Instant results")
         grid = QGridLayout()
         grid.addWidget(label("Default replay speed:", wrap=False), 0, 0)
         self.replay_speed = QComboBox()
@@ -101,6 +106,7 @@ class SettingsScreen(QWidget):
         grid.addWidget(self.replay_speed, 0, 1)
         grid.setColumnStretch(2, 1)
         lay.addWidget(self.reduced_motion)
+        lay.addWidget(self.instant_results)
         lay.addLayout(grid)
         self.body.addWidget(box)
 
@@ -168,6 +174,7 @@ class SettingsScreen(QWidget):
         self.sound_on.toggled.connect(self._emit)
         self.volume.valueChanged.connect(self._emit)
         self.reduced_motion.toggled.connect(self._emit)
+        self.instant_results.toggled.connect(self._emit)
         self.replay_speed.currentIndexChanged.connect(self._emit)
         self.text_size.currentIndexChanged.connect(self._emit)
         self.playtest_log.toggled.connect(self._emit)
@@ -188,6 +195,7 @@ class SettingsScreen(QWidget):
         self.volume_text.setText(f"{settings.volume}%")
         self.volume.setEnabled(settings.sound_on)
         self.reduced_motion.setChecked(settings.reduced_motion)
+        self.instant_results.setChecked(settings.instant_results)
         self.replay_speed.setCurrentIndex(max(0, self.replay_speed.findData(settings.replay_speed)))
         self.text_size.setCurrentIndex(max(0, self.text_size.findData(settings.text_size)))
         self.playtest_log.setChecked(settings.playtest_log)
@@ -199,6 +207,7 @@ class SettingsScreen(QWidget):
             sound_on=self.sound_on.isChecked(),
             volume=self.volume.value(),
             reduced_motion=self.reduced_motion.isChecked(),
+            instant_results=self.instant_results.isChecked(),
             replay_speed=float(self.replay_speed.currentData()),
             text_size=str(self.text_size.currentData()),
             playtest_log=self.playtest_log.isChecked(),

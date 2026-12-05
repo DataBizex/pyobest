@@ -190,6 +190,7 @@ class LevelScreen(QWidget):
     def apply_settings(self, settings: AppSettings) -> None:
         self.workspace.set_reduced_motion(settings.reduced_motion)
         self.workspace.set_replay_speed(settings.replay_speed)
+        self.workspace.set_instant(settings.instant_results)
 
     def set_next_level(self, title: str | None) -> None:
         self.result_page.set_next(title)

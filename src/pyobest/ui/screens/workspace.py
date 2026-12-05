@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QHBoxLayout,
     QPlainTextEdit,
     QSplitter,
@@ -106,9 +107,17 @@ class Workspace(QWidget):
         self.reset_btn = button("↺ Reset code")
         self.next_btn = button("Next ▶", primary=True)
         self.next_btn.setEnabled(False)
+        # Per-run choice, preset from Settings: skip the animation and show the end state.
+        self.instant = QCheckBox("⚡ Instant result")
+        self.instant.setToolTip(
+            "Skip the animation and show the final values and output at once. "
+            "The replay controls still work afterwards."
+        )
+        self.instant.setAccessibleName("Instant result")
         buttons.addWidget(self.run_btn)
         buttons.addWidget(self.hint_btn)
         buttons.addWidget(self.reset_btn)
+        buttons.addWidget(self.instant)
         buttons.addStretch(1)
         buttons.addWidget(self.next_btn)
         ll.addLayout(buttons)
@@ -238,6 +247,7 @@ class Workspace(QWidget):
             self.run_btn,
             self.hint_btn,
             self.reset_btn,
+            self.instant,
             self.next_btn,
             c.back_btn,
             c.play_btn,
@@ -381,6 +391,10 @@ class Workspace(QWidget):
             self.tabs.setCurrentIndex(TAB_VARIABLES)
         self._show_stage(True)
 
+    def set_instant(self, on: bool) -> None:
+        """Preset the Instant result box (the learner can still change it per run)."""
+        self.instant.setChecked(on)
+
     def show_boss(self, left: int, total: int) -> None:
         """Glitch's health on a boss level: one heart per challenge not passed yet."""
         if left <= 0:
@@ -404,10 +418,17 @@ class Workspace(QWidget):
             self.hint_box.setFont(code_font(code_size() - 1))
 
     def after_run(self, has_error: bool) -> None:
-        """Start the replay, or with reduced motion jump straight to the final state."""
+        """Start the replay, or jump straight to the final state.
+
+        With reduced motion the stage is hidden; with Instant result the stage stays and
+        shows the end state at once. Either way Back, Step and Play replay the run.
+        """
         if self.reduced_motion:
             self.replay.jump_to_end()
             if not has_error:
                 self.tabs.setCurrentIndex(TAB_VARIABLES)
+        elif self.instant.isChecked():
+            self.stage.stop()
+            self.replay.jump_to_end()
         else:
             self.replay.play()
