@@ -38,6 +38,34 @@ def stage_var_for(level: Level) -> str:
     return level.stage_var if level.scene == "conveyor_belt" else ""
 
 
+def hint_message(ch: Challenge, step: int, review: bool = False) -> tuple[str, str]:
+    """Byte's text and code (may be empty) for one of the four free hint steps."""
+    name = HINT_NAMES[step]
+    if step == HINT_CLUE:
+        return f"Byte • {name}: {ch.hints.clue}", ""
+    if step == HINT_POINTER:
+        return f"Byte • {name}: {ch.hints.pointer}", ""
+    if step == HINT_PARTIAL:
+        return f"Byte • {name}: fill in the rest.", ch.hints.partial
+    after = (
+        "This item will simply come back a little sooner; nothing is lost."
+        if review
+        else 'The level still counts; it will be marked "solution viewed".'
+    )
+    return (
+        f"Byte • {name}: here is one way to do it. Read it, then run it. {after}",
+        ch.hints.solution,
+    )
+
+
+def hint_button_text(step: int) -> str:
+    if step == 0:
+        return "? Ask Byte for a hint"
+    if step >= HINT_SOLUTION:
+        return "? Show hint again"
+    return f"? Next hint ({step + 1} of {HINT_SOLUTION})"
+
+
 class LevelScreen(QWidget):
     finished = Signal()
     next_level = Signal()
@@ -329,24 +357,8 @@ class LevelScreen(QWidget):
         ch = self.current_challenge
         level = self.session.next_hint()
         self._activity("hint", challenge=ch.id, hint_level=level)
-        name = HINT_NAMES[level]
-        if level == HINT_CLUE:
-            self.workspace.show_hint(f"Byte • {name}: {ch.hints.clue}")
-        elif level == HINT_POINTER:
-            self.workspace.show_hint(f"Byte • {name}: {ch.hints.pointer}")
-        elif level == HINT_PARTIAL:
-            self.workspace.show_hint(f"Byte • {name}: fill in the rest.", ch.hints.partial)
-        else:
-            self.workspace.show_hint(
-                f"Byte • {name}: here is one way to do it. Read it, then run it. "
-                'The level still counts; it will be marked "solution viewed".',
-                ch.hints.solution,
-            )
-        self.workspace.hint_btn.setText(
-            "? Show hint again"
-            if level == HINT_SOLUTION
-            else f"? Next hint ({level + 1} of {HINT_SOLUTION})"
-        )
+        self.workspace.show_hint(*hint_message(ch, level))
+        self.workspace.hint_btn.setText(hint_button_text(level))
         self.audio.play_effect("hint")
 
     def reset_code(self) -> None:

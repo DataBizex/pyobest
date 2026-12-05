@@ -13,8 +13,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from pyobest.content.loader import all_content
-from pyobest.content.models import Level
+from pyobest.content.loader import all_content, load_concepts, load_start_check
+from pyobest.content.models import Level, Predict
 from pyobest.engine.sandbox import RunRequest, run_code
 from pyobest.services.grading import grade
 
@@ -56,6 +56,38 @@ def check_levels(levels: Iterable[Level] | None = None) -> tuple[int, list[Probl
                             f"{attempt.expected_feedback!r} in feedback, got {g.full_feedback!r}",
                         )
                     )
+    return checked, problems
+
+
+def _predict_problem(where: str, name: str, p: Predict) -> Problem | None:
+    result = run_code(RunRequest(code=p.code, setup_code=p.setup))
+    if not result.ok:
+        return Problem(where, name, f"question failed to run: {result.error}")
+    if p.options[p.answer] not in result.stdout:
+        return Problem(where, name, f"answer {p.options[p.answer]!r} not in {result.stdout!r}")
+    return None
+
+
+def check_questions(levels: Iterable[Level] | None = None) -> tuple[int, list[Problem]]:
+    """Review-only questions and the starting-point check, through the worker.
+
+    Also proves that the concept inventory and the check ship with the build.
+    """
+    problems: list[Problem] = []
+    checked = 0
+    if not load_concepts().concepts:
+        problems.append(Problem("content", "concepts", "the concept inventory is empty"))
+    for level in levels if levels is not None else all_content():
+        for i, q in enumerate(level.review_questions):
+            checked += 1
+            problem = _predict_problem(level.id, f"review question {i + 1}", q)
+            if problem is not None:
+                problems.append(problem)
+    for i, sq in enumerate(load_start_check().questions):
+        checked += 1
+        problem = _predict_problem("start check", f"question {i + 1}", sq.predict)
+        if problem is not None:
+            problems.append(problem)
     return checked, problems
 
 
@@ -128,12 +160,14 @@ def run_self_test(
     worker_checks, problems = check_worker()
     level_checks, level_problems = check_levels(levels)
     problems += level_problems
+    question_checks, question_problems = check_questions(levels)
+    problems += question_problems
     for p in problems:
         say(f"FAIL {p.level}/{p.challenge}: {p.what}")
     seconds = time.perf_counter() - start
     say(
-        f"{level_checks} attempts and {worker_checks} worker checks, "
-        f"{len(problems)} problems ({seconds:.1f} s)"
+        f"{level_checks} attempts, {question_checks} questions and {worker_checks} worker "
+        f"checks, {len(problems)} problems ({seconds:.1f} s)"
     )
     ok = not problems and bool(levels)
     say("SELF-TEST PASSED" if ok else "SELF-TEST FAILED")

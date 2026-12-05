@@ -80,6 +80,11 @@ def _setup(window: Any, smoke: Smoke) -> None:
     smoke.check("welcome on first launch", window.pages.currentWidget() is window.welcome)
     window.welcome.skip_btn.click()
     smoke.check("home opens", window.pages.currentWidget() is window.home)
+    smoke.check(
+        "home shows the rank and Pixel",
+        window.home.rank_title.text() == "★ New Bot" and window.home.pixel.form == 0,
+        window.home.rank_title.text(),
+    )
     _shot(window, smoke, "1_home")
 
     # Settings first, so the playtest log records the level.

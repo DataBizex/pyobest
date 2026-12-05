@@ -18,7 +18,9 @@ from PySide6.QtWidgets import (
 
 from pyobest.content.loader import all_levels
 from pyobest.data.progress import MASTERY_LABELS, ProgressStore
+from pyobest.services.ranks import progress_line, rank_for
 from pyobest.ui.widgets.common import button, label
+from pyobest.ui.widgets.pixel import PixelWidget
 
 
 class ProgressScreen(QWidget):
@@ -41,6 +43,12 @@ class ProgressScreen(QWidget):
         outer.addLayout(row)
         save.clicked.connect(self._save_nickname)
 
+        rank_row = QHBoxLayout()
+        self.pixel = PixelWidget(0, 64)
+        rank_row.addWidget(self.pixel)
+        self.rank = label("", "Heading")
+        rank_row.addWidget(self.rank, 1)
+        outer.addLayout(rank_row)
         self.summary = label("")
         outer.addWidget(self.summary)
         self.table = QTableWidget(0, 5)
@@ -86,6 +94,14 @@ class ProgressScreen(QWidget):
             )
             for c, value in enumerate(cells):
                 self.table.setItem(r, c, QTableWidgetItem(value))
+        done = self.store.completed_ids()
+        completed = sum(1 for lv in levels if lv.id in done)
+        rank = rank_for(completed)
+        self.pixel.set_form(rank.index)
+        self.rank.setText(
+            f"Rank: ★ {rank.title}   ·   {completed} of {len(levels)} levels completed. "
+            f"{progress_line(completed)}"
+        )
         self.summary.setText(f"★ {self.store.total_xp()} XP in total")
 
     def _save_nickname(self) -> None:

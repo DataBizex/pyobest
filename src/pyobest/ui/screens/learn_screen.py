@@ -71,6 +71,7 @@ class LearnScreen(QWidget):
         self.scroll = scroll
         self.level_buttons: dict[str, object] = {}
         self.completed: set[str] = set()
+        self.opened: dict[str, object] = {}
         available = {lv.number: lv for lv in all_levels()}
         self._cards: dict[str, object] = {}
         for i, (number, title) in enumerate(sorted(PLANNED.items())):
@@ -84,6 +85,10 @@ class LearnScreen(QWidget):
                 cl.addWidget(label(level.objective))
                 status = label("", wrap=False)
                 cl.addWidget(status)
+                opened = label("↷ Opened by your starting check (not marked complete)", "Muted")
+                opened.hide()
+                cl.addWidget(opened)
+                self.opened[level.id] = opened
                 btn = button("Play ▶", primary=True)
                 btn.clicked.connect(lambda _=False, lid=level.id: self.open_level.emit(lid))
                 cl.addWidget(btn)
@@ -166,6 +171,16 @@ class LearnScreen(QWidget):
             btn.setEnabled(unlocked)  # type: ignore[attr-defined]
         if lock is not None:
             lock.setVisible(not unlocked)  # type: ignore[attr-defined]
+
+    def set_opened_by_check(self, level_id: str, opened: bool) -> None:
+        """Mark a level the starting-point check let the learner skip (never complete)."""
+        note = self.opened.get(level_id)
+        if note is not None:
+            note.setVisible(opened)  # type: ignore[attr-defined]
+
+    def is_opened_by_check(self, level_id: str) -> bool:
+        note = self.opened.get(level_id)
+        return note is not None and not note.isHidden()  # type: ignore[attr-defined]
 
     def status_text(self, level_id: str) -> str:
         status = self._cards.get(level_id)

@@ -55,3 +55,11 @@ def test_a_problem_gives_a_non_zero_exit_code(tmp_path, monkeypatch):
 def test_worker_checks_pass_in_source_mode():
     count, problems = selftest.check_worker()
     assert count == 8 and problems == []
+
+
+def test_review_and_start_check_questions_pass_through_the_worker():
+    from pyobest.content.loader import load_level
+    from pyobest.services.selftest import check_questions
+
+    count, problems = check_questions([load_level("L01"), load_level("X1")])
+    assert count == 2 + 5 and problems == []

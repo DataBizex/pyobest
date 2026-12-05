@@ -25,17 +25,25 @@ from pyobest.data.settings import (
     mark_onboarding_done,
     onboarding_done,
     save_settings,
+    set_start_level,
+    start_level,
 )
 from pyobest.services.level_session import LevelSession
 from pyobest.services.playtest import PlaytestLog
+from pyobest.services.ranks import RANK_SEEN_KEY, Rank, rank_for
+from pyobest.services.review import ReviewService, describe_wait
 from pyobest.ui.screens.completion_screen import CompletionScreen
+from pyobest.ui.screens.home_screen import HomeScreen
 from pyobest.ui.screens.learn_screen import LearnScreen
 from pyobest.ui.screens.level_screen import LevelScreen
 from pyobest.ui.screens.progress_screen import ProgressScreen
+from pyobest.ui.screens.review_screen import ReviewScreen
 from pyobest.ui.screens.settings_screen import SettingsScreen
+from pyobest.ui.screens.start_check import StartCheckScreen
 from pyobest.ui.screens.welcome_screen import WelcomeScreen
 from pyobest.ui.shortcuts import ShortcutsDialog
-from pyobest.ui.widgets.common import SpeakerLine, button, label
+from pyobest.ui.widgets.common import label
+from pyobest.ui.widgets.rank_up import RankUpDialog
 
 NAV_ITEMS = (
     ("home", "⌂  Home"),
@@ -66,6 +74,9 @@ class MainWindow(QMainWindow):
         self.level_screen: LevelScreen | None = None
         self.settings_data = load_settings(self.store)
         self.playtest: PlaytestLog | None = None
+        self.review = ReviewService(self.store)
+        self.review.sync()
+        self.rank_dialog: RankUpDialog | None = None
 
         root = QWidget()
         row = QHBoxLayout(root)
@@ -110,7 +121,10 @@ class MainWindow(QMainWindow):
         row.addWidget(self.pages, 1)
         self.setCentralWidget(root)
 
-        self.home = self._home_page()
+        self.home = HomeScreen()
+        self.home.continue_clicked.connect(self.continue_learning)
+        self.home.review_clicked.connect(self.start_review)
+        self.home.learn_clicked.connect(lambda: self.navigate("learn"))
         self.learn_stack = QStackedWidget()
         self.learn = LearnScreen()
         self.learn.open_level.connect(self.open_level)
@@ -137,7 +151,16 @@ class MainWindow(QMainWindow):
             self.pages.addWidget(page)
         self.welcome = WelcomeScreen()
         self.welcome.finished.connect(self.finish_welcome)
+        self.welcome.check_requested.connect(self.show_start_check)
         self.pages.addWidget(self.welcome)
+        self.start_check = StartCheckScreen()
+        self.start_check.finished.connect(self.finish_start_check)
+        self.pages.addWidget(self.start_check)
+        self.review_screen = ReviewScreen(self.review, self.audio, self.settings_data)
+        self.review_screen.finished.connect(self._on_review_finished)
+        self.review_screen.closed.connect(lambda: self.navigate("home"))
+        self.pages.addWidget(self.review_screen)
+        self._remember_rank()
         self.refresh_marks()
         self.apply_settings(self.settings_data)
         self.navigate("home")
@@ -146,13 +169,16 @@ class MainWindow(QMainWindow):
 
     # ----- first launch ------------------------------------------------------------------
     def show_welcome(self) -> None:
+        self._clear_nav()
+        self.welcome.show_card(0)
+        self.pages.setCurrentWidget(self.welcome)
+
+    def _clear_nav(self) -> None:
         checked = self.nav_group.checkedButton()
         if checked is not None:
             self.nav_group.setExclusive(False)
             checked.setChecked(False)
             self.nav_group.setExclusive(True)
-        self.welcome.show_card(0)
-        self.pages.setCurrentWidget(self.welcome)
 
     def finish_welcome(self, nickname: str, start_level: bool) -> None:
         """Skipping counts as finishing: the welcome is never shown again."""
@@ -163,6 +189,23 @@ class MainWindow(QMainWindow):
             self.open_level("L01")
         else:
             self.navigate("home")
+
+    def show_start_check(self, nickname: str = "") -> StartCheckScreen:
+        """The optional starting-point check (from the last welcome card)."""
+        mark_onboarding_done(self.store)
+        if nickname:
+            self.store.set_nickname(nickname)
+        self._clear_nav()
+        self.start_check.restart()
+        self.pages.setCurrentWidget(self.start_check)
+        return self.start_check
+
+    def finish_start_check(self, number: int) -> None:
+        """Open the levels before ``number`` (never complete them) and start there."""
+        set_start_level(self.store, number)
+        self.refresh_marks()
+        level = next((lv for lv in all_levels() if lv.number == number), all_levels()[0])
+        self.open_level(level.id)
 
     # ----- settings ----------------------------------------------------------------------
     def apply_settings(self, settings: AppSettings) -> None:
@@ -176,6 +219,8 @@ class MainWindow(QMainWindow):
         apply_text_size(settings.ui_point_size, settings.code_point_size)
         if self.level_screen is not None:
             self.level_screen.apply_settings(settings)
+        if hasattr(self, "review_screen"):
+            self.review_screen.settings = settings
 
     def change_settings(self, settings: AppSettings) -> None:
         save_settings(self.store, settings)
@@ -191,6 +236,7 @@ class MainWindow(QMainWindow):
 
     def reset_progress(self) -> None:
         self.store.reset_progress()
+        self.store.set_setting(RANK_SEEN_KEY, self.current_rank().index)
         self.refresh_marks()
         self.progress_page.refresh()
 
@@ -204,49 +250,107 @@ class MainWindow(QMainWindow):
                 bool(row and row["solution_viewed"]),
                 self.store.mastery(level.id),
             )
-        # Projects unlock when the core level they build on is completed.
+        # Projects unlock when the core level they build on is completed, or when the
+        # starting-point check opened the levels after it.
+        start = start_level(self.store)
         core = {lv.number: lv.id for lv in all_levels()}
+        for level in all_levels():
+            row = self.store.level_status(level.id)
+            self.learn.set_opened_by_check(
+                level.id, level.number < start and not (row and row["completed"])
+            )
         for level in all_content():
             if level.kind == "project":
                 row = self.store.level_status(core.get(level.after, ""))
-                self.learn.set_unlocked(level.id, bool(row and row["completed"]))
+                self.learn.set_unlocked(
+                    level.id, bool(row and row["completed"]) or level.after < start
+                )
         if self.level_screen is not None:
             self.level_screen.set_mastery(self.store.mastery(self.level_screen.level.id))
+        self.refresh_home()
 
-    def _home_page(self) -> QWidget:
-        page = QWidget()
-        layout = QVBoxLayout(page)
-        layout.setContentsMargins(24, 20, 24, 20)
-        layout.addWidget(label("Welcome to Pyobest", "Title"))
-        layout.addWidget(
-            label(
-                "Learn Python by writing real code. Every change to your "
-                "variables is replayed on the stage.",
-                "Muted",
-            )
-        )
-        layout.addWidget(
-            SpeakerLine("Pixel", "Hi! I am Pixel, your robot. I run the code you write.")
-        )
-        layout.addWidget(
-            SpeakerLine(
-                "Byte",
-                "I am Byte. I give hints whenever you want them. Hints never cost you anything.",
-            )
-        )
-        layout.addWidget(
-            SpeakerLine("Glitch", "And I am Glitch. I hide bugs in your code. Heh heh.")
-        )
-        start = button("Start learning ▶", primary=True)
-        start.clicked.connect(lambda: self.navigate("learn"))
-        layout.addWidget(start, 0, Qt.AlignmentFlag.AlignLeft)
-        layout.addStretch(1)
-        return page
+    # ----- home, ranks and review --------------------------------------------------------
+    def completed_core(self) -> int:
+        done = self.store.completed_ids()
+        return sum(1 for lv in all_levels() if lv.id in done)
+
+    def current_rank(self) -> Rank:
+        return rank_for(self.completed_core())
+
+    def continue_target(self) -> Level | None:
+        """The first unfinished core level from the starting point, else any unfinished."""
+        done = self.store.completed_ids()
+        start = start_level(self.store)
+        open_levels = [lv for lv in all_levels() if lv.id not in done]
+        later = [lv for lv in open_levels if lv.number >= start]
+        return (later or open_levels or [None])[0]
+
+    def refresh_home(self) -> None:
+        core = all_levels()
+        self.home.set_rank(self.current_rank(), self.completed_core(), len(core))
+        target = self.continue_target()
+        if target is None:
+            self.home.set_continue("Replay any level ▶")
+        elif not self.store.completed_ids() and target.number == 1:
+            self.home.set_continue("Start learning ▶")
+        else:
+            self.home.set_continue(f"Continue: Level {target.number}, {target.title} ▶")
+        now = self.store.clock()
+        due = self.review.due_units(now)
+        upcoming = self.review.schedule.next_due()
+        self.home.set_review(len(due), describe_wait(upcoming, now) if upcoming else None)
+
+    def continue_learning(self) -> None:
+        target = self.continue_target()
+        if target is None:
+            self.navigate("learn")
+        else:
+            self.open_level(target.id)
+
+    def _remember_rank(self) -> None:
+        """The first time ranks are seen (or on an old progress file), no celebration."""
+        if self.store.get_setting(RANK_SEEN_KEY) is None:
+            self.store.set_setting(RANK_SEEN_KEY, self.current_rank().index)
+
+    def check_rank(self) -> RankUpDialog | None:
+        """Celebrate a rank reached for the first time (short and skippable)."""
+        rank = self.current_rank()
+        seen = int(self.store.get_setting(RANK_SEEN_KEY, 0) or 0)
+        if rank.index <= seen:
+            return None
+        self.store.set_setting(RANK_SEEN_KEY, rank.index)
+        self.audio.play_effect("rank_up")
+        if self.rank_dialog is not None:
+            self.rank_dialog.close()
+        self.rank_dialog = RankUpDialog(rank, self.settings_data.reduced_motion, self)
+        self.rank_dialog.show()
+        return self.rank_dialog
+
+    def start_review(self) -> ReviewScreen | None:
+        items = self.review.build_session()
+        if not items:
+            self.refresh_home()
+            return None
+        self.close_level()
+        self._clear_nav()
+        self.review_screen.settings = self.settings_data
+        self.review_screen.start(items)
+        self.pages.setCurrentWidget(self.review_screen)
+        self.record_activity("review_start", {"items": len(items)})
+        return self.review_screen
+
+    def _on_review_finished(self, summary: object) -> None:
+        self.record_activity("review_done", {})
+        self.refresh_marks()
+        self.progress_page.refresh()
 
     def navigate(self, key: str) -> None:
         self.nav_buttons[key].setChecked(True)
         if key == "progress":
             self.progress_page.refresh()
+        if key == "home":
+            self.refresh_home()
+            self.check_rank()
         self.pages.setCurrentWidget(self._pages[key])
         self.focus_page(self._pages[key])
 
@@ -274,6 +378,7 @@ class MainWindow(QMainWindow):
         screen.finished.connect(self.close_level)
         screen.progress.connect(self._on_progress)
         screen.attempt.connect(self.store.record_attempt)
+        screen.prediction.connect(self.store.record_prediction)
         screen.activity.connect(self.record_activity)
         self.record_activity("level_start", {"level": level_id})
         following = self.next_level_after(level_id)
@@ -328,7 +433,10 @@ class MainWindow(QMainWindow):
         self.store.record_level(
             session.level.id, session.completed, session.solution_viewed_any, session.xp
         )
+        self.review.level_progress(session.level, session.completed, session.solution_viewed_any)
         self.refresh_marks()
+        if session.completed and session.phase == "result":
+            self.check_rank()
 
     # ----- help ----------------------------------------------------------------------------
     def show_shortcuts(self) -> ShortcutsDialog:
@@ -350,5 +458,6 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
         if self.level_screen is not None:
             self.level_screen.shutdown()
+        self.review_screen.shutdown()
         self.store.close()
         super().closeEvent(event)
