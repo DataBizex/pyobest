@@ -114,8 +114,29 @@ Variables panel, and reduced motion hides it like every stage.
 
 **Shared behavior.** Reduced motion hides every stage and shows the text note; the replay
 controls (step, back, skip, jump to end) work the same for every scene because every
-scene follows the replay controller. Boss levels show Glitch's health over any stage
+scene follows the replay controller. Instant results (a setting and a per-run box next to
+Run) jump the replay to its last step after a run instead of playing it; the stage stays
+visible and the controls replay the run afterwards. Boss levels show Glitch's health over any stage
 (`boss` in the level JSON).
+
+## Progress, review and ranks
+
+`data/progress.py` keeps one SQLite file (`progress.db`): level progress, attempts,
+predictions (`predictions`), settings, and the review schedule (`concept_review`, read and
+written by `data/review.py`). The data layer knows no content: `services/review.py` maps
+levels to their concepts (`content/concepts.json`), builds review sessions from the level
+files (`review_questions`, `predict`, Fill and Fix) and marks a level Retained when all of
+its concepts are. `services/ranks.py` turns completed core levels into a rank;
+`ui/widgets/pixel.py` draws Pixel's form for it. The store's `clock` can be replaced, which
+is how the tests move days forward.
+
+| Piece | Module | Notes |
+|-------|--------|-------|
+| Review schedule | `data/review.py` | 1, 3, 7 days; a miss returns after 12 hours; extra practice never moves it |
+| Review sessions | `services/review.py`, `ui/screens/review_screen.py` | 5 to 8 items, round robin over due levels |
+| Ranks | `services/ranks.py`, `ui/widgets/rank_up.py` | 7 ranks, celebrated once (`rank_seen` setting) |
+| Starting check | `content/start_check.json`, `ui/screens/start_check.py` | `start_level` setting, only moves forward |
+| Home | `ui/screens/home_screen.py` | Pixel, rank, Continue, Review |
 
 ## Isolated execution for learning exercises
 

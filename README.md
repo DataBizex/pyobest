@@ -24,7 +24,12 @@ More in [docs/screenshots](docs/screenshots/).
   values, and checks that your tests catch broken versions of the code.
 - Two optional extra lessons and four practical projects, each exportable as a .py file.
 - Mastery per level: Not yet, Developing, Demonstrated, Retained.
-- Settings: sound, reduced motion, replay speed, text size; keyboard shortcuts (F1).
+- Spaced review from Home: short sets of predict, fill and fix items after 1, 3 and 7
+  days; a concept becomes Retained when a later review succeeds.
+- Ranks from New Bot to Glitch Breaker, with a new look for Pixel at every rank.
+- Optional starting-point check on first run for learners who know some Python.
+- Settings: sound, reduced motion, instant results, replay speed, text size; keyboard
+  shortcuts (F1).
 - Learner code runs in isolated execution for learning exercises: a separate worker
   process with time, memory and output limits.
 - Progress stays on your computer; an opt-in playtest log can be exported.

@@ -422,3 +422,84 @@ Short log of choices made during development.
 94. **File checks ignore line endings.** csv.writer writes `\r\n`; a file check compares
     text with `\r\n` and `\n` treated the same.
 
+
+## 2026-12-05 – Feature audit, spaced review, ranks, starting check, instant results, sound
+
+95. **Feature audit first.** `docs/FEATURE_AUDIT.md` compares the PRD and the architecture
+    with the code. Ranks, the starting-point check and instant results were not in the PRD
+    at all, so the PRD now has a section for each (written to match this log).
+96. **Review schedule: 1 day, then 3, then 7.** A concept joins the schedule when the
+    level that introduces it is demonstrated (`data/review.py`). Each successful review
+    of a due concept moves it one step; after the 7-day review it is settled and never
+    asked again. A miss steps it back one interval and brings it back after 12 hours,
+    sooner than any success would. Retained, once earned, is never taken away, the same
+    rule as every other mastery mark.
+97. **Retained means a later review.** Before, Retained was any clean replay 24 hours
+    after the first clean completion. Now a concept is retained after its first
+    successful review once due, and a level is Retained when every concept it introduces
+    is. A clean replay of a whole level when its concepts are due counts as their review
+    (it asks the same predict, fill and fix items and more), so the old path still works;
+    an immediate replay still does not. Levels already marked Retained keep the mark.
+98. **What a review unit is.** The concepts of the inventory (`concepts.json`) grouped
+    by the level that introduces them. A project introduces no concept of its own, so it
+    is one unit named after itself and is reviewed with its predict questions only.
+99. **Review items come from the levels.** Each level has one review-only Predict
+    question (`review_questions`, validated like `predict` and checked against the real
+    output and the concept order by the level tests) so a review does not only repeat
+    the question already answered. Then the level's Fix, Fill and own Predict, rotated
+    per level so a session mixes kinds. Write challenges and project stages are not used:
+    they are too long for a short review. A session takes up to 8 items round robin from
+    the due levels, longest overdue first. With fewer than 5 due items it adds extra
+    practice from other demonstrated levels, labeled as such, which never moves the
+    schedule. With nothing completed yet, a session can be shorter than 5.
+100. **What counts as success in a review.** A predict item: the first answer. A fill or
+    fix item: a passing run without the full solution. Partial hints are free. Viewing
+    the full solution, or trying and then skipping, counts as a miss (back sooner, nothing
+    else). Skipping without trying changes nothing. A concept passes only if every item
+    covering it in the session passed. Reviews never give or take XP and never change a
+    completion mark.
+101. **Ranks follow the boss levels.** Seven ranks, one per five completed core levels
+    (0, 5, 10, 15, 20, 25, 30): New Bot, Apprentice, Loop Runner, Data Keeper, Function
+    Smith, Lab Engineer, Glitch Breaker. Count-based rather than "boss beaten", so a
+    learner who replays out of order or uses the starting check is not held back; levels
+    opened by the check do not count, only completions. Ranks never lock anything.
+102. **Pixel is drawn in code.** `ui/widgets/pixel.py` paints one form per rank with
+    QPainter in the theme colors: the same square head and box body, plus one new part
+    per rank (antenna, arms, chest light and visor, shoulder plates, boosters, a star).
+    No image files. The rank title is always written next to the drawing.
+103. **Rank-up celebration.** A non-modal dialog with Pixel's new form, the title and one
+    Continue button (Esc works too); it never closes by itself and never blocks a lesson.
+    Pixel pops in once (600 ms) unless reduced motion is on. It shows after the result
+    page, not in the middle of the last challenge. The last rank seen is stored
+    (`rank_seen`), so a rank is celebrated once; on the first launch with this version,
+    existing progress is recorded silently instead of celebrated. Reset all progress
+    lowers it, so ranks can be celebrated again.
+104. **Starting-point check.** Core levels have never been locked, so "unlocking" means:
+    the check records a starting level, Home's Continue button starts there, the Learn
+    cards before it say "Opened by your starting check (not marked complete)", and the
+    projects whose base level is before it unlock. Five questions, one per block of five
+    levels (`content/start_check.json`, answers checked against the real output by a test
+    and by the frozen self-test); the check stops at the first miss and the learner starts
+    at the level the last right answer opened, so at most Level 26: classes are always
+    played. The start level only ever moves forward (Reset all progress keeps it; Delete
+    my data removes it with everything else). Offered on the last welcome card; skipping
+    starts Level 1.
+105. **Instant results keep the stage.** Reduced motion hides the stage; instant results
+    only skip the animation and jump to the final step, so the stage shows the end state.
+    The Settings value presets a per-run "⚡ Instant result" box next to Run; changing the
+    box does not change the setting. Back, Step and Play work afterwards as usual.
+106. **Sounds are synthesized.** `tools/make_sounds.py` now adds a soft second harmonic
+    and a decay, and two new effects: `rank_up` and `review_done`. A test checks that
+    every `play_effect` name in the code has a file. `level_complete` only plays when the
+    level is complete. The Predict comparison after the replay plays `success` or
+    `almost` (never the error sound).
+107. **Prediction before the replay.** The Predict page no longer tells the answer at
+    once: it locks the choice in, saves it (`predictions` table, in the export, cleared by
+    a reset) and, after the Observe run, compares it with what the run showed in a kind
+    message ("You predicted B ... The run shows C ..."), shown as Careful, never as a
+    Problem. The XP for a right guess still shows in the header straight away, so the
+    header always matches the stored total (decision 20).
+108. **The concept inventory ships with the build.** The review needs `concepts.json` at
+    run time; it was not in the PyInstaller data list. It and `start_check.json` are now,
+    and the frozen self-test runs the review questions and the starting check through the
+    worker, so a missing file fails the build.
