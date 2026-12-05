@@ -164,9 +164,21 @@ def test_session_has_five_to_eight_items_from_due_levels(store):
     assert MIN_ITEMS <= len(items) <= MAX_ITEMS
     assert {i.kind for i in items} == {"predict", "fill", "fix"}
     assert {i.level.id for i in items} == {"L02", "L03", "L07", "L09"}  # every due level
-    # Fresh review questions come before the level's own Predict question.
-    first = next(i for i in items if i.level.id == "L02")
-    assert first.predict in load_level("L02").review_questions
+    # The session opens with a fresh review question, not one already answered.
+    assert items[0].predict in items[0].level.review_questions
+
+
+def test_many_due_levels_still_mix_the_kinds(store):
+    service = ReviewService(store)
+    for level in all_levels()[:12]:
+        complete(store, service, level.id)
+    store.clock.travel(days=1, minutes=1)
+    items = service.build_session()
+    assert len(items) == MAX_ITEMS
+    assert len({i.level.id for i in items}) == MAX_ITEMS  # one item from each of 8 levels
+    kinds = [i.kind for i in items]
+    assert {"predict", "fill", "fix"} <= set(kinds)
+    assert kinds.count("predict") <= MAX_ITEMS // 2
 
 
 def test_a_short_session_is_filled_up_with_extra_practice(store):

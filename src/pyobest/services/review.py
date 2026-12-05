@@ -84,20 +84,19 @@ class ReviewItem:
 
 
 def _level_items(level: Level, units: list[str], turn: int = 0) -> list[ReviewItem]:
-    """A level's review items, in the order they are asked: fresh questions first.
+    """A level's review items: its fresh review questions, Fix, Fill, then its own Predict.
 
-    The rest (fix, fill and the level's own Predict question) is rotated by ``turn``, so
-    a session over several levels mixes the kinds.
+    The list is rotated by ``turn`` (the level's place in the session), so a session over
+    many levels, which takes only the first item or two of each, still mixes the kinds.
     """
-    fresh = [ReviewItem("predict", level, units, predict=q) for q in level.review_questions]
-    rest: list[ReviewItem] = []
+    items = [ReviewItem("predict", level, units, predict=q) for q in level.review_questions]
     for kind in ("fix", "fill"):
         for ch in level.challenges:
             if ch.kind == kind and not ch.carry_code:
-                rest.append(ReviewItem(kind, level, units, challenge=ch))
-    rest.append(ReviewItem("predict", level, units, predict=level.predict))
-    shift = turn % len(rest)
-    return fresh + rest[shift:] + rest[:shift]
+                items.append(ReviewItem(kind, level, units, challenge=ch))
+    items.append(ReviewItem("predict", level, units, predict=level.predict))
+    shift = turn % len(items)
+    return items[shift:] + items[:shift]
 
 
 def _round_robin(groups: list[list[ReviewItem]], limit: int) -> list[ReviewItem]:
