@@ -105,11 +105,12 @@ class PixelWidget(QWidget):
             p.setBrush(lime)
             p.drawRoundedRect(QRectF(24, 50, 14, 8), 4, 4)
             p.drawRoundedRect(QRectF(62, 50, 14, 8), 4, 4)
-        if form >= 3:  # chest light with a code bracket
+        if form >= 3:  # chest light with a bright core
             p.setBrush(orange)
             p.drawEllipse(QPointF(50, 68), 6, 6)
-            p.setPen(QPen(QColor(theme.BG), 1.4))
-            p.drawText(QRectF(44, 62, 12, 12), Qt.AlignmentFlag.AlignCenter, "{}")
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(theme.WARNING))
+            p.drawEllipse(QPointF(50, 68), 2.5, 2.5)
             p.setPen(outline)
 
         # Antenna.
