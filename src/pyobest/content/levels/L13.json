@@ -57,6 +57,9 @@
     "answer": 1,
     "explanation": "S1 already exists, so the second line replaces its value. The locker S1 now holds Lab A."
   },
+  "review_questions": [
+    {"code": "lockers = {\"bolt\": 3, \"nova\": 5}\nlockers[\"bolt\"] = 4\nlockers[\"zip\"] = 1\nprint(len(lockers), lockers[\"bolt\"])", "question": "What does this program print?", "options": ["3 4", "2 4", "3 3", "An error"], "answer": 0, "explanation": "Writing to an existing key changes its value; writing to a new key adds a locker. Three keys, and bolt now holds 4."}
+  ],
   "challenges": [
     {
       "id": "fill",

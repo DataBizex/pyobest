@@ -83,6 +83,9 @@
     "answer": 1,
     "explanation": "\"5\" and \"7\" convert fine and add 12. int(\"x\") raises ValueError, so the except block adds 100 instead: 112."
   },
+  "review_questions": [
+    {"code": "try:\n    number = int(\"ten\")\n    print(\"converted\")\nexcept ValueError:\n    print(\"not a number\")\nfinally:\n    print(\"done\")", "question": "What is the first line this program prints?", "options": ["converted", "not a number", "done", "An error"], "answer": 1, "explanation": "int(\"ten\") raises ValueError, so the rest of the try block is skipped and the except block runs. finally runs after it."}
+  ],
   "challenges": [
     {
       "id": "fill",

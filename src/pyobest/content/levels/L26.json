@@ -78,6 +78,9 @@
     "answer": 0,
     "explanation": "bolt has its own color, red. zip_bot has no wheels attribute of its own, so it reads the class attribute: 4."
   },
+  "review_questions": [
+    {"code": "class Robot:\n    wheels = 4\n\nbolt = Robot()\nbolt.name = \"Bolt\"\nnova = Robot()\nprint(bolt.name, nova.wheels)", "question": "What does this program print?", "options": ["Bolt 4", "Bolt 0", "An error", "Robot 4"], "answer": 0, "explanation": "name belongs to the object bolt. wheels is a class attribute, so every Robot, nova too, can read it."}
+  ],
   "challenges": [
     {
       "id": "fill",

@@ -83,6 +83,9 @@
     "answer": 1,
     "explanation": "power = 9 inside boost() makes a new local name in boost's frame. The global power stays 5. boost() gives back its local 9."
   },
+  "review_questions": [
+    {"code": "count = 5\n\ndef reset():\n    count = 0\n    return count\n\nreset()\nprint(count)", "question": "What does this program print?", "options": ["0", "5", "None", "An error"], "answer": 1, "explanation": "count = 0 inside the function makes a new local name. The global count stays 5."}
+  ],
   "challenges": [
     {
       "id": "fill",

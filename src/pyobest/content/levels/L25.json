@@ -84,6 +84,9 @@
     "answer": 1,
     "explanation": "strip() removes the outer spaces first, upper() gives LAB A, and replace() turns the one space left into an underscore: LAB_A."
   },
+  "review_questions": [
+    {"code": "raw = \" Bolt,NOVA ,zip \"\nnames = [part.strip().lower() for part in raw.split(\",\")]\nprint(\"-\".join(names))", "question": "What does this program print?", "options": ["bolt-nova-zip", " bolt-nova -zip", "bolt,nova,zip", "Bolt-NOVA-zip"], "answer": 0, "explanation": "split() cuts at the commas, strip() removes the spaces around each part, lower() makes it lowercase, and join() glues the parts with -."}
+  ],
   "challenges": [
     {
       "id": "fill",

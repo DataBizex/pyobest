@@ -77,6 +77,9 @@
     "answer": 0,
     "explanation": "Both asserts are true, so neither stops the program, and checks counts to 2."
   },
+  "review_questions": [
+    {"code": "def double(n):\n    return n * 2\n\nchecked = 0\nfor value in [0, 3, -2]:\n    assert double(value) == value + value\n    checked = checked + 1\nprint(checked)", "question": "What does this program print?", "options": ["3", "2", "0", "AssertionError on -2"], "answer": 0, "explanation": "Each assert compares double(value) with value + value, and they are equal every time, so all three checks pass."}
+  ],
   "challenges": [
     {
       "id": "fill",

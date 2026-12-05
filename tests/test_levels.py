@@ -48,6 +48,14 @@ def test_invalid_level_is_rejected():
     data["challenges"][0]["checks"] = [{"type": "var_equals"}]
     with pytest.raises(ValidationError):
         Level.model_validate(data)
+    # Review-only questions are validated like the Predict question.
+    data = json.loads(level_files()[0].read_text(encoding="utf-8"))
+    data["review_questions"][0]["answer"] = 7
+    with pytest.raises(ValidationError):
+        Level.model_validate(data)
+    data["review_questions"] = [{"code": "print(1)", "question": "?", "options": ["1"]}]
+    with pytest.raises(ValidationError):
+        Level.model_validate(data)
 
 
 def test_real_python_script_runs_as_plain_python(tmp_path):
@@ -62,15 +70,17 @@ def test_real_python_script_runs_as_plain_python(tmp_path):
 
 
 def test_predict_answer_matches_real_output():
+    """The level's Predict question and its review-only questions (spaced review)."""
+    from pyobest.content.loader import all_content
     from pyobest.engine.sandbox import RunRequest, run_code
 
-    for level in all_levels():
-        p = level.predict
-        result = run_code(RunRequest(code=p.code, setup_code=p.setup))
-        assert result.ok, (level.id, result.error)
-        assert p.options[p.answer] in result.stdout, level.id
-        wrong = [o for i, o in enumerate(p.options) if i != p.answer]
-        assert all(o.strip() != result.stdout.strip() for o in wrong), level.id
+    for level in all_content():
+        for p in [level.predict, *level.review_questions]:
+            result = run_code(RunRequest(code=p.code, setup_code=p.setup))
+            assert result.ok, (level.id, result.error)
+            assert p.options[p.answer] in result.stdout, level.id
+            wrong = [o for i, o in enumerate(p.options) if i != p.answer]
+            assert all(o.strip() != result.stdout.strip() for o in wrong), level.id
 
 
 # ----- authoring rules from docs/curriculum.md ------------------------------------------
@@ -186,6 +196,7 @@ def test_no_level_teaches_or_requires_a_later_concept():
     problems = []
     for level in all_levels():
         shown = [c.code for c in level.lesson_cards] + [level.predict.setup, level.predict.code]
+        shown += [q.code for q in level.review_questions]
         required: set[str] = set()
         for ch in level.challenges:
             shown += [ch.setup, ch.starter, ch.hints.partial, ch.hints.solution]

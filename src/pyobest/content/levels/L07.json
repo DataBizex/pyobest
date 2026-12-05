@@ -47,6 +47,9 @@
     "answer": 1,
     "explanation": "Index 1 is the second crate, green, because counting starts at 0. Index -1 is the last crate, gold."
   },
+  "review_questions": [
+    {"code": "crates = [\"A\", \"B\", \"C\", \"D\"]\nprint(crates[-1], len(crates))", "question": "What does this program print?", "options": ["D 4", "A 4", "D 3", "C 4"], "answer": 0, "explanation": "Index -1 is the last crate. len() counts all four crates."}
+  ],
   "challenges": [
     {
       "id": "fill",

@@ -63,6 +63,9 @@
     "answer": 1,
     "explanation": "a and b are text, not numbers. + joins two pieces of text, so the result is the text 45."
   },
+  "review_questions": [
+    {"code": "price = \"4\"\ntotal = int(price) + 1\nprint(str(total) + \"0\")", "question": "What does this program print?", "options": ["50", "5", "41", "An error"], "answer": 0, "explanation": "int() turns the text 4 into the number 4, so total is 5. str() turns it back into text, and + joins the texts 5 and 0."}
+  ],
   "challenges": [
     {
       "id": "fill",

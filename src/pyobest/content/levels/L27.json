@@ -77,6 +77,9 @@
     "answer": 0,
     "explanation": "charge() runs twice on bolt, so bolt goes 50, 60, 70. zip_bot is a separate object and keeps 50."
   },
+  "review_questions": [
+    {"code": "class Robot:\n    def __init__(self, battery):\n        self.battery = battery\n\n    def charge(self, amount):\n        self.battery = self.battery + amount\n\nbolt = Robot(20)\nbolt.charge(15)\nbolt.charge(5)\nprint(bolt.battery)", "question": "What does this program print?", "options": ["20", "40", "35", "An error"], "answer": 1, "explanation": "__init__ sets the battery to 20, and each charge() changes the same object: 20 + 15 + 5."}
+  ],
   "challenges": [
     {
       "id": "fill",

@@ -52,6 +52,9 @@
     "answer": 1,
     "explanation": "remove(\"D\") takes off the crate with the value \"D\". Then pop() takes the last crate, \"C\". The belt keeps ['B', 'A']."
   },
+  "review_questions": [
+    {"code": "crates = [\"C\", \"A\", \"B\"]\nresult = crates.sort()\nprint(result, crates)", "question": "What does this program print?", "options": ["['A', 'B', 'C'] ['A', 'B', 'C']", "None ['A', 'B', 'C']", "None ['C', 'A', 'B']", "An error"], "answer": 1, "explanation": "sort() changes the list in place and gives back None, so result is None while crates is sorted."}
+  ],
   "challenges": [
     {
       "id": "fill",

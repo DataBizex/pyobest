@@ -77,6 +77,9 @@
     "answer": 1,
     "explanation": "To print area(3, 4), Python first has to call area(). The debugging print inside it runs first, then the result 12 is printed."
   },
+  "review_questions": [
+    {"code": "def area(w, h):\n    print(\"debug:\", w, h)\n    return w * h\n\nprint(area(3, 4))", "question": "What is the first line this program prints?", "options": ["debug: 3 4", "12", "debug: w h", "3 4"], "answer": 0, "explanation": "The debug print inside the function runs first and shows the real values of w and h. The result 12 comes after."}
+  ],
   "challenges": [
     {
       "id": "fill",

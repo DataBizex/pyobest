@@ -57,6 +57,9 @@
     "answer": 1,
     "explanation": "Unpacking gives name the first item, \"A\", and number the second item, 7."
   },
+  "review_questions": [
+    {"code": "for i, name in enumerate([\"Bolt\", \"Nova\"]):\n    print(i, name)", "question": "What is the last line this program prints?", "options": ["1 Nova", "2 Nova", "0 Bolt", "Nova 1"], "answer": 0, "explanation": "enumerate() counts from 0, so the second name comes with the number 1."}
+  ],
   "challenges": [
     {
       "id": "fill",

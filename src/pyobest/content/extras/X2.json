@@ -69,6 +69,9 @@
     "answer": 0,
     "explanation": "Without __eq__, == checks whether both sides are the very same object. These are two separate objects, so the answer is False."
   },
+  "review_questions": [
+    {"code": "class Tank:\n    def __init__(self, litres):\n        self.litres = litres\n\n    @property\n    def full(self):\n        return self.litres >= 10\n\nt = Tank(4)\nt.litres = 12\nprint(t.full)", "question": "What does this program print?", "options": ["True", "False", "An error", "12"], "answer": 0, "explanation": "A property is worked out each time it is read, so it sees the new value 12."}
+  ],
   "challenges": [
     {
       "id": "fill",

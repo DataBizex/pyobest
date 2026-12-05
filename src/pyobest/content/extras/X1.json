@@ -69,6 +69,9 @@
     "answer": 0,
     "explanation": "Drone overrides sound(), so a Drone says whirr. A plain Robot still uses its own sound(): beep."
   },
+  "review_questions": [
+    {"code": "class Robot:\n    def speak(self):\n        return \"beep\"\n\nclass Drone(Robot):\n    def speak(self):\n        return \"whirr\"\n\nprint(Drone().speak(), isinstance(Drone(), Robot))", "question": "What does this program print?", "options": ["whirr True", "beep True", "whirr False", "beep False"], "answer": 0, "explanation": "Drone overrides speak(), so its own version runs. A Drone is still a kind of Robot, so isinstance() is True."}
+  ],
   "challenges": [
     {
       "id": "fill",

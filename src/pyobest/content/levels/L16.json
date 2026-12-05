@@ -78,6 +78,9 @@
     "answer": 1,
     "explanation": "double() works out 10 and stores it in its own local name answer, but it never returns it. A function without return gives back None, so result is None."
   },
+  "review_questions": [
+    {"code": "def shout(word):\n    print(word + \"!\")\n\nresult = shout(\"hi\")\nprint(result)", "question": "What is the last line this program prints?", "options": ["hi!", "None", "hi", "An error"], "answer": 1, "explanation": "shout() prints but has no return, so calling it gives back None."}
+  ],
   "challenges": [
     {
       "id": "fill",

@@ -76,6 +76,9 @@
     "answer": 0,
     "explanation": "team[1] is the second robot, Zip. print() uses its __str__ method, which gives back \"Zip: 45\"."
   },
+  "review_questions": [
+    {"code": "class Robot:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return \"Robot \" + self.name\n\nteam = [Robot(\"Bolt\"), Robot(\"Nova\")]\nprint(team[1])", "question": "What does this program print?", "options": ["Robot Nova", "Nova", "Robot Bolt", "<Robot object>"], "answer": 0, "explanation": "team[1] is the second robot. print() uses its __str__ method to turn it into text."}
+  ],
   "challenges": [
     {
       "id": "fill",

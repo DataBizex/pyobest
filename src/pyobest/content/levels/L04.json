@@ -59,6 +59,9 @@
     "answer": 1,
     "explanation": "The slice starts at index 1 (A) and stops before index 4, so it takes indexes 1, 2 and 3: AMP."
   },
+  "review_questions": [
+    {"code": "word = \"Python\"\nprint(word[1:4], len(word))", "question": "What does this program print?", "options": ["yth 6", "Pyt 6", "ytho 6", "yth 5"], "answer": 0, "explanation": "The slice starts at index 1 and stops before index 4. len() counts all 6 letters."}
+  ],
   "challenges": [
     {
       "id": "fill",

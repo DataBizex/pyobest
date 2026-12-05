@@ -85,6 +85,9 @@
     "answer": 1,
     "explanation": "math.floor() rounds down to the whole number below: 7."
   },
+  "review_questions": [
+    {"code": "import math\nfrom statistics import mean\nprint(math.sqrt(16), mean([2, 4, 6]))", "question": "What does this program print?", "options": ["4.0 4", "4 4", "4.0 4.0", "16 4"], "answer": 0, "explanation": "math.sqrt() always gives back a float. mean() of these whole numbers is the whole number 4."}
+  ],
   "challenges": [
     {
       "id": "fill",

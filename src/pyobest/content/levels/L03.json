@@ -51,6 +51,9 @@
     "answer": 1,
     "explanation": "* comes before +, so Python works out 3 * 4 = 12 first, then 2 + 12 = 14."
   },
+  "review_questions": [
+    {"code": "print(17 // 5, 17 % 5)", "question": "What does this program print?", "options": ["3 2", "3.4 2", "3 4", "2 3"], "answer": 0, "explanation": "// keeps the whole part of the division (3) and % gives what is left over (2)."}
+  ],
   "challenges": [
     {
       "id": "fill",

@@ -73,21 +73,40 @@ def test_viewing_a_solution_later_never_removes_completion_or_mastery(store):
     assert store.mastery("L07") == DEMONSTRATED
 
 
+def _complete(store, review, level_id, viewed=False):
+    from pyobest.content.loader import load_level
+
+    store.record_level(level_id, completed=True, solution_viewed=viewed, xp=100)
+    review.level_progress(load_level(level_id), True, viewed)
+
+
 def test_retained_needs_a_clean_completion_a_day_later(store):
-    store.record_level("L08", completed=True, solution_viewed=False, xp=100)
+    """A clean replay once the level's concepts are due counts as their review."""
+    from pyobest.services.review import ReviewService
+
+    review = ReviewService(store)
+    _complete(store, review, "L08")
     store.clock.now += timedelta(hours=23)
-    store.record_level("L08", completed=True, solution_viewed=False, xp=100)
+    _complete(store, review, "L08")
     assert store.mastery("L08") == DEMONSTRATED  # too soon to count as retained
     store.clock.now += timedelta(hours=2)
-    store.record_level("L08", completed=True, solution_viewed=True, xp=100)
+    _complete(store, review, "L08", viewed=True)
     assert store.mastery("L08") == DEMONSTRATED  # a day later, but with the solution
-    store.record_level("L08", completed=True, solution_viewed=False, xp=100)
+    _complete(store, review, "L08")
     assert store.mastery("L08") == RETAINED
     # Retained stays, even after a later look at a solution.
     store.clock.now += timedelta(days=3)
-    store.record_level("L08", completed=True, solution_viewed=True, xp=100)
+    _complete(store, review, "L08", viewed=True)
     assert store.mastery("L08") == RETAINED
     assert store.level_status("L08")["completed"] == 1
+
+
+def test_a_record_alone_never_makes_a_level_retained(store):
+    """Retained only comes from a later review, not from saving a completion."""
+    store.record_level("L08", completed=True, solution_viewed=False, xp=100)
+    store.clock.now += timedelta(days=5)
+    store.record_level("L08", completed=True, solution_viewed=False, xp=100)
+    assert store.mastery("L08") == DEMONSTRATED
 
 
 def test_reset_progress_goes_back_to_not_yet(store):

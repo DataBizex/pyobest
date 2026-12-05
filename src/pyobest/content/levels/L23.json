@@ -83,6 +83,9 @@
     "answer": 1,
     "explanation": "\"w\" makes the file with one line, \"a\" adds a second line to the end. Reading it back gives two lines."
   },
+  "review_questions": [
+    {"code": "with open(\"log.txt\", \"w\") as f:\n    f.write(\"one two\")\nwith open(\"log.txt\") as f:\n    words = f.read().split()\nprint(len(words), words[-1])", "question": "What does this program print?", "options": ["2 two", "1 one two", "2 one", "An error"], "answer": 0, "explanation": "The first block writes the text to the file; the second reads it back and splits it into two words."}
+  ],
   "challenges": [
     {
       "id": "fill",

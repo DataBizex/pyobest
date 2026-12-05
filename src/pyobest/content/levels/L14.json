@@ -52,6 +52,9 @@
     "answer": 1,
     "explanation": "The loop only changes the values of keys that are already there, which is allowed. nuts becomes 5 * 2 = 10. Only adding or removing keys during the loop would be an error."
   },
+  "review_questions": [
+    {"code": "counts = {}\nfor letter in \"abca\":\n    counts[letter] = counts.get(letter, 0) + 1\nprint(counts[\"a\"], counts.get(\"z\", 0))", "question": "What does this program print?", "options": ["2 0", "1 0", "2 None", "An error"], "answer": 0, "explanation": "a appears twice. .get() gives the default 0 for a key that is not there, instead of a KeyError."}
+  ],
   "challenges": [
     {
       "id": "fill",

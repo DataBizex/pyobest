@@ -84,6 +84,9 @@
     "answer": 1,
     "explanation": "The if at the end keeps only 4 and 6, and each kept value is doubled: [8, 12]."
   },
+  "review_questions": [
+    {"code": "nums = [1, 2, 3, 4]\nprint([n * 10 for n in nums if n % 2 == 0])", "question": "What does this program print?", "options": ["[20, 40]", "[10, 30]", "[10, 20, 30, 40]", "[2, 4]"], "answer": 0, "explanation": "The filter keeps only the even numbers, 2 and 4, and each one is multiplied by 10."}
+  ],
   "challenges": [
     {
       "id": "fill",

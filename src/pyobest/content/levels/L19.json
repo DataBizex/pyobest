@@ -84,6 +84,9 @@
     "answer": 1,
     "explanation": "The key gives -30, -5 and -20. Sorted by those, -30 comes first, so the biggest level comes first: [30, 20, 5]."
   },
+  "review_questions": [
+    {"code": "robots = [(\"Nova\", 70), (\"Bolt\", 30), (\"Zip\", 50)]\nlow = min(robots, key=lambda r: r[1])\nprint(low[0])", "question": "What does this program print?", "options": ["Nova", "Bolt", "Zip", "30"], "answer": 1, "explanation": "The key compares the battery numbers, so min() picks the pair with 30. Index 0 of that pair is its name."}
+  ],
   "challenges": [
     {
       "id": "fill",

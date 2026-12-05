@@ -77,6 +77,9 @@
     "answer": 1,
     "explanation": "The call gives color=\"red\" by name, so the default \"silver\" is not used. name is \"Zip\"."
   },
+  "review_questions": [
+    {"code": "def charge(battery, amount=10):\n    return battery + amount\n\nprint(charge(5), charge(5, amount=1))", "question": "What does this program print?", "options": ["15 6", "15 15", "5 6", "An error"], "answer": 0, "explanation": "The first call uses the default amount 10. The second call names amount=1, which replaces the default."}
+  ],
   "challenges": [
     {
       "id": "fill",

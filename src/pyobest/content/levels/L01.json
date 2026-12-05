@@ -51,6 +51,9 @@
     "answer": 1,
     "explanation": "The first line is a comment, so it never runs. print(\"Lights\", \"on\") shows both strings with one space between them, on the last line."
   },
+  "review_questions": [
+    {"code": "print(\"Pixel\")\n# print(\"Byte\")\nprint(\"is\", \"ready\")", "question": "What is the last line this program prints?", "options": ["is ready", "isready", "Byte", "Pixel"], "answer": 0, "explanation": "The comment line never runs. Two strings in one print() get one space between them."}
+  ],
   "challenges": [
     {
       "id": "fill",

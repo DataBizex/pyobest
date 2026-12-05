@@ -76,6 +76,9 @@
     "answer": 0,
     "explanation": "put() appends and gives back the new length. After the second put the box holds two items, so it prints 2."
   },
+  "review_questions": [
+    {"code": "class Counter:\n    def __init__(self):\n        self.total = 0\n\n    def add(self, n):\n        if n >= 0:\n            self.total = self.total + n\n        return self.total\n\nc = Counter()\nc.add(5)\nc.add(-3)\nprint(c.add(0))", "question": "What does this program print?", "options": ["5", "2", "0", "None"], "answer": 0, "explanation": "add() ignores negative numbers, so -3 changes nothing. Adding 0 gives back the total, 5."}
+  ],
   "challenges": [
     {
       "id": "fill",

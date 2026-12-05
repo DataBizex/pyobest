@@ -57,6 +57,9 @@
     "answer": 1,
     "explanation": "spare and crates are two names for the same list, so spare.append(\"C\") also changes crates. It now has 3 crates."
   },
+  "review_questions": [
+    {"code": "crates = [\"A\", \"B\"]\nspare = crates\nspare.append(\"C\")\nprint(len(crates))", "question": "What does this program print?", "options": ["2", "3", "1", "An error"], "answer": 1, "explanation": "spare = crates does not copy the list: both names point to one list, so the new crate shows under both names."}
+  ],
   "challenges": [
     {
       "id": "fill",

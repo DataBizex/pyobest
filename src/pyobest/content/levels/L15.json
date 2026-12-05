@@ -63,6 +63,9 @@
     "answer": 1,
     "explanation": "The list has four items, but S1 appears twice. The set keeps each value once: S1, S2 and S3, so its length is 3."
   },
+  "review_questions": [
+    {"code": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(len(a.union(b)), len(a.intersection(b)))", "question": "What does this program print?", "options": ["4 2", "6 2", "4 1", "3 2"], "answer": 0, "explanation": "The union holds each value once: 1, 2, 3 and 4. The intersection holds only the shared values 2 and 3."}
+  ],
   "challenges": [
     {
       "id": "fill",

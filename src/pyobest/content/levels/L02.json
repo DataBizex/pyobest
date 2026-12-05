@@ -46,6 +46,9 @@
     "answer": 1,
     "explanation": "coins becomes 8, and bonus gets a tag on that 8. Moving the coins tag to 0 later does not move bonus."
   },
+  "review_questions": [
+    {"code": "a = 3\nb = a\na = 10\nprint(b)", "question": "What does this program print?", "options": ["10", "3", "13", "An error"], "answer": 1, "explanation": "b = a puts a second name tag on 3. Moving the tag a to 10 later does not move b."}
+  ],
   "challenges": [
     {
       "id": "fill",

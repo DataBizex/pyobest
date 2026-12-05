@@ -53,6 +53,9 @@
     "answer": 1,
     "explanation": "energy > 50 is True, but has_key is False. and needs both sides to be True, so the answer is False."
   },
+  "review_questions": [
+    {"code": "battery = 40\nif battery > 50 or battery < 20:\n    print(\"check\")\nelse:\n    print(\"fine\")", "question": "What does this program print?", "options": ["check", "fine", "check fine", "Nothing"], "answer": 1, "explanation": "40 is not above 50 and not below 20, so both sides of or are False and the else branch runs."}
+  ],
   "challenges": [
     {
       "id": "fill",

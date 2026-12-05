@@ -223,6 +223,9 @@ class Level(_Strict):
     story: Story
     lesson_cards: list[LessonCard] = Field(min_length=1)
     predict: Predict
+    # Extra Predict questions used only in spaced review (never in the level itself), so
+    # a review does not just repeat the question the learner already answered.
+    review_questions: list[Predict] = Field(default_factory=list)
     challenges: list[Challenge] = Field(min_length=1)
     real_python_tip: str
     vocab: dict[str, str] = Field(default_factory=dict)
